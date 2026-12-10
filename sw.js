@@ -1,6 +1,6 @@
 /* Clothing Vision Label Cropper - service worker
    Cache-first with network fallback. Bump CACHE_NAME (v2, v3...) every time you change index.html. */
-const CACHE_NAME = 'cvlc-pwa-v1';
+const CACHE_NAME = 'cvlc-pwa-v2';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 

@@ -579,7 +579,7 @@ details.faq p{margin:8px 0 0;color:#475569}
 </section>
 
 <footer class="foot">
-  <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">8.0</span><br>
+  <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">8.1</span><br>
   Runs fully on your device &middot; no uploads, no accounts, no watermark.<br>
   <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span>
 </footer>
@@ -632,7 +632,7 @@ details.faq p{margin:8px 0 0;color:#475569}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '8.0';
+var APP_VERSION = '8.1';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -2402,23 +2402,50 @@ function auUnknown(shown) {
   auBeep('bad'); auFeedback('bad');
 }
 /* decoded camera / photo values: several codes of one parcel count once; unknown codes trigger a one-time label "learning" pass */
-async function auScanValues(vals, src) {
+var AU_HOLD = 3000;  // a label counts again only after the camera has not seen it for 3 s
+var AU_AFTER = 6000; // and never within 6 s of being verified (time to put the parcel aside)
+async function auScanValues(vals, src, deferred) {
   if (au.phase === 'done' || !au.orders.length || !vals.length) return;
-  auTouch();
-  var seenIds = {}, any = false, miss = [];
+  var now = Date.now(), live = src === 'camera' && !deferred, seenIds = {}, any = false, miss = [];
+  au.parcelSeen = au.parcelSeen || {};
   vals.forEach(function (v) {
     var m = auMatchRaw(v.raw);
     if (!m.list.length) { miss.push(v); return; }
-    var rep = m.list.filter(function (o) { return !o.scanned; })[0] || m.list[0];
-    if (seenIds[rep.id]) return;
-    seenIds[rep.id] = 1; any = true;
+    any = true;
+    var held = false;
+    if (live) {
+      // every code on a label (AWB, order no., QR / DataMatrix) keeps that parcel "in view": it is counted once, not once per code
+      au.lastParcelAt = now;
+      m.list.forEach(function (o) {
+        var t = au.parcelSeen[o.id];
+        if ((t && now - t <= AU_HOLD) || (o.scannedAt && now - o.scannedAt <= AU_AFTER)) held = true;
+        au.parcelSeen[o.id] = now;
+      });
+    }
+    var open = m.list.filter(function (o) { return !o.scanned; }), rep = open[0] || m.list[0];
+    if (held || seenIds[rep.id]) return;
+    seenIds[rep.id] = 1;
+    if (deferred && !open.length) return; // matched later by the learning pass but already verified meanwhile: never alarm
     auApply(m.list, { src: src, fmt: v.fmt });
   });
   if (any || !miss.length) return;
+  if (live) {
+    // extra codes on a label that is being read (routing QR, seller barcode...) are not "unknown"
+    if (au.lastParcelAt && now - au.lastParcelAt <= AU_HOLD) return;
+    miss = miss.filter(function (v) { var k = auNorm(v.raw), t = au.camSeen[k]; au.camSeen[k] = now; return !t || now - t > AU_HOLD; });
+    if (!miss.length) return;
+  }
+  auTouch();
+  if (deferred) {
+    // still unknown after learning: stay quiet if a parcel was verified a moment ago (it was another code on that label)
+    if (au.orders.some(function (o) { return o.scannedAt && now - o.scannedAt <= 8000; })) { auStatus('', ''); return; }
+    auUnknown(miss[0].raw);
+    return;
+  }
   if (au.orders.some(function (o) { return !o.lr && au.pages[o.id]; })) {
     au.pending = { vals: miss, src: src };
     auStatus('warn', '\u23F3 This code is not a plain AWB / order number. Reading the barcodes printed on your labels once to learn them \u2014 it will be matched automatically in a moment. Scanning continues.');
-    auLearn().then(function () { var pd = au.pending; au.pending = null; if (pd) auScanValues(pd.vals, pd.src); });
+    auLearn().then(function () { var pd = au.pending; au.pending = null; if (pd) auScanValues(pd.vals, pd.src, true); });
     return;
   }
   auUnknown(miss[0].raw);
@@ -2507,9 +2534,11 @@ function auDupOpen(o) {
 }
 function auDupClose() {
   $('#auDup').hidden = true;
-  // a label still in front of the camera must leave the view for 1.5 s before it can alarm again
-  var now = Date.now();
-  Object.keys(au.camSeen).forEach(function (k) { if (now - au.camSeen[k] < 5000) au.camSeen[k] = now; });
+  // the label that caused the alarm may still be in front of the camera: it must leave the view before it can alarm again
+  var now = Date.now(), ps = au.parcelSeen || {};
+  Object.keys(ps).forEach(function (k) { ps[k] = now; });
+  Object.keys(au.camSeen).forEach(function (k) { au.camSeen[k] = now; });
+  au.lastParcelAt = now;
   auFocus();
 }
 function auCheckComplete() {
@@ -2982,15 +3011,8 @@ function auCamLoop(cam) {
       try {
         var rot = (cam.n++ % 2) ? 90 : 0; // 0 / 90 degree frames so vertical barcodes read too
         var vals = await auDecode(vid, { rots: [rot], video: true, firstOnly: true, maxSide: cam.native ? 1600 : 960, crop: auCamCrop(cam) });
-        if (au.cam === cam && vals.length) {
-          var now = Date.now(), fresh = [];
-          vals.forEach(function (v) {
-            var k = auNorm(v.raw), last = cam.seen[k];
-            cam.seen[k] = now;
-            if (!last || now - last > 1500) fresh.push(v); // the same code must leave the view for 1.5 s before it counts again
-          });
-          if (fresh.length) await auScanValues(fresh, 'camera');
-        }
+        // every reading goes to the matcher: a parcel is counted once while it stays in view, whichever of its codes is read
+        if (au.cam === cam && vals.length && $('#auDup').hidden) await auScanValues(vals, 'camera');
       } catch (e) { console.warn(e); }
       cam.busy = false;
     }
