@@ -1566,3 +1566,1692 @@ function fitText(s, font, size, maxW) {
   while (s.length > 1 && font.widthOfTextAtSize(s + '...', size) > maxW) s = s.slice(0, -1);
   return s + '...';
 }
+async function drawSummaryPages(out, rows, total) {
+  var rgb = PDFLib.rgb;
+  var font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
+  var bold = await out.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  var cols = [{ t: 'SKU', x: 40, w: 220 }, { t: 'Size', x: 266, w: 60 }, { t: 'Orders', x: 332, w: 50 }, { t: 'Qty', x: 388, w: 40 }, { t: 'Courier breakdown', x: 434, w: 125 }];
+  var pg = null, y = 0, pageNo = 0;
+  function newPage() {
+    pg = out.addPage(A4); pageNo++;
+    pg.drawText('Order & SKU Pick-List Summary', { x: 40, y: 800, size: 17, font: bold, color: rgb(0.06, 0.09, 0.16) });
+    pg.drawText(safe(localDate() + '  |  ' + total + ' labels  |  ' + rows.length + ' SKU lines'), { x: 40, y: 783, size: 9.5, font: font, color: rgb(0.4, 0.45, 0.55) });
+    y = 758;
+    pg.drawRectangle({ x: 36, y: y - 5, width: 523, height: 18, color: rgb(0.93, 0.94, 0.98) });
+    cols.forEach(function (c) { pg.drawText(c.t, { x: c.x, y: y, size: 9.5, font: bold, color: rgb(0.1, 0.1, 0.2) }); });
+    y -= 20;
+  }
+  newPage();
+  rows.forEach(function (e, i) {
+    if (y < 50) newPage();
+    if (i % 2) pg.drawRectangle({ x: 36, y: y - 4, width: 523, height: 16, color: rgb(0.97, 0.97, 0.99) });
+    var vals = [e.sku, e.size, String(e.orders), String(e.qty), courierText(e)];
+    cols.forEach(function (c, k) { pg.drawText(fitText(vals[k], font, 9, c.w - 4), { x: c.x, y: y, size: 9, font: font, color: rgb(0.1, 0.12, 0.2) }); });
+    y -= 16;
+  });
+  var tq = rows.reduce(function (a, e) { return a + e.qty; }, 0);
+  if (y < 60) newPage();
+  pg.drawLine({ start: { x: 36, y: y + 8 }, end: { x: 559, y: y + 8 }, thickness: 0.8, color: rgb(0.5, 0.5, 0.6) });
+  pg.drawText('Total: ' + total + ' orders, ' + tq + ' units', { x: 40, y: y - 8, size: 10, font: bold });
+}
+function placeLabel(pg, emb, vrot, cell, o) {
+  var degrees = PDFLib.degrees;
+  var bw = emb.width, bh = emb.height;
+  function fit(rot) {
+    var swap = (rot % 180) !== 0, sw = swap ? bh : bw, sh = swap ? bw : bh;
+    var s = Math.min((cell.w - 2 * o.pad) / sw, (cell.h - 2 * o.pad) / sh);
+    if (!o.up) s = Math.min(s, 1);
+    return { s: s, dw: sw, dh: sh };
+  }
+  var rot = vrot % 360, f = fit(rot);
+  if (o.autoRot) { var r2 = (vrot + 270) % 360, f2 = fit(r2); if (f2.s > f.s * 1.02) { rot = r2; f = f2; } }
+  if (o.fixed) f.s = o.fixed;
+  var s = f.s, tx = cell.x + (cell.w - f.dw * s) / 2, ty = cell.y + (cell.h - f.dh * s) / 2;
+  var sbw = bw * s, sbh = bh * s, x = tx, y = ty;
+  if (rot === 90) { y = ty + sbw; }
+  else if (rot === 180) { x = tx + sbw; y = ty + sbh; }
+  else if (rot === 270) { x = tx + sbh; }
+  pg.drawPage(emb, { x: x, y: y, xScale: s, yScale: s, rotate: degrees(-rot) });
+}
+async function pdfBoxFor(p, b, files) {
+  var page = await (files || state.files)[p.fileIdx].doc.getPage(p.pageNum);
+  var vp = page.getViewport({ scale: 1, rotation: p.rot });
+  var a = vp.convertToPdfPoint(b.l, b.t), c = vp.convertToPdfPoint(b.r, b.b);
+  return { left: Math.min(a[0], c[0]), right: Math.max(a[0], c[0]), bottom: Math.min(a[1], c[1]), top: Math.max(a[1], c[1]) };
+}
+async function buildPdf(sel, opts) {
+  opts = opts || {};
+  var PDFDocument = PDFLib.PDFDocument, rgb = PDFLib.rgb;
+  var out = await PDFDocument.create();
+  var mode = $('#outSize').value;
+  var pad = Math.max(0, parseFloat($('#pad').value) || 0);
+  var autoRot = $('#autoRotate').checked;
+  var orient = $('#orientPage').checked;
+  var cut = $('#cutLines').checked;
+  var layout = LAYOUTS[$('#gridLayout').value] || LAYOUTS['4'];
+  var sumMode = opts.noSummary ? 'none' : $('#summaryMode').value;
+
+  // embed vector regions grouped per source file (one copier per file => shared resources are not duplicated)
+  var embMap = {}, byFile = {};
+  sel.forEach(function (p) { (byFile[p.fileIdx] = byFile[p.fileIdx] || []).push(p); });
+  var fileKeys = Object.keys(byFile);
+  for (var fi = 0; fi < fileKeys.length; fi++) {
+    var list = byFile[fileKeys[fi]];
+    var fl = opts.files || state.files, cache = opts.cache || (state.srcDocs = state.srcDocs || {});
+    var src = cache[fileKeys[fi]] || (cache[fileKeys[fi]] = await PDFDocument.load(fl[+fileKeys[fi]].bytes, { ignoreEncryption: true, updateMetadata: false }));
+    var pages = [], boxes = [];
+    for (var i = 0; i < list.length; i++) {
+      pages.push(src.getPage(list[i].pageNum - 1));
+      boxes.push(await pdfBoxFor(list[i], finalBox(list[i]), opts.files));
+    }
+    var embs = await out.embedPages(pages, boxes);
+    list.forEach(function (p, k) { embMap[p.id] = embs[k]; });
+    await tick();
+  }
+
+  var summaryRows = (sumMode !== 'none') ? buildSummary(sel) : null;
+  if (summaryRows && sumMode === 'first') await drawSummaryPages(out, summaryRows, sel.length);
+  var labelPages = 0, labelArea = 0;
+
+  if (mode === 'a4') {
+    var per = layout.c * layout.r, pm = 18;
+    var cw = (A4[0] - 2 * pm) / layout.c, ch = (A4[1] - 2 * pm) / layout.r;
+    for (var s0 = 0; s0 < sel.length; s0 += per) {
+      var pg = out.addPage(A4); labelPages++; labelArea += A4[0] * A4[1];
+      var chunk = sel.slice(s0, s0 + per), cells = [];
+      chunk.forEach(function (p, idx) {
+        var col = idx % layout.c, row = Math.floor(idx / layout.c);
+        var cell = { x: pm + col * cw, y: A4[1] - pm - (row + 1) * ch, w: cw, h: ch };
+        cells.push(cell);
+        placeLabel(pg, embMap[p.id], p.rot, cell, { pad: pad, up: false, autoRot: autoRot });
+      });
+      if (cut && per > 1) cells.forEach(function (c) {
+        pg.drawRectangle({ x: c.x, y: c.y, width: c.w, height: c.h, borderColor: rgb(0.55, 0.55, 0.55), borderWidth: 0.6, borderDashArray: [4, 3] });
+      });
+    }
+  } else {
+    sel.forEach(function (p) {
+      var emb = embMap[p.id], pw, ph, o;
+      if (mode === 't46') { pw = 288; ph = 432; o = { pad: pad, up: true, autoRot: autoRot }; }
+      else if (mode === 't35') { pw = 216; ph = 360; o = { pad: pad, up: true, autoRot: autoRot }; }
+      else {
+        var swap = (p.rot % 180) !== 0;
+        pw = (swap ? emb.height : emb.width) + 2 * pad; ph = (swap ? emb.width : emb.height) + 2 * pad;
+        o = { pad: pad, up: false, autoRot: false, fixed: 1 };
+      }
+      if (orient && (mode === 't46' || mode === 't35')) {
+        var sw = (p.rot % 180) !== 0, ldw = sw ? emb.height : emb.width, ldh = sw ? emb.width : emb.height;
+        if (ldw > ldh * 1.05 && pw < ph) { var tmp = pw; pw = ph; ph = tmp; }
+      }
+      var pg2 = out.addPage([pw, ph]); labelPages++; labelArea += pw * ph;
+      placeLabel(pg2, emb, p.rot, { x: 0, y: 0, w: pw, h: ph }, o);
+    });
+  }
+  if (summaryRows && sumMode === 'last') await drawSummaryPages(out, summaryRows, sel.length);
+  out.setTitle(opts.title || 'Cropped Shipping Labels');
+  out.setProducer('Clothing Vision Label Cropper');
+  var bytes = await out.save();
+  return { bytes: bytes, labelPages: labelPages, labelArea: labelArea, totalPages: out.getPageCount() };
+}
+async function buildSummaryPdf(sel) {
+  var out = await PDFLib.PDFDocument.create();
+  await drawSummaryPages(out, buildSummary(sel), sel.length);
+  out.setTitle('Order & SKU Pick-List Summary');
+  out.setProducer('Clothing Vision Label Cropper');
+  return out.save();
+}
+async function generate() {
+  var sel = orderedSelected();
+  if (!sel.length) { toast('Select at least one label.', 'err'); return; }
+  if (splitOn()) {
+    toast('Preparing ' + state.groups.length + ' PDFs, one per product...');
+    await downloadAllGroups();
+    // split mode used to drop the pick-list page silently: it is now saved as its own PDF
+    if ($('#summaryMode').value !== 'none') {
+      try {
+        var sb = await buildSummaryPdf(sel);
+        await sleep(900);
+        await downloadBlob(new Blob([sb], { type: 'application/pdf' }), 'Pick-List Summary ' + shortDate() + '.pdf', false);
+        toast('Pick-list summary saved as its own PDF.');
+      } catch (e) { console.error(e); toast('Could not build the pick-list summary: ' + (e && e.message ? e.message : e), 'err'); }
+    }
+    return;
+  }
+  state.busy = true; updateStats();
+  var btn = $('#btnGen'); btn.textContent = 'Building PDF...';
+  try {
+    var r = await buildPdf(sel);
+    var name = 'Cropped_Shipping_Labels_' + localDate() + '.pdf';
+    var blob = new Blob([r.bytes], { type: 'application/pdf' });
+    var kind = await downloadBlob(blob, name, true);
+    var origArea = sel.length * A4[0] * A4[1];
+    var saved = Math.max(0, Math.round((1 - r.labelArea / origArea) * 100));
+    var res = $('#result');
+    res.hidden = false;
+    toast('PDF ready: ' + sel.length + ' labels, ' + r.totalPages + ' page(s). Check your Downloads.');
+    res.innerHTML = '<b>' + sel.length + ' labels</b> processed into <b>' + r.totalPages + ' page(s)</b>.<br>' +
+      'Original A4 pages: ' + sel.length + ' &rarr; label pages: ' + r.labelPages + '. Estimated paper / label-stock saving: <b>~' + saved + '%</b>.<br>' +
+      '<span style="color:#166534">File name: ' + esc(name) + '</span>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="dlAgain" class="btn sm pri" type="button">&#11015; Download again / Save as...</button>' +
+      (kind === 'blob' ? '<a class="btn sm" target="_blank" rel="noopener" href="' + state.lastUrl + '" style="text-decoration:none">Open in new tab</a>' : '') + '</div>' +
+      '<div style="margin-top:8px;font-size:12px;color:#166534">Did not see a download? Press the button above, or check your browser\'s Downloads list.</div>';
+    var da = $('#dlAgain'); if (da) da.addEventListener('click', saveAgain);
+  } catch (e) {
+    console.error(e);
+    toast('PDF generation failed: ' + (e && e.message ? e.message : e), 'err');
+  }
+  state.busy = false; updateStats();
+}
+
+/* ---------- save offline copy (PC backup) ---------- */
+async function saveOffline() {
+  var btns = ['#btnOffline', '#btnOffline2'].map(function (s) { return $(s); }).filter(Boolean);
+  var olds = btns.map(function (b) { return b.innerHTML; });
+  btns.forEach(function (b) { b.disabled = true; b.textContent = 'Preparing offline copy...'; });
+  try {
+    var clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[data-dynamic]').forEach(function (el) { el.innerHTML = ''; });
+    clone.querySelectorAll('[data-reset-hidden]').forEach(function (el) { el.setAttribute('hidden', ''); });
+    clone.setAttribute('data-mode', 'offline');
+    clone.querySelectorAll('link[rel="manifest"]').forEach(function (l) { l.parentNode.removeChild(l); });
+    var tt = clone.querySelector('title'); if (tt) tt.textContent = ORIGINAL_TITLE;
+    // never carry an audit session, camera state or scan history into the saved copy
+    [['#auKv', '0 / 0'], ['#auKr', '0'], ['#auKd', '0']].forEach(function (x) { var e = clone.querySelector(x[0]); if (e) e.textContent = x[1]; });
+    ['#auPbar', '#progBar', '#auProgBar'].forEach(function (q) { var e = clone.querySelector(q); if (e) e.removeAttribute('style'); });
+    clone.querySelectorAll('#auModes [data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === 'all'); b.setAttribute('aria-pressed', b.dataset.m === 'all' ? 'true' : 'false'); });
+    var cs = clone.querySelector('#auCamStart'); if (cs) { cs.removeAttribute('hidden'); cs.removeAttribute('disabled'); }
+    var cb = clone.querySelector('#auCamBox'); if (cb) { cb.className = 'au-cam'; cb.setAttribute('data-m', 'all'); }
+    var cv2 = clone.querySelector('#auVideo'); if (cv2) { cv2.removeAttribute('src'); cv2.removeAttribute('style'); }
+    var ai = clone.querySelector('#auInput'); if (ai) ai.removeAttribute('value');
+    var bd = clone.querySelector('body'); if (bd) bd.removeAttribute('class');
+    clone.querySelectorAll('#btnOffline, #btnOffline2').forEach(function (b) { b.removeAttribute('disabled'); b.removeAttribute('style'); b.innerHTML = '&#11015; Save Offline (.html)'; });
+    clone.querySelectorAll('#btnInstall, #ctaInstall').forEach(function (b) { b.classList.remove('done', 'pulse'); b.innerHTML = '&#128242; Install App'; });
+    var mt = clone.querySelector('#modeTag'); if (mt) { mt.className = 'mode off'; mt.textContent = 'OFFLINE FILE'; }
+    var libs = clone.querySelectorAll('script[data-lib]');
+    for (var i = 0; i < libs.length; i++) {
+      var src = libs[i].getAttribute('src');
+      if (src) {
+        var res = await fetch(src, { mode: 'cors', credentials: 'omit' });
+        if (!res.ok) throw new Error('Could not download ' + src);
+        var t = await res.text();
+        libs[i].removeAttribute('src');
+        libs[i].removeAttribute('crossorigin');
+        libs[i].textContent = t.replace(CLOSE_RE, '<\\/script').replace(COMMENT_RE, '<\\!--');
+      }
+    }
+    if (!clone.querySelector('#pdfWorkerSrc')) {
+      var wr = await fetch(WORKER_CDN, { mode: 'cors', credentials: 'omit' });
+      if (!wr.ok) throw new Error('Could not download the pdf.js worker');
+      var wt = await wr.text();
+      var ws = document.createElement('script');
+      ws.id = 'pdfWorkerSrc';
+      ws.textContent = wt.replace(CLOSE_RE, '<\\/script').replace(COMMENT_RE, '<\\!--');
+      var main = clone.querySelector('#app-main');
+      main.parentNode.insertBefore(ws, main);
+    }
+    var html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    await downloadBlob(new Blob([html], { type: 'text/html' }), 'Clothing-Vision-Label-Cropper-Offline.html', false);
+    toast('Offline copy saved. Double-click it on any PC - no internet needed.');
+  } catch (e) {
+    console.error(e);
+    toast('Could not build the offline copy: ' + (e && e.message ? e.message : e) + ' (open the app online once first).', 'err');
+  }
+  btns.forEach(function (b, k) { b.disabled = false; b.innerHTML = olds[k]; });
+}
+
+/* ---------- product groups ---------- */
+var NAMES_KEY = 'cvlc.names.v1';
+var STOP = { men: 1, women: 1, unisex: 1, and: 1, 'for': 1, mens: 1, womens: 1, boys: 1, girls: 1, kids: 1, the: 1, of: 1, 'with': 1 };
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function loadNames() { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function saveNames(m) { try { localStorage.setItem(NAMES_KEY, JSON.stringify(m)); } catch (e) { /* storage unavailable */ } }
+function normName(s) { return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function titleWord(w) { return (/[a-z]/.test(w) && /[A-Z]/.test(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+function autoName(raw, n) {
+  var parts = String(raw || '').replace(/\|/g, ' ').split(/[\s\/&_,()]+/).filter(Boolean);
+  if (parts.length === 1) parts = parts[0].split(/[-_]+/).filter(Boolean);
+  var words = parts.filter(function (w) { return !STOP[w.toLowerCase()]; });
+  if (!words.length) words = parts;
+  return words.slice(0, n).map(titleWord).join(' ');
+}
+function safeFile(name) {
+  var t = String(name || '').replace(/[^A-Za-z0-9 ._\-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  return t || 'Labels';
+}
+function shortDate() { var d = new Date(); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+function lev(a, b) {
+  if (a === b) return 0;
+  var m = a.length, n = b.length;
+  if (!m || !n) return Math.max(m, n);
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= n; j++) prev[j] = j;
+  for (i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+    var t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+function computeGroups(selIn) {
+  var sel = selIn || orderedSelected(), names = loadNames(), order = {};
+  sel.forEach(function (p, i) { order[p.id] = i; });
+  var info = {};
+  sel.forEach(function (p) {
+    var raw = String(p.meta.product || p.meta.sku || '').trim();
+    var key = normName(raw) || '__unknown';
+    if (!info[key]) info[key] = { raw: raw, pages: [] };
+    info[key].pages.push(p);
+    if (raw.length > info[key].raw.length) info[key].raw = raw;
+  });
+  var keys = Object.keys(info).filter(function (k) { return k !== '__unknown'; }).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); });
+  var parent = {}; keys.forEach(function (k) { parent[k] = k; });
+  function find(k) { while (parent[k] !== k) { parent[k] = parent[parent[k]]; k = parent[k]; } return k; }
+  var i, j;
+  for (i = 0; i < keys.length; i++) for (j = i + 1; j < keys.length; j++) {
+    // a label that prints a cut-off product name still belongs with the full name
+    if (keys[i].length >= 18 && keys[j].indexOf(keys[i]) === 0 && keys[j].length - keys[i].length <= 4) parent[find(keys[j])] = find(keys[i]);
+  }
+  var cl = {};
+  keys.forEach(function (k) {
+    var r = find(k);
+    if (!cl[r]) cl[r] = { keys: [], pages: [], variants: [], rawBest: '' };
+    cl[r].keys.push(k); cl[r].pages = cl[r].pages.concat(info[k].pages); cl[r].variants.push(info[k].raw);
+    if (info[k].raw.length > cl[r].rawBest.length) cl[r].rawBest = info[k].raw;
+  });
+  if (info.__unknown) cl.__unknown = { keys: ['__unknown'], pages: info.__unknown.pages, variants: [], rawBest: '' };
+  var list = Object.keys(cl).map(function (k) { return cl[k]; });
+  var used = {};
+  list.forEach(function (c) {
+    var mapped = null;
+    c.keys.forEach(function (k) { if (!mapped && names[k]) mapped = names[k]; });
+    c.mapped = !!mapped;
+    c.name = mapped || (c.keys[0] === '__unknown' ? 'Unknown' : '');
+    if (c.name) used[c.name.toLowerCase()] = true;
+  });
+  var auto = list.filter(function (c) { return !c.name; });
+  auto.forEach(function (c) { c.name = autoName(c.rawBest, 3); });
+  for (var n = 4; n <= 8; n++) {
+    var cnt = {}, changed = false;
+    list.forEach(function (c) { var k = c.name.toLowerCase(); cnt[k] = (cnt[k] || 0) + 1; });
+    auto.forEach(function (c) {
+      if (cnt[c.name.toLowerCase()] > 1) { var nn = autoName(c.rawBest, n); if (nn !== c.name) { c.name = nn; changed = true; } }
+    });
+    if (!changed) break;
+  }
+  var taken = {}; Object.keys(used).forEach(function (k) { taken[k] = true; });
+  auto.forEach(function (c) {
+    var base = c.name || 'Product', nm = base, x = 2;
+    while (taken[nm.toLowerCase()]) nm = base + ' ' + (x++);
+    c.name = nm; taken[nm.toLowerCase()] = true;
+  });
+  var by = {}, groups = [];
+  list.forEach(function (c) {
+    var k = c.name.toLowerCase();
+    if (!by[k]) { by[k] = { name: c.name, keys: [], pages: [], variants: [], mapped: false }; groups.push(by[k]); }
+    var g = by[k];
+    g.keys = g.keys.concat(c.keys); g.pages = g.pages.concat(c.pages); g.variants = g.variants.concat(c.variants); g.mapped = g.mapped || c.mapped;
+  });
+  groups.forEach(function (g) {
+    g.pages.sort(function (a, b) { return order[a.id] - order[b.id]; });
+    g.units = 0; g.value = 0; g.valueN = 0;
+    g.pages.forEach(function (p) { g.units += p.meta.qty || 1; if (typeof p.meta.value === 'number') { g.value += p.meta.value; g.valueN++; } });
+    g.unknown = g.keys.length === 1 && g.keys[0] === '__unknown';
+  });
+  groups.sort(function (a, b) { return (a.unknown - b.unknown) || (b.pages.length - a.pages.length) || (a.name < b.name ? -1 : 1); });
+  var sug = [];
+  for (i = 0; i < groups.length && sug.length < 5; i++) for (j = i + 1; j < groups.length && sug.length < 5; j++) {
+    var A = groups[i], B = groups[j];
+    if (A.unknown || B.unknown) continue;
+    var a = normName(A.variants[0]), b = normName(B.variants[0]);
+    if (Math.min(a.length, b.length) < 10) continue;
+    if (a.replace(/\D+/g, ' ').trim() !== b.replace(/\D+/g, ' ').trim()) continue;
+    if (lev(a, b) <= 3) sug.push({ a: A, b: B });
+  }
+  return { groups: groups, suggestions: sug, total: sel.length };
+}
+function groupFileNames(groups) {
+  var seen = {}, d = shortDate();
+  return groups.map(function (g) {
+    var base = safeFile(g.name) + ' ' + d, nm = base, x = 2;
+    while (seen[nm.toLowerCase()]) nm = base + ' (' + (x++) + ')';
+    seen[nm.toLowerCase()] = true;
+    return nm + '.pdf';
+  });
+}
+function money(v) { return '\u20B9' + Math.round(v).toLocaleString('en-IN'); }
+function gpMsg(t, kind) { var m = $('#gpMsg'); m.hidden = !t; m.className = 'gp-msg' + (kind ? ' ' + kind : ''); m.innerHTML = t || ''; }
+function brandBadges(g) {
+  var by = {};
+  g.pages.forEach(function (p) { by[p.brand] = (by[p.brand] || 0) + 1; });
+  return BRAND_ORDER.filter(function (b) { return by[b]; }).map(function (b) {
+    return '<span class="badge" style="--c:' + BRANDS[b].color + '">' + BRANDS[b].label + (Object.keys(by).length > 1 ? ' \u00b7 ' + by[b] : '') + '</span>';
+  }).join('');
+}
+function renderGroups() {
+  var panel = $('#groupsPanel');
+  if (!panel) return;
+  var r = state.pages.length ? computeGroups() : { groups: [], suggestions: [], total: 0 };
+  state.groups = r.groups;
+  if (!r.groups.length) { panel.hidden = true; return; }
+  var wasHidden = panel.hidden;
+  panel.hidden = false;
+  panel.querySelector('h3').textContent = r.groups.length > 1 ? 'Found ' + r.groups.length + ' products \u2192 ' + r.groups.length + ' separate PDFs' : 'Split by product';
+  if (wasHidden && r.groups.length > 1) { try { setTimeout(function () { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150); } catch (e) { /* ignore */ } }
+  var names = groupFileNames(r.groups), html = '';
+  r.groups.forEach(function (g, i) {
+    var vtxt = g.valueN ? ' &middot; est. ' + money(g.value) + (g.valueN < g.pages.length ? '+' : '') : '';
+    var uniq = {}; g.variants.forEach(function (v) { uniq[v] = 1; });
+    var vv = Object.keys(uniq);
+    html += '<div class="gcard' + (g.unknown ? ' unk' : '') + '" data-g="' + i + '">' +
+      '<div class="gc-top"><input class="gp-name" data-key="' + esc(g.keys[0]) + '" maxlength="40" value="' + esc(g.name) + '" aria-label="Product name"><span class="gc-count"><b>' + g.pages.length + '</b> label' + (g.pages.length > 1 ? 's' : '') + '</span></div>' +
+      '<div class="gc-brands">' + brandBadges(g) + '</div>' +
+      '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' +
+      '<div class="gc-file">' + esc(names[i]) + '</div>' +
+      (vv.length > 1 ? '<details class="gc-var"><summary>Matched ' + vv.length + ' name versions</summary><ul>' + vv.map(function (v) { return '<li>' + esc(v.slice(0, 90)) + '</li>'; }).join('') + '</ul></details>'
+        : (g.unknown ? '<div class="gc-var">No product name could be read on these labels.</div>' : '')) +
+      '<div class="gc-btns"><button type="button" class="btn sm pri" data-act="gdl" data-g="' + i + '">&#11015; Download</button><button type="button" class="btn sm" data-act="gopen" data-g="' + i + '">Open &amp; print</button></div></div>';
+  });
+  $('#gpList').innerHTML = html;
+  var sum = r.groups.map(function (g) { return g.pages.length; });
+  var tot = sum.reduce(function (a, b) { return a + b; }, 0);
+  $('#gpCheck').innerHTML = '<b>' + r.groups.length + ' product' + (r.groups.length > 1 ? 's' : '') + '</b> &middot; ' + sum.join(' + ') + ' = <b>' + tot + '</b> labels' + (tot === r.total ? ' &#10003;' : ' &#9888;');
+  $('#gpSuggest').innerHTML = r.suggestions.map(function (s, k) {
+    return '<div class="gsug">Look like the same product? <b>' + esc(s.a.name) + '</b> &amp; <b>' + esc(s.b.name) + '</b> <button type="button" class="btn sm" data-act="gmerge" data-k="' + k + '">Merge</button></div>';
+  }).join('');
+  state.suggestions = r.suggestions;
+  $('#gpSave').style.display = window.showDirectoryPicker ? '' : 'none';
+}
+async function groupBlob(g, ext) {
+  var r = await buildPdf(g.pages, { noSummary: true, title: g.name, files: ext && ext.files, cache: ext && ext.cache });
+  return new Blob([r.bytes], { type: 'application/pdf' });
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function withGroupLock(fn) {
+  if (state.gbusy) { toast('One moment - still working.'); return; }
+  state.gbusy = true;
+  try { await fn(); } catch (e) { console.error(e); gpMsg('Something went wrong: ' + esc(e && e.message ? e.message : e), 'err'); toast('Could not finish: ' + (e && e.message ? e.message : e), 'err'); }
+  state.gbusy = false;
+}
+async function downloadGroup(i) {
+  var g = state.groups[i]; if (!g) return;
+  await withGroupLock(async function () {
+    var nm = groupFileNames(state.groups)[i];
+    await downloadBlob(await groupBlob(g), nm, false);
+    gpMsg('Downloaded <b>' + esc(nm) + '</b> (' + g.pages.length + ' labels). Check your Downloads.');
+  });
+}
+async function openGroup(i) {
+  var g = state.groups[i]; if (!g) return;
+  if (state.gbusy) { toast('One moment - still working.'); return; }
+  // open the tab right now, while the tap/click still counts (browsers block pop-ups opened later)
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (w) { try { w.document.write('<title>Preparing PDF...</title><p style="font:16px sans-serif;padding:24px">Preparing your labels...</p>'); } catch (e) { /* ignore */ } }
+  await withGroupLock(async function () {
+    var nm = groupFileNames(state.groups)[i], blob = await groupBlob(g);
+    if (w) {
+      try {
+        await printPage(w, blob, nm, g.name);
+        gpMsg('Opened <b>' + esc(nm) + '</b> in a new tab. Press Print there (paper size is already set).');
+        return;
+      } catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
+    }
+    await downloadBlob(blob, nm, false);
+    gpMsg((w ? 'The print page could not be made here' : 'Pop-ups are blocked') + ', so <b>' + esc(nm) + '</b> was downloaded instead. Open it and press Print.');
+  });
+}
+async function printPage(w, blob, nm, title) {
+  var bytes = new Uint8Array(await blob.arrayBuffer());
+  var doc = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+  var first = await doc.getPage(1), v1 = first.getViewport({ scale: 1 });
+  var W = Math.round(v1.width * 100) / 100, H = Math.round(v1.height * 100) / 100;
+  var d = w.document;
+  d.open();
+  d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(nm) + '</title><style>' +
+    '@page{size:' + W + 'pt ' + H + 'pt;margin:0}html,body{margin:0;background:#e2e8f0}' +
+    '.bar{position:sticky;top:0;background:#1e1b4b;color:#fff;font:15px/1.4 system-ui,sans-serif;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:5}' +
+    '.bar button{font:600 15px system-ui,sans-serif;padding:9px 18px;border:0;border-radius:8px;background:#fff;color:#312e81;cursor:pointer}' +
+    '.pg{display:block;margin:14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);width:' + W + 'pt;height:' + H + 'pt}' +
+    '@media print{.bar{display:none}html,body{background:#fff}.pg{margin:0;box-shadow:none;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}}' +
+    '</style></head><body><div class="bar"><b>' + esc(title) + '</b><span id="st">Preparing ' + doc.numPages + ' label(s)...</span><button id="pb" type="button" disabled>Print</button></div><div id="pages"></div></body></html>');
+  d.close();
+  var host = d.getElementById('pages'), st = d.getElementById('st');
+  for (var n = 1; n <= doc.numPages; n++) {
+    var pgx = await doc.getPage(n), vp = pgx.getViewport({ scale: 1 });
+    var sc = Math.min(300 / 72, 3200 / Math.max(vp.width, vp.height));
+    var vv = pgx.getViewport({ scale: sc }), cv = document.createElement('canvas');
+    cv.width = Math.ceil(vv.width); cv.height = Math.ceil(vv.height);
+    var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    await pgx.render({ canvasContext: cx, viewport: vv, intent: 'print' }).promise;
+    var img = d.createElement('img'); img.className = 'pg'; img.src = cv.toDataURL('image/png');
+    host.appendChild(img);
+    cv.width = cv.height = 0;
+    st.textContent = 'Preparing ' + n + ' of ' + doc.numPages + '...';
+  }
+  st.textContent = doc.numPages + ' label(s) ready. Click Print (or press Ctrl+P).';
+  var pb = d.getElementById('pb'); pb.disabled = false;
+  pb.addEventListener('click', function () { w.focus(); w.print(); });
+  try { doc.destroy(); } catch (e) { /* ignore */ }
+}
+async function downloadAllGroups() {
+  var gs = state.groups.slice(); if (!gs.length) return;
+  await withGroupLock(async function () {
+    var nms = groupFileNames(gs);
+    for (var i = 0; i < gs.length; i++) {
+      gpMsg('Preparing ' + (i + 1) + ' of ' + gs.length + ': <b>' + esc(nms[i]) + '</b>...');
+      await downloadBlob(await groupBlob(gs[i]), nms[i], false);
+      await sleep(900);
+    }
+    gpMsg('Done: <b>' + gs.length + ' PDFs</b> downloaded. If your browser asked to allow multiple downloads, choose Allow. Find them in your Downloads folder.');
+  });
+}
+function idb() {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open('cvlc', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+function withTimeout(pr, ms, dflt) {
+  return Promise.race([pr, new Promise(function (r) { setTimeout(function () { r(dflt); }, ms); })]);
+}
+async function kvGetInner(k) {
+  var d = null;
+  try {
+    d = await idb();
+    return await new Promise(function (res) {
+      try { var q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; }
+      catch (e) { res(null); }
+    });
+  } catch (e) { return null; }
+  finally { if (d) { try { d.close(); } catch (e) { /* ignore */ } } }
+}
+async function kvSetInner(k, v) {
+  var d = null;
+  try {
+    d = await idb();
+    await new Promise(function (res) {
+      try { var t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; t.onabort = res; }
+      catch (e) { res(); }
+    });
+  } catch (e) { /* ignore */ }
+  finally { if (d) { try { d.close(); } catch (e) { /* ignore */ } } }
+}
+// browser storage can be missing, blocked or slow: it must never hold up saving the PDFs
+function kvGet(k) { return withTimeout(kvGetInner(k), 2500, null); }
+function kvSet(k, v) { return withTimeout(kvSetInner(k, v), 2500, undefined); }
+async function fileExists(dir, name) {
+  try { await dir.getFileHandle(name); return true; } catch (e) { return false; }
+}
+async function saveAllToFolder() {
+  var gs = state.groups.slice(); if (!gs.length) return;
+  if (!window.showDirectoryPicker) { await downloadAllGroups(); return; }
+  await withGroupLock(async function () {
+    var root = null, saved = await kvGet('folder');
+    if (saved) {
+      try {
+        var perm = await saved.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') perm = await saved.requestPermission({ mode: 'readwrite' });
+        if (perm === 'granted') root = saved;
+      } catch (e) { root = null; }
+    }
+    if (!root) {
+      try { root = await window.showDirectoryPicker({ mode: 'readwrite', id: 'cvlc-labels' }); await kvSet('folder', root); }
+      catch (e) {
+        if (e && e.name === 'AbortError') return;
+        gpMsg('Your browser did not allow that folder (it blocks folders like Downloads or Documents). Please <b>create a new empty folder</b>, for example "Labels", and choose it. Or press <b>Download all</b> instead.', 'err');
+        return;
+      }
+    }
+    var day = shortDate(), dir = await root.getDirectoryHandle(day, { create: true }), nms = groupFileNames(gs), written = [];
+    for (var i = 0; i < gs.length; i++) {
+      gpMsg('Saving ' + (i + 1) + ' of ' + gs.length + ': <b>' + esc(nms[i]) + '</b>...');
+      var r = await buildPdf(gs[i].pages, { noSummary: true, title: gs[i].name });
+      var nm = nms[i], base = nm.replace(/\.pdf$/i, ''), x = 2;
+      while (await fileExists(dir, nm)) nm = base + ' (' + (x++) + ').pdf';
+      var fh = await dir.getFileHandle(nm, { create: true }), w = await fh.createWritable();
+      await w.write(r.bytes); await w.close();
+      written.push(nm);
+    }
+    gpMsg('Saved <b>' + written.length + ' PDFs</b> into the folder <b>' + esc(root.name) + ' &rsaquo; ' + esc(day) + '</b>. Open that folder on your computer, double-click a PDF and print.');
+    toast('Saved ' + written.length + ' PDFs to ' + root.name + '/' + day);
+  });
+}
+async function changeFolder() { await kvSet('folder', null); toast('Next time you press Save all, you can choose a different folder.'); }
+function setupGroups() {
+  var panel = $('#groupsPanel');
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.dataset.act;
+    if (a === 'gdl') downloadGroup(+b.dataset.g);
+    else if (a === 'gopen') openGroup(+b.dataset.g);
+    else if (a === 'gmerge') {
+      var s = (state.suggestions || [])[+b.dataset.k]; if (!s) return;
+      var names = loadNames();
+      s.b.keys.forEach(function (k) { names[k] = s.a.name; });
+      s.a.keys.forEach(function (k) { names[k] = s.a.name; });
+      saveNames(names); renderGroups(); toast('Merged into "' + s.a.name + '".');
+    }
+  });
+  panel.addEventListener('change', function (e) {
+    if (!e.target.classList.contains('gp-name')) return;
+    // find the group by its product key (not by position): the list re-sorts after every rename
+    var key = e.target.dataset.key, g = null;
+    (state.groups || []).forEach(function (x) { if (!g && x.keys.indexOf(key) >= 0) g = x; });
+    if (!g) return;
+    var nv = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 40), names = loadNames();
+    if (nv && nv === g.name && g.mapped) return;
+    if (!nv && !g.mapped) return;
+    g.keys.forEach(function (k) { if (nv) names[k] = nv; else delete names[k]; });
+    saveNames(names); renderGroups();
+  });
+  $('#gpSave').addEventListener('click', saveAllToFolder);
+  $('#gpAll').addEventListener('click', downloadAllGroups);
+  $('#gpFolder').addEventListener('click', changeFolder);
+}
+/* ---------- dispatch audit & scan ---------- */
+var AU_KEY = 'cvlc.audit.v1';
+var AU_TTL = 30 * 60 * 1000;
+var AU_DONE_MSGS = [
+  '\uD83C\uDF89 All parcels verified, sticked, and ready for courier handover! Everything is sorted \u2014 have a happy and productive day!',
+  '\u2705 Every parcel is accounted for. Great discipline \u2014 your customers are going to get exactly what they ordered!',
+  '\uD83D\uDCE6 Zero missing, zero mix-ups. That is how a trusted seller works \u2014 well done!',
+  '\uD83C\uDF1F Dispatch checked and complete. Hand it over with confidence and enjoy a well-earned break!',
+  '\uD83D\uDE80 All labels matched and sorted. Another clean dispatch \u2014 keep up the brilliant work!'
+];
+var au = { files: [], cache: {}, pages: {}, orders: [], skipped: [], dupPdf: [], pagesRead: 0, phase: 'scan', filter: 'all', busy: false, needPdf: false, seq: 0, msgIdx: 0,
+  det: null, zx: null, ctx: null, cam: null, camSeen: {}, camDevs: [], learning: null, pending: null, mode: 'all', lastActiveAt: 0, flashT: 0 };
+
+function auTouch() { au.lastActiveAt = Date.now(); }
+function auSave() {
+  try {
+    localStorage.setItem(AU_KEY, JSON.stringify({ v: 2, phase: au.phase, savedAt: Date.now(), lastActiveAt: au.lastActiveAt || Date.now(), orders: au.orders,
+      skipped: au.skipped.slice(0, 60), dupPdf: au.dupPdf.slice(0, 60), pagesRead: au.pagesRead, msgIdx: au.msgIdx }));
+  } catch (e) { /* storage unavailable */ }
+}
+function auClearStore() { try { localStorage.removeItem(AU_KEY); } catch (e) { /* ignore */ } }
+// a code printed on several labels (seller IDs, phone numbers...) must never verify a parcel on its own
+function auUniqCodes() {
+  var cnt = {};
+  au.orders.forEach(function (o) { (o.codes || []).forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; }); });
+  au.orders.forEach(function (o) { o.codes = (o.codes || []).filter(function (c) { return cnt[c] === 1; }); });
+}
+function auLoad() {
+  var raw = null, d = null;
+  try { raw = localStorage.getItem(AU_KEY); } catch (e) { raw = null; }
+  if (!raw) return false;
+  try { d = JSON.parse(raw); } catch (e) { return false; }
+  if (!d || !Array.isArray(d.orders) || !d.orders.length) return false;
+  var last = d.lastActiveAt || d.savedAt || 0;
+  if (last && Date.now() - last > AU_TTL) { auClearStore(); return false; } // 30 minutes of inactivity: start fresh
+  au.lastActiveAt = last || Date.now();
+  au.orders = d.orders.filter(function (o) { return o && typeof o === 'object' && o.id; }).map(function (o) {
+    o.codes = Array.isArray(o.codes) ? o.codes : []; o.bc = Array.isArray(o.bc) ? o.bc : []; o.lr = !!o.lr; o.via = String(o.via || '');
+    o.scanned = !!o.scanned; o.repeated = !!o.repeated; o.rectified = !!o.rectified; o.missingSticked = !!o.missingSticked; o.manual = !!o.manual;
+    o.n = parseInt(o.n, 10) || 0; o.qty = parseInt(o.qty, 10) || 1; o.pageNum = parseInt(o.pageNum, 10) || 0;
+    o.size = String(o.size || ''); o.color = String(o.color || ''); o.fileName = String(o.fileName || '');
+    if (!BRANDS[o.brand]) o.brand = 'custom';
+    if (o.rectified) o.repeated = false; // resolved alerts clear when the page is reloaded
+    return o;
+  });
+  if (!au.orders.length) return false;
+  au.skipped = Array.isArray(d.skipped) ? d.skipped : [];
+  au.dupPdf = Array.isArray(d.dupPdf) ? d.dupPdf : [];
+  au.pagesRead = parseInt(d.pagesRead, 10) || 0;
+  au.phase = (d.phase === 'missing' || d.phase === 'done') ? d.phase : 'scan';
+  au.msgIdx = d.msgIdx || 0;
+  au.needPdf = true;
+  auUniqCodes();
+  auCheckComplete();
+  auSave();
+  return true;
+}
+function auPage(o) { return au.pages[o.id] || null; }
+
+/* sounds: synthesised with Web Audio, no files */
+function auBeep(kind) {
+  var snd = $('#auSound'); if (snd && !snd.checked) return;
+  try {
+    if (!au.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; au.ctx = new C(); }
+    if (au.ctx.state === 'suspended') au.ctx.resume();
+    var seq = kind === 'ok' ? [{ f: 880, t: 0, d: 0.12, v: 0.25 }, { f: 1320, t: 0.12, d: 0.2, v: 0.25 }]
+      : kind === 'dup' ? [{ f: 150, t: 0, d: 0.35, v: 0.4, y: 'sawtooth' }, { f: 110, t: 0.3, d: 0.45, v: 0.4, y: 'sawtooth' }, { f: 150, t: 0.8, d: 0.35, v: 0.4, y: 'sawtooth' }]
+      : [{ f: 420, t: 0, d: 0.14, v: 0.12, y: 'square' }];
+    var t0 = au.ctx.currentTime;
+    seq.forEach(function (s) {
+      var o = au.ctx.createOscillator(), g = au.ctx.createGain();
+      o.type = s.y || 'sine'; o.frequency.value = s.f;
+      g.gain.setValueAtTime(0.0001, t0 + s.t);
+      g.gain.exponentialRampToValueAtTime(s.v, t0 + s.t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + s.t + s.d);
+      o.connect(g); g.connect(au.ctx.destination);
+      o.start(t0 + s.t); o.stop(t0 + s.t + s.d + 0.03);
+    });
+  } catch (e) { /* sound is optional */ }
+}
+function auFeedback(kind) {
+  var snd = $('#auSound');
+  if ((!snd || snd.checked) && navigator.vibrate) { try { navigator.vibrate(kind === 'dup' ? [200, 80, 200, 80, 300] : kind === 'ok' ? 60 : 30); } catch (e) { /* optional */ } }
+  var box = $('#auCamBox');
+  if (box && au.cam) {
+    box.classList.remove('hit', 'bad'); void box.offsetWidth;
+    box.classList.add(kind === 'ok' ? 'hit' : 'bad');
+    clearTimeout(au.flashT);
+    au.flashT = setTimeout(function () { box.classList.remove('hit', 'bad'); }, 700);
+  }
+}
+function auStatus(kind, html) {
+  var el = $('#auStatus'); if (!el) return;
+  el.hidden = !html; el.className = 'au-status ' + (kind || ''); el.innerHTML = html || '';
+}
+function auToast(m, via) {
+  document.querySelectorAll('#toasts .toast.au').forEach(function (e) { e.remove(); });
+  toast(m);
+  var l = $('#toasts').lastChild;
+  if (l && l.classList) { l.classList.add('au'); if (via) { var b = document.createElement('span'); b.className = 'au-tvia'; b.textContent = via; l.appendChild(b); } }
+}
+function auLabel(o) { return o.orderId || o.awb || o.sku || ('page ' + o.pageNum); }
+// on touch screens the keyboard would cover the camera, so the box only auto-focuses on PCs (USB scanners)
+function auFocus(force) {
+  if (!force) { try { if (window.matchMedia('(pointer: coarse)').matches) return; } catch (e) { /* ignore */ } }
+  var i = $('#auInput');
+  if (i && !i.disabled && !i.closest('[hidden]')) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
+}
+
+/* ---------- ingest PDFs ---------- */
+function auKeyOf(awb, orderId, sku) {
+  var a = auNorm(awb), d = auNorm(orderId);
+  return a ? 'A' + a : (d ? 'O' + d + '|' + auNorm(sku) : '');
+}
+function auFindExisting(p) {
+  var m = p.meta, a = auNorm(m.awb), od = auNorm(m.orderId), i, o;
+  var free = au.orders.filter(function (x) { return !au.pages[x.id]; });
+  for (i = 0; i < free.length; i++) {
+    o = free[i];
+    if (o.fileName === p.fileName && o.pageNum === p.pageNum && ((a && a === auNorm(o.awb)) || (od && od === auNorm(o.orderId)) || (!a && !od && !o.awb && !o.orderId))) return o;
+  }
+  for (i = 0; i < free.length; i++) if (a && a === auNorm(free[i].awb)) return free[i];
+  for (i = 0; i < free.length; i++) if (od && od === auNorm(free[i].orderId)) return free[i];
+  return null;
+}
+function auNewOrder(p) {
+  var m = p.meta;
+  return { id: 'o' + Date.now().toString(36) + (++au.seq) + Math.random().toString(36).slice(2, 5), fileName: p.fileName, pageNum: p.pageNum, brand: p.brand,
+    orderId: m.orderId || '', awb: m.awb || '', codes: m.codes || [], bc: [], lr: false, product: m.product || '', sku: m.sku || '', size: m.size || '', color: m.color || '',
+    qty: m.qty || 1, courier: m.courier || '', scanned: false, scannedAt: 0, repeated: false, rectified: false, missingSticked: false, manual: false, n: 0, via: '' };
+}
+async function auAddFiles(list) {
+  if (au.busy || state.busy) { toast('Please wait for the current scan to finish.'); return; }
+  var pdfs = Array.prototype.filter.call(list, function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
+  if (!pdfs.length) { toast('Please choose PDF files.', 'err'); return; }
+  au.busy = true; state.busy = true; updateStats();
+  var prog = $('#auProg'), bar = $('#auProgBar'), txt = $('#auProgT');
+  prog.hidden = false; bar.style.width = '0%'; txt.textContent = 'Reading files...';
+  auTouch();
+  var reattach = au.needPdf, added = 0, matched = 0, skipped = 0, dups = 0, loaded = [], total = 0, keys = {};
+  au.orders.forEach(function (o) { var kk = auKeyOf(o.awb, o.orderId, o.sku); if (kk) keys[kk] = o; });
+  try {
+    await workerReady;
+    for (var i = 0; i < pdfs.length; i++) {
+      try {
+        var buf = await pdfs[i].arrayBuffer();
+        var doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)), verbosity: 0 }).promise;
+        loaded.push({ name: pdfs[i].name, bytes: new Uint8Array(buf), doc: doc, idx: au.files.length + loaded.length, pages: doc.numPages });
+      } catch (e) {
+        console.error(e);
+        toast('Could not read ' + pdfs[i].name + (e && e.name === 'PasswordException' ? ' (password protected)' : ' - ' + (e && e.message ? e.message : e)), 'err');
+      }
+    }
+    total = loaded.reduce(function (a, f) { return a + f.pages; }, 0);
+    var done = 0;
+    for (var k = 0; k < loaded.length; k++) {
+      var f = loaded[k]; au.files.push(f);
+      for (var n = 1; n <= f.pages; n++) {
+        txt.textContent = 'Reading page ' + (done + 1) + ' of ' + total + ' - ' + f.name;
+        try {
+          var p = await analyzePage(f, n), m = p.meta;
+          if (p.invoice || (p.brand === 'custom' && !m.awb && !m.orderId && !m.sku)) {
+            skipped++; au.skipped.push({ f: f.name, p: n });
+          } else {
+            var o = reattach ? auFindExisting(p) : null;
+            if (o) { au.pages[o.id] = p; matched++; }
+            else {
+              var key = auKeyOf(m.awb, m.orderId, m.sku);
+              if (key && keys[key]) { dups++; au.dupPdf.push({ f: f.name, p: n, id: auLabel(keys[key]) }); }
+              else { o = auNewOrder(p); au.orders.push(o); au.pages[o.id] = p; added++; if (key) keys[key] = o; }
+            }
+          }
+        } catch (e) { console.error(e); toast('Page ' + n + ' of ' + f.name + ' could not be read.', 'err'); }
+        done++; bar.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
+        await tick();
+      }
+    }
+    au.pagesRead += total;
+  } finally {
+    prog.hidden = true; au.busy = false; state.busy = false; updateStats();
+  }
+  auUniqCodes();
+  au.needPdf = au.orders.some(function (o) { return !au.pages[o.id]; });
+  if (au.phase === 'done' && added) au.phase = 'scan';
+  auTouch(); auSave(); auRender();
+  var extra = (skipped ? ' ' + skipped + ' invoice/non-label page(s) skipped.' : '') + (dups ? ' ' + dups + ' repeated label(s) in the PDFs counted once.' : '');
+  if (reattach && matched) toast('Master PDF re-attached: ' + matched + ' label(s) matched.' + (added ? ' ' + added + ' new label(s) added.' : '') + extra);
+  else if (added) toast(total + ' page(s) read = ' + added + ' label(s) added to the audit.' + extra);
+  else if (dups) toast('These labels are already in this audit (' + dups + ' repeated).', 'err');
+  else toast('No dispatchable labels were found in these files.', 'err');
+  auFocus();
+}
+
+/* ---------- matching (exact, then token, then contained) ---------- */
+var AU_SPLIT = /[|\\\s,;{}\u001d\u001e]+/;
+function auTokens(raw) {
+  var out = {}, s = String(raw == null ? '' : raw);
+  var full = auNorm(s); if (full) out[full] = 1;
+  s.split(AU_SPLIT).forEach(function (t) { var k = auNorm(t); if (k) out[k] = 1; });
+  return Object.keys(out);
+}
+/* Pure matcher: returns { list: [orders], via: 'exact' | 'token' | 'contained' | '' } */
+function matchScannedCode(rawPayload, ordersList) {
+  var key = auNorm(rawPayload), list = ordersList || [], out = [];
+  if (!key) return { list: [], via: '' };
+  function ks(o) { return [auNorm(o.awb), auNorm(o.orderId)].filter(Boolean); }
+  // Pass 1: exact on AWB / Order ID, a payload learned from the printed label, or a code unique to this label
+  list.forEach(function (o) { if (ks(o).indexOf(key) >= 0 || (o.bc || []).indexOf(key) >= 0 || (o.codes || []).indexOf(key) >= 0) out.push(o); });
+  if (out.length) return { list: out, via: 'exact' };
+  // Pass 2: the payload is a longer string (2D codes, routing strings) that contains the AWB / Order ID as a token
+  var toks = auTokens(rawPayload);
+  list.forEach(function (o) {
+    var k = ks(o).concat(o.bc || []);
+    if (toks.some(function (t) { return t.length >= 6 && k.indexOf(t) >= 0; })) out.push(o);
+  });
+  if (out.length) return { list: out, via: 'token' };
+  // Pass 3: contained either way (AWB >= 8 chars, Order ID >= 10 chars)
+  list.forEach(function (o) {
+    var a = auNorm(o.awb), d = auNorm(o.orderId);
+    var hit = (a.length >= 8 && (key.indexOf(a) >= 0 || (key.length >= 8 && a.indexOf(key) >= 0))) ||
+      (d.length >= 10 && (key.indexOf(d) >= 0 || (key.length >= 10 && d.indexOf(key) >= 0)));
+    if (hit) out.push(o);
+  });
+  return { list: out, via: out.length ? 'contained' : '' };
+}
+function auMatchRaw(raw) { return matchScannedCode(raw, au.orders); }
+function auMatch(key) { return auMatchRaw(key).list; }
+function auViaLabel(meta) {
+  if (!meta || meta.src === 'typed') return 'USB Scanner / Typed';
+  var f = meta.fmt || '', w = meta.src === 'photo' ? ' (photo)' : ' (live camera)';
+  return (f === 'data_matrix' ? '2D DataMatrix' : f === 'qr_code' ? '2D QR Code' : '1D Barcode') + w;
+}
+/* scan handling for a typed / USB value (synchronous) */
+function auHandle(code, meta) {
+  if (au.phase === 'done' || !au.orders.length) return;
+  var shown = String(code == null ? '' : code).trim();
+  if (!auNorm(shown)) return;
+  auTouch();
+  var m = auMatchRaw(shown);
+  if (!m.list.length) { auUnknown(shown); return; }
+  auApply(m.list, meta || { src: 'typed' });
+}
+function auApply(list, meta) {
+  var o = null, i;
+  for (i = 0; i < list.length; i++) if (!list[i].scanned) { o = list[i]; break; }
+  if (o) auVerify(o, false, meta); else auRepeat(list[0], meta);
+}
+function auUnknown(shown) {
+  auStatus('warn', '\u2753 Unrecognized barcode: ' + esc(String(shown).slice(0, 60)) + ' \u2014 not found in the current batch.');
+  auBeep('bad'); auFeedback('bad');
+}
+/* decoded camera / photo values: several codes of one parcel count once; unknown codes trigger a one-time label "learning" pass */
+async function auScanValues(vals, src) {
+  if (au.phase === 'done' || !au.orders.length || !vals.length) return;
+  auTouch();
+  var seenIds = {}, any = false, miss = [];
+  vals.forEach(function (v) {
+    var m = auMatchRaw(v.raw);
+    if (!m.list.length) { miss.push(v); return; }
+    var rep = m.list.filter(function (o) { return !o.scanned; })[0] || m.list[0];
+    if (seenIds[rep.id]) return;
+    seenIds[rep.id] = 1; any = true;
+    auApply(m.list, { src: src, fmt: v.fmt });
+  });
+  if (any || !miss.length) return;
+  if (au.orders.some(function (o) { return !o.lr && au.pages[o.id]; })) {
+    au.pending = { vals: miss, src: src };
+    auStatus('warn', '\u23F3 This code is not a plain AWB / order number. Reading the barcodes printed on your labels once to learn them \u2014 it will be matched automatically in a moment. Scanning continues.');
+    auLearn().then(function () { var pd = au.pending; au.pending = null; if (pd) auScanValues(pd.vals, pd.src); });
+    return;
+  }
+  auUnknown(miss[0].raw);
+}
+function auVerify(o, manual, meta) {
+  o.scanned = true; o.scannedAt = Date.now(); o.n = (o.n || 0) + 1; o.manual = !!manual;
+  var via = manual ? 'Marked manually' : auViaLabel(meta);
+  o.via = via;
+  auTouch(); auCheckComplete(); auSave(); auRender(o.id);
+  auBeep('ok'); auFeedback('ok');
+  auToast('\u2705 Verified: ' + auLabel(o), manual ? '' : 'Matched via ' + via);
+  auStatus('ok', '\u2705 VERIFIED &amp; STICKED (1st Scan): <b>' + esc(auLabel(o)) + '</b>' + (o.product ? ' &middot; ' + esc(o.product.slice(0, 70)) : '') +
+    (o.sku ? ' &middot; SKU ' + esc(o.sku) : '') + (o.size ? ' &middot; Size ' + esc(o.size) : '') + (manual ? '' : ' <span class="au-via">Matched via ' + esc(via) + '</span>'));
+}
+function auRepeat(o, meta) {
+  o.repeated = true; o.rectified = false; o.n = (o.n || 1) + 1;
+  o.via = auViaLabel(meta);
+  auTouch(); auSave(); auRender(o.id);
+  auBeep('dup'); auFeedback('dup');
+  auStatus('bad', '\uD83D\uDEA8 DUPLICATE / REPEATED SCAN (Check Inside SKU!): ' + esc(auLabel(o)) + ' <span class="au-via">via ' + esc(o.via) + '</span>');
+  auDupOpen(o);
+}
+/* ---------- typed order number search (full number, or just the last few digits) ---------- */
+function auFind(q) {
+  var out = [];
+  au.orders.forEach(function (o) {
+    var best = 0;
+    [auNorm(o.awb), auNorm(o.orderId)].forEach(function (k) {
+      if (!k) return;
+      var i = k.indexOf(q); if (i < 0) return;
+      var sc = k === q ? 4 : (k.length - i === q.length ? 3 : (i === 0 ? 2 : 1));
+      if (sc > best) best = sc;
+    });
+    if (best) out.push({ o: o, s: best });
+  });
+  out.sort(function (a, b) { return (b.s - a.s) || ((a.o.scanned ? 1 : 0) - (b.o.scanned ? 1 : 0)); });
+  return out.map(function (x) { return x.o; });
+}
+function auHi(text, q) {
+  var t = String(text || ''), i = t.toUpperCase().indexOf(q);
+  if (!t) return '-';
+  if (i < 0) return esc(t);
+  return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+}
+function auClearSug() {
+  var el = $('#auSug'); if (el) { el.hidden = true; el.innerHTML = ''; }
+  document.querySelectorAll('.au-o.find').forEach(function (e) { e.classList.remove('find'); });
+}
+function auSearch(value) {
+  var q = auNorm(value);
+  if (q.length < 4 || au.phase === 'done' || !au.orders.length) { auClearSug(); return; }
+  var ms = auFind(q), el = $('#auSug');
+  document.querySelectorAll('.au-o.find').forEach(function (e) { e.classList.remove('find'); });
+  if (!ms.length) { el.hidden = false; el.innerHTML = '<div class="au-sug-h">No parcel in this batch matches "' + esc(String(value).trim()) + '".</div>'; return; }
+  var h = '<div class="au-sug-h">' + ms.length + ' parcel' + (ms.length > 1 ? 's' : '') + ' match' + (ms.length > 1 ? '' : 'es') + ' "' + esc(String(value).trim()) + '"' +
+    (ms.length > 6 ? ' \u2014 showing 6, type more digits' : (ms.length > 1 ? ' \u2014 tap the right one, or type more digits' : ' \u2014 press Enter or tap Mark verified')) + '</div>';
+  ms.slice(0, 6).forEach(function (o) {
+    var b = BRANDS[o.brand] || BRANDS.custom;
+    h += '<div class="au-sg' + (o.scanned ? ' ok' : '') + '" data-id="' + esc(o.id) + '"><div class="au-t"><span class="badge" style="--c:' + b.color + '">' + b.label + '</span>' +
+      (o.scanned ? '<span class="au-st v">ALREADY VERIFIED</span>' : '<span class="au-st p">PENDING</span>') + '<small>page ' + esc(o.pageNum) + '</small></div>' +
+      '<div class="au-p">' + esc((o.product || o.sku || 'Product not read').slice(0, 90)) + '</div>' +
+      '<div class="au-c">Order: <b>' + auHi(o.orderId, q) + '</b> \u00b7 AWB: <b>' + auHi(o.awb, q) + '</b>' + (o.sku ? ' \u00b7 SKU: ' + esc(o.sku) : '') + (o.size ? ' \u00b7 Size: ' + esc(o.size) : '') + '</div><div class="au-b">' +
+      (o.scanned ? '' : '<button type="button" class="btn sm pri" data-act="sugmark" data-id="' + esc(o.id) + '">Mark verified manually</button>') +
+      (au.phase === 'scan' ? '<button type="button" class="btn sm" data-act="locate" data-id="' + esc(o.id) + '">Locate in list</button>' : '') + '</div></div>';
+  });
+  el.hidden = false; el.innerHTML = h;
+  ms.forEach(function (o) { var c = document.querySelector('.au-o[data-id="' + o.id + '"]'); if (c) c.classList.add('find'); });
+}
+function auEnter(v) {
+  var q = auNorm(v);
+  if (!q || au.phase === 'done') return;
+  if (auMatch(q).length) { $('#auInput').value = ''; auClearSug(); auHandle(v); return; }
+  if (/[|\\{},;]/.test(String(v)) || String(v).length > 30) { $('#auInput').value = ''; auClearSug(); auScanValues([{ raw: String(v).trim(), fmt: '' }], 'typed'); return; }
+  if (q.length < 4) { auStatus('warn', '\u270D\uFE0F Type at least 4 characters of the order number or AWB (the last 6-7 digits are enough), then press Enter.'); return; }
+  var ms = auFind(q);
+  if (!ms.length) { $('#auInput').value = ''; auClearSug(); auHandle(v); return; }
+  if (ms.length === 1) { $('#auInput').value = ''; auClearSug(); if (!ms[0].scanned) auVerify(ms[0], true); else auRepeat(ms[0]); return; }
+  auStatus('warn', '\uD83D\uDD0E ' + ms.length + ' parcels match "' + esc(String(v).trim()) + '" \u2014 tap the right one below, or type a few more digits.');
+}
+function auDupOpen(o) {
+  $('#auDupInfo').innerHTML = '<b>' + esc(BRANDS[o.brand] ? BRANDS[o.brand].label : '') + '</b> &middot; Order: <b>' + esc(o.orderId || '-') + '</b><br>AWB: <b>' + esc(o.awb || '-') + '</b><br>' +
+    esc((o.product || '').slice(0, 90)) + (o.sku ? '<br>SKU: <b>' + esc(o.sku) + '</b>' : '') + (o.size ? ' &middot; Size: <b>' + esc(o.size) + '</b>' : '') + (o.color ? ' &middot; Color: <b>' + esc(o.color) + '</b>' : '') +
+    '<br>Scanned ' + esc(o.n) + ' times &middot; page ' + esc(o.pageNum);
+  $('#auDup').hidden = false;
+  var b = $('#auDupOk'); if (b) b.focus();
+}
+function auDupClose() {
+  $('#auDup').hidden = true;
+  // a label still in front of the camera must leave the view for 1.5 s before it can alarm again
+  var now = Date.now();
+  Object.keys(au.camSeen).forEach(function (k) { if (now - au.camSeen[k] < 5000) au.camSeen[k] = now; });
+  auFocus();
+}
+function auCheckComplete() {
+  if (au.phase !== 'missing') return;
+  var miss = au.orders.filter(function (o) { return !o.scanned; });
+  if (!miss.length || miss.every(function (o) { return o.missingSticked; })) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); }
+}
+function auFinish() {
+  auTouch(); auCamStop();
+  var miss = au.orders.filter(function (o) { return !o.scanned; });
+  if (!miss.length) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); }
+  else au.phase = 'missing';
+  auSave(); auRender();
+  var t = au.phase === 'missing' ? $('#auMissing') : $('#auDoneCard');
+  if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- rendering ---------- */
+function auCounts() {
+  var t = au.orders.length, v = au.orders.filter(function (o) { return o.scanned; }).length;
+  return { total: t, ver: v, rem: t - v, flag: au.orders.filter(function (o) { return o.repeated && !o.rectified; }).length };
+}
+function auCardHtml(o, missing) {
+  var b = BRANDS[o.brand] || BRANDS.custom;
+  var st = o.repeated ? '<span class="au-st r">\uD83D\uDEA8 DUPLICATE / REPEATED SCAN (Check Inside SKU!)</span>'
+    : (o.scanned ? '<span class="au-st v">\u2705 VERIFIED &amp; STICKED (1st Scan)</span>' : '<span class="au-st p">\u23F3 PENDING (Not Scanned Yet)</span>');
+  var det = [o.size ? 'Size <b>' + esc(o.size) + '</b>' : '', o.color ? 'Color <b>' + esc(o.color) + '</b>' : '', 'Qty <b>' + esc(o.qty || 1) + '</b>', o.courier ? esc(o.courier) : ''].filter(Boolean).join(' &middot; ');
+  var h = '<div class="au-o' + (o.scanned ? ' ok' : '') + (o.repeated ? ' rep' : '') + '" data-id="' + esc(o.id) + '">' +
+    '<div class="au-t"><span class="badge" style="--c:' + b.color + '">' + b.label + '</span>' + (missing ? '<span class="au-st m">\u26A0\uFE0F MISSING / UNPRINTED LABEL</span>' : st) +
+    '<small>page ' + esc(o.pageNum) + ' &middot; ' + esc(String(o.fileName).slice(0, 28)) + '</small></div>' +
+    '<div class="au-p">' + esc((o.product || o.sku || 'Product not read').slice(0, 90)) + '</div>' +
+    '<div class="au-c">Order: <b>' + esc(o.orderId || '-') + '</b> &middot; AWB: <b>' + esc(o.awb || '-') + '</b>' + (o.sku ? ' &middot; SKU: ' + esc(o.sku) : '') + '</div>' +
+    '<div class="au-c">' + det + '</div>';
+  if (missing) {
+    h += '<div class="au-b"><label><input type="checkbox" data-act="stick" data-id="' + esc(o.id) + '"' + (o.missingSticked ? ' checked' : '') + '> Yes, I have sticked this</label></div>';
+  } else {
+    h += '<div class="au-b">';
+    if (o.scanned) {
+      h += '<small style="color:var(--mute)">\u23F1 ' + esc(new Date(o.scannedAt).toLocaleTimeString()) + ' \u00b7 ' + esc(o.via || (o.manual ? 'Marked manually' : 'Scanned')) + (o.n > 1 ? ' \u00b7 ' + esc(o.n) + '\u00d7' : '') +
+        '</small><button type="button" class="btn sm" data-act="unmark" data-id="' + esc(o.id) + '">Unmark</button>';
+    } else {
+      h += '<button type="button" class="btn sm" data-act="manual" data-id="' + esc(o.id) + '">Mark verified manually</button>';
+    }
+    if (o.repeated) h += '<label><input type="checkbox" data-act="rectify" data-id="' + esc(o.id) + '"' + (o.rectified ? ' checked' : '') + '> Mark as Rectified</label>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function auRender(flashId) {
+  var has = au.orders.length > 0, main = $('#auMain');
+  main.hidden = !has;
+  var dt = $('#auDropT'), dp = $('#auDropP');
+  if (au.needPdf && has) { dt.textContent = 'Re-attach the original dispatch PDF(s) to enable missing-label PDFs'; dp.textContent = 'Your scan progress is saved. You only need this if you want the cropped missing-labels PDF.'; }
+  else if (has) { dt.textContent = 'Add another dispatch PDF to this audit'; dp.textContent = 'New labels are merged into the current audit session. Labels already in the audit are counted once.'; }
+  else { dt.textContent = 'Drop the original, uncropped dispatch PDF(s) here, or tap to browse'; dp.textContent = 'Flipkart, Shopsy, Meesho/Valmo, Amazon, Myntra \u2014 several PDFs are merged into one audit. Invoice-only pages are skipped automatically.'; }
+  if (!has) return;
+  var c = auCounts(), done = au.phase === 'done';
+  $('#auKv').textContent = c.ver + ' / ' + c.total; $('#auKr').textContent = c.rem; $('#auKd').textContent = c.flag;
+  $('#auPbar').style.width = (c.total ? Math.round(c.ver / c.total * 100) : 0) + '%';
+  var skn = au.skipped.length, dpn = au.dupPdf.length;
+  $('#auTotals').innerHTML = (au.pagesRead ? '<b>' + au.pagesRead + '</b> page' + (au.pagesRead === 1 ? '' : 's') + ' read = ' : '') +
+    '<b>' + c.total + '</b> label' + (c.total === 1 ? '' : 's') + ' detected' +
+    (skn ? ' &middot; ' + skn + ' invoice/non-label page' + (skn === 1 ? '' : 's') + ' skipped' : '') +
+    (dpn ? ' &middot; <span class="w">' + dpn + ' repeated label' + (dpn === 1 ? '' : 's') + ' in the PDFs counted once</span>' : '');
+  var rs = $('#auRestore');
+  rs.hidden = !au.needPdf || done;
+  if (!rs.hidden) rs.innerHTML = '\u2139\uFE0F Your previous audit was restored (' + c.total + ' parcels, ' + c.ver + ' verified). Scanning works as normal. Re-attach the original PDF above only if you need the missing-labels PDF.';
+  var sk = $('#auSkipNote'), parts = [];
+  if (skn) parts.push(skn + ' page(s) skipped because they are invoices or not shipping labels (' + au.skipped.slice(0, 6).map(function (s) { return String(s.f).slice(0, 18) + ' p.' + s.p; }).join(', ') + (skn > 6 ? ', ...' : '') + ').');
+  if (dpn) parts.push(dpn + ' label(s) appear more than once in your PDFs (same AWB / order) and were counted once: ' + au.dupPdf.slice(0, 6).map(function (s) { return String(s.f).slice(0, 18) + ' p.' + s.p + ' = ' + s.id; }).join(', ') + (dpn > 6 ? ', ...' : '') + '.');
+  sk.hidden = !parts.length;
+  sk.textContent = parts.join(' ');
+  $('#auKpiWrap').hidden = done; $('#auScan').hidden = done;
+  $('#auListWrap').hidden = au.phase !== 'scan';
+  $('#auMissing').hidden = au.phase !== 'missing';
+  $('#auDoneCard').hidden = !done;
+  var f = au.filter, list = au.orders.filter(function (o) {
+    return f === 'all' || (f === 'pending' && !o.scanned) || (f === 'ok' && o.scanned) || (f === 'rep' && o.repeated);
+  });
+  var chips = [['all', 'All (' + c.total + ')'], ['pending', 'Pending (' + c.rem + ')'], ['ok', 'Verified (' + c.ver + ')'], ['rep', 'Repeated (' + au.orders.filter(function (o) { return o.repeated; }).length + ')']];
+  $('#auChips').innerHTML = chips.map(function (x) { return '<button type="button" class="chip' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  if (au.phase === 'scan') $('#auList').innerHTML = list.map(function (o) { return auCardHtml(o, false); }).join('') || '<div class="hint">Nothing in this view.</div>';
+  if (au.phase === 'missing') {
+    var miss = au.orders.filter(function (o) { return !o.scanned; }), st = miss.filter(function (o) { return o.missingSticked; }).length;
+    $('#auMissT').textContent = 'Missing Labels Remaining (' + miss.length + ' Unprinted Parcel' + (miss.length === 1 ? '' : 's') + ')';
+    $('#auMissP').textContent = 'These parcels were never scanned. Download or print their labels, stick them, and tick each box. Stuck: ' + st + ' of ' + miss.length + '.';
+    var nopdf = miss.some(function (o) { return !au.pages[o.id]; }), w = $('#auMissWarn');
+    w.hidden = !nopdf;
+    if (nopdf) w.innerHTML = '\u26A0\uFE0F The original PDF is not attached after the page reload. Re-attach it in the box at the top of this section to create the missing-labels PDF.';
+    $('#auMDl').disabled = nopdf; $('#auMPr').disabled = nopdf;
+    $('#auMissList').innerHTML = miss.map(function (o) { return auCardHtml(o, true); }).join('');
+  }
+  if (done) {
+    $('#auDoneMsg').textContent = AU_DONE_MSGS[au.msgIdx % AU_DONE_MSGS.length];
+    $('#auDoneSum').textContent = c.ver + ' of ' + c.total + ' parcels were scanned' + (c.total - c.ver ? '; ' + (c.total - c.ver) + ' were recovered and stuck from the missing list' : '') +
+      (au.orders.some(function (o) { return o.rectified; }) ? '; repeated scans were checked and rectified' : '') + '.';
+  }
+  if (flashId) {
+    var el = $('#auList .au-o[data-id="' + flashId + '"]');
+    if (el) el.classList.add('flash');
+  }
+}
+
+/* ---------- audit CSV export ---------- */
+function auStatusText(o) {
+  if (o.repeated && !o.rectified) return 'Duplicate scan - check parcel';
+  if (o.scanned) return 'Verified' + (o.rectified ? ' (duplicate rectified)' : '');
+  if (au.phase !== 'scan') return o.missingSticked ? 'Missing - label sticked' : 'Missing';
+  return 'Pending';
+}
+function auExportCsv() {
+  if (!au.orders.length) { toast('Nothing to export yet - upload the dispatch PDF first.', 'err'); return; }
+  var rows = [['Status', 'Order ID', 'AWB', 'Marketplace', 'Courier', 'Product', 'SKU', 'Size', 'Color', 'Qty', 'Verified at', 'Verified via', 'Times scanned', 'File', 'Page']];
+  au.orders.forEach(function (o) {
+    rows.push([auStatusText(o), o.orderId, o.awb, (BRANDS[o.brand] || BRANDS.custom).label, o.courier, o.product, o.sku, o.size, o.color, o.qty || 1,
+      o.scannedAt ? new Date(o.scannedAt).toLocaleString() : '', o.via || (o.manual ? 'Marked manually' : ''), o.n || 0, o.fileName, o.pageNum]);
+  });
+  downloadBlob(new Blob(['\ufeff' + csvText(rows)], { type: 'text/csv;charset=utf-8' }), 'Dispatch_Audit_' + localDate() + '.csv', false);
+  toast('Audit CSV saved to your Downloads.');
+}
+
+/* ---------- missing-labels export (reuses the cropper's pipeline and output settings) ---------- */
+function auMissingPages() { return au.orders.filter(function (o) { return !o.scanned; }).map(auPage).filter(Boolean); }
+function auMsg(t, kind) { var m = $('#auMsg'); m.hidden = !t; m.className = 'gp-msg' + (kind ? ' ' + kind : ''); m.innerHTML = t || ''; }
+async function auDownloadMissing() {
+  var sel = auMissingPages();
+  if (!sel.length || sel.length < au.orders.filter(function (o) { return !o.scanned; }).length) { toast('Re-attach the original PDF first.', 'err'); return; }
+  var ext = { files: au.files, cache: au.cache };
+  await withGroupLock(async function () {
+    var groups = $('#splitProduct').checked ? computeGroups(sel).groups : [];
+    if (groups.length >= 2) {
+      var nms = groupFileNames(groups);
+      for (var i = 0; i < groups.length; i++) {
+        auMsg('Preparing ' + (i + 1) + ' of ' + groups.length + ': <b>' + esc(nms[i]) + '</b>...');
+        await downloadBlob(await groupBlob(groups[i], ext), 'Missing ' + nms[i], false);
+        await sleep(900);
+      }
+      auMsg('Done: <b>' + groups.length + ' PDFs</b> of missing labels downloaded (one per product). Check your Downloads.');
+    } else {
+      auMsg('Preparing the missing labels...');
+      var r = await buildPdf(sel, { noSummary: true, title: 'Missing labels', files: au.files, cache: au.cache });
+      var nm = 'Missing Labels ' + shortDate() + '.pdf';
+      await downloadBlob(new Blob([r.bytes], { type: 'application/pdf' }), nm, false);
+      auMsg('Downloaded <b>' + esc(nm) + '</b> (' + sel.length + ' label' + (sel.length > 1 ? 's' : '') + '). Check your Downloads.');
+    }
+  });
+}
+async function auPrintMissing() {
+  var sel = auMissingPages();
+  if (!sel.length || sel.length < au.orders.filter(function (o) { return !o.scanned; }).length) { toast('Re-attach the original PDF first.', 'err'); return; }
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (w) { try { w.document.write('<title>Preparing...</title><p style="font:16px sans-serif;padding:24px">Preparing your labels...</p>'); } catch (e) { /* ignore */ } }
+  await withGroupLock(async function () {
+    var r = await buildPdf(sel, { noSummary: true, title: 'Missing labels', files: au.files, cache: au.cache });
+    var blob = new Blob([r.bytes], { type: 'application/pdf' }), nm = 'Missing Labels ' + shortDate() + '.pdf';
+    if (w) {
+      try { await printPage(w, blob, nm, 'Missing labels'); auMsg('Opened <b>' + esc(nm) + '</b> in a new tab. Press Print there.'); return; }
+      catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
+    }
+    await downloadBlob(blob, nm, false);
+    auMsg((w ? 'The print page could not be made here' : 'Pop-ups are blocked') + ', so <b>' + esc(nm) + '</b> was downloaded instead. Open it and press Print.');
+  });
+}
+
+/* ---------- scanner engine: native BarcodeDetector + ZXing fallback ---------- */
+var AU_FMT = {
+  all: ['data_matrix', 'qr_code', 'code_128', 'code_39', 'ean_13', 'itf', 'codabar'],
+  '2d': ['data_matrix', 'qr_code'],
+  '1d': ['code_128', 'code_39', 'ean_13', 'itf', 'codabar']
+};
+var AU_MODE_KEY = 'cvlc.aumode';
+var AU_CAMDEV_KEY = 'cvlc.camdev';
+var AU_WIN_FULL = [[0, 0, 1, 1], [0, 0, 0.6, 0.6], [0.4, 0, 0.6, 0.6], [0, 0.4, 0.6, 0.6], [0.4, 0.4, 0.6, 0.6], [0, 0.5, 1, 0.5], [0, 0, 1, 0.5], [0.25, 0.25, 0.5, 0.5]];
+var AU_WIN_VIDEO = [[0, 0, 1, 1], [0.15, 0.15, 0.7, 0.7]];
+var AU_WIN_LABEL = [[0.4, 0, 0.6, 0.6], [0, 0, 1, 1], [0, 0, 0.6, 0.6], [0.4, 0.4, 0.6, 0.6], [0, 0.4, 0.6, 0.6]];
+async function auGetDet(mode) {
+  if (!('BarcodeDetector' in window)) return null;
+  au.det = au.det || {};
+  if (au.det[mode] !== undefined) return au.det[mode];
+  var want = AU_FMT[mode] || AU_FMT.all, fm = want;
+  try {
+    if (window.BarcodeDetector.getSupportedFormats) {
+      var sup = await window.BarcodeDetector.getSupportedFormats();
+      fm = want.filter(function (f) { return sup.indexOf(f) >= 0; });
+    }
+  } catch (e) { fm = want; }
+  if (!fm.length) { au.det[mode] = null; return null; }
+  try { au.det[mode] = new window.BarcodeDetector({ formats: fm }); } catch (e) { au.det[mode] = null; }
+  return au.det[mode];
+}
+function auZxReader(mode, hard) {
+  var Z = window.ZXing; if (!Z || !Z.MultiFormatReader || !Z.DecodeHintType) return null;
+  au.zx = au.zx || {};
+  var key = mode + (hard ? '|h' : '|f');
+  if (!au.zx[key]) {
+    var F = Z.BarcodeFormat;
+    var M = { data_matrix: F.DATA_MATRIX, qr_code: F.QR_CODE, code_128: F.CODE_128, code_39: F.CODE_39, ean_13: F.EAN_13, itf: F.ITF, codabar: F.CODABAR };
+    var h = new Map();
+    h.set(Z.DecodeHintType.POSSIBLE_FORMATS, (AU_FMT[mode] || AU_FMT.all).map(function (f) { return M[f]; }));
+    if (hard) h.set(Z.DecodeHintType.TRY_HARDER, true);
+    var r = new Z.MultiFormatReader(); r.setHints(h); au.zx[key] = r;
+  }
+  return au.zx[key];
+}
+function auZxCanvas(c, mode, hard) {
+  var r = auZxReader(mode, hard), Z = window.ZXing; if (!r) return null;
+  try {
+    var w = c.width, h = c.height, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, l = new Uint8ClampedArray(w * h), i, j;
+    for (i = 0, j = 0; i < d.length; i += 4, j++) l[j] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+    var res = r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(l, w, h))));
+    return { raw: res.getText(), fmt: String(Z.BarcodeFormat[res.getBarcodeFormat()] || '').toLowerCase() };
+  } catch (e) { return null; }
+}
+function auSrcSize(src) { return { w: src.videoWidth || src.naturalWidth || src.width, h: src.videoHeight || src.naturalHeight || src.height }; }
+function auWin(base, w) {
+  if (!base) return w || null;
+  if (!w) return base;
+  return [base[0] + w[0] * base[2], base[1] + w[1] * base[3], w[2] * base[2], w[3] * base[3]];
+}
+/* draw (a window of) the source rotated by rot degrees, scaled down so its longest side is <= maxSide */
+function auDraw(src, rot, maxSide, win) {
+  var z = auSrcSize(src), sx = win ? Math.round(z.w * win[0]) : 0, sy = win ? Math.round(z.h * win[1]) : 0;
+  var cw = win ? Math.round(z.w * win[2]) : z.w, ch = win ? Math.round(z.h * win[3]) : z.h;
+  var sc = Math.min(1, maxSide / Math.max(cw, ch)), dw = Math.max(1, Math.round(cw * sc)), dh = Math.max(1, Math.round(ch * sc));
+  var swap = rot % 180 !== 0, c = document.createElement('canvas');
+  c.width = swap ? dh : dw; c.height = swap ? dw : dh;
+  var x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180);
+  x.drawImage(src, sx, sy, cw, ch, -dw / 2, -dh / 2, dw, dh);
+  return c;
+}
+/* One decoder for everything. src: video, canvas, image or bitmap.
+   opts: mode (all|2d|1d), zxMode, rots, maxSide, windows, crop, video, firstOnly. Returns [{raw, fmt}] */
+async function auDecode(src, opts) {
+  opts = opts || {};
+  var mode = opts.mode || au.mode || 'all', rots = opts.rots || [0, 90, 180, 270], maxSide = opts.maxSide || 1800, base = opts.crop || null, out = [], seen = {}, ri, wi;
+  function add(raw, fmt) { if (!raw) return; var k = (fmt || '') + '|' + raw; if (seen[k]) return; seen[k] = 1; out.push({ raw: String(raw), fmt: fmt || '' }); }
+  var det = await auGetDet(mode);
+  if (det) {
+    if (opts.video) {
+      // the native detector finds codes in any orientation straight from the video frame
+      try { var rv = await det.detect(base ? auDraw(src, 0, maxSide, base) : src); (rv || []).forEach(function (r) { add(r.rawValue, r.format); }); } catch (e) { /* frame not ready */ }
+      return out;
+    }
+    for (ri = 0; ri < rots.length && !out.length; ri++) {
+      try { var res = await det.detect(auDraw(src, rots[ri], maxSide, base)); (res || []).forEach(function (r) { add(r.rawValue, r.format); }); } catch (e) { /* next rotation */ }
+    }
+    if (out.length) return out;
+  }
+  var zm = opts.zxMode || mode, hard = opts.video ? mode === 'all' : true;
+  if (!auZxReader(zm, hard)) return out;
+  var wins = opts.windows || (opts.video ? AU_WIN_VIDEO : AU_WIN_FULL);
+  for (ri = 0; ri < rots.length && !out.length; ri++) {
+    for (wi = 0; wi < wins.length; wi++) {
+      var r = auZxCanvas(auDraw(src, rots[ri], maxSide, auWin(base, wins[wi])), zm, hard);
+      if (r) { add(r.raw, r.fmt); if (opts.firstOnly) break; }
+      await tick(); // yield between passes so the screen never freezes
+    }
+  }
+  return out;
+}
+
+/* ---------- learn the payloads printed on the labels (a 2D code often holds routing data, not the AWB) ---------- */
+function auLearnTokens(vals) {
+  var out = {};
+  vals.forEach(function (v) { auTokens(v.raw).forEach(function (t) { if (t.length >= 10 && /\d/.test(t)) out[t] = 1; }); }); // long tokens with digits only
+  return Object.keys(out);
+}
+async function auReadLabel(o) {
+  var p = au.pages[o.id], f = p && au.files[p.fileIdx]; if (!f) return [];
+  var page = await f.doc.getPage(p.pageNum), b = finalBox(p), bw = Math.max(1, b.r - b.l), bh = Math.max(1, b.b - b.t);
+  var k = Math.min(6, Math.max(1.5, 1400 / bw));
+  var vp = page.getViewport({ scale: k, rotation: p.rot });
+  var cv = document.createElement('canvas'); cv.width = Math.round(bw * k); cv.height = Math.round(bh * k);
+  var cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: cx, viewport: vp, transform: [1, 0, 0, 1, -b.l * k, -b.t * k], intent: 'print' }).promise;
+  try { page.cleanup(); } catch (e) { /* ignore */ }
+  var vals = await auDecode(cv, { mode: 'all', zxMode: '2d', rots: [0], windows: AU_WIN_LABEL, firstOnly: true, maxSide: 1800 });
+  cv.width = 1; cv.height = 1;
+  return vals;
+}
+function auLearn() {
+  if (au.learning) return au.learning;
+  var todo = au.orders.filter(function (o) { return !o.lr && au.pages[o.id]; });
+  if (!todo.length) return Promise.resolve();
+  au.learning = (async function () {
+    for (var i = 0; i < todo.length; i++) {
+      if (i % 3 === 0) auStatus('', '\u23F3 Reading the barcodes printed on your labels (one time only): ' + i + ' / ' + todo.length + ' \u2014 scanning continues meanwhile.');
+      try { todo[i].bc = auLearnTokens(await auReadLabel(todo[i])); } catch (e) { console.warn(e); }
+      todo[i].lr = true;
+      await tick();
+    }
+    var cnt = {};
+    au.orders.forEach(function (o) { (o.bc || []).forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); });
+    au.orders.forEach(function (o) { o.bc = (o.bc || []).filter(function (t) { return cnt[t] === 1; }); });
+    auSave();
+  })().then(function () { au.learning = null; auStatus('', ''); }, function (e) { console.warn(e); au.learning = null; auStatus('', ''); });
+  return au.learning;
+}
+
+/* ---------- photo (native camera app via file input: works everywhere, even in local files) ---------- */
+async function auLoadImg(file) {
+  if (window.createImageBitmap) { try { var b = await createImageBitmap(file); return { src: b, free: function () { try { b.close(); } catch (e) { /* ignore */ } } }; } catch (e) { /* fall back */ } }
+  var u = URL.createObjectURL(file), im = new Image();
+  await new Promise(function (res, rej) { im.onload = res; im.onerror = rej; im.src = u; });
+  return { src: im, free: function () { URL.revokeObjectURL(u); } };
+}
+async function auPhoto(file) {
+  if (!file) return;
+  if (au.busy) { toast('Please wait a moment, the app is busy.'); return; }
+  auStatus('', '\u23F3 Reading photo...');
+  var img = null, vals = [];
+  try { img = await auLoadImg(file); vals = await auDecode(img.src, { rots: [0, 90, 180, 270], maxSide: 2000 }); }
+  catch (e) { console.warn(e); vals = []; }
+  if (img) img.free();
+  if (!vals.length) { auStatus('warn', '\uD83D\uDCF7 No barcode found in that photo \u2014 hold the phone steady 15-20 cm away, keep the code flat and well lit, then try again.'); auBeep('bad'); return; }
+  await auScanValues(vals, 'photo');
+}
+
+/* ---------- live continuous camera ---------- */
+var AU_FILE_MSG = '\uD83D\uDCF1 This copy was opened as a local file. Android blocks the live camera for local files. Open the installed app or ' + APP_URL + ' in Chrome \u2014 or tap \u201C\uD83D\uDCF8 Snap & Scan Label\u201D above, which works anywhere.';
+function auCamUi(running) {
+  $('#auCamStart').hidden = running;
+  $('#auCamStop').hidden = !running;
+  $('#auCamSwitch').hidden = !running || !(au.camDevs && au.camDevs.length > 1);
+  $('#auCamTools').hidden = !running;
+}
+function auCamBanner(t) {
+  var box = $('#auCamBox'), b = $('#auCamBanner');
+  box.hidden = false; box.classList.add('nocam'); b.hidden = false; b.textContent = t;
+}
+function auCamFail(e) {
+  var n = e && e.name;
+  if (e === 'insecure' || IS_FILE) auCamBanner(IS_FILE ? AU_FILE_MSG : '\uD83D\uDD12 The live camera needs a secure https:// page. Open ' + APP_URL + ' (or the installed app), or tap \u201C\uD83D\uDCF8 Snap & Scan Label\u201D above.');
+  else if (n === 'NotAllowedError' || n === 'SecurityError') auCamBanner('\uD83D\uDEAB Camera permission is blocked. In Chrome open \u22EE \u2192 Settings \u2192 Site settings \u2192 Camera and allow this site (installed app: long-press the icon \u2192 App info \u2192 Permissions \u2192 Camera), then tap Start Live Camera again. \u201C\uD83D\uDCF8 Snap & Scan Label\u201D works meanwhile.');
+  else if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') auCamBanner('\uD83D\uDCF7 No usable camera was found. Use \u201C\uD83D\uDCF8 Snap & Scan Label\u201D, a USB scanner, or type the order number.');
+  else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') auCamBanner('\uD83D\uDCF7 The camera is busy in another app (Camera, WhatsApp, a video call). Close it and tap Start Live Camera again.');
+  else auCamBanner('\uD83D\uDCF7 The live camera could not start' + (n ? ' (' + n + ')' : '') + '. Tap \u201C\uD83D\uDCF8 Snap & Scan Label\u201D instead.');
+  auCamUi(false);
+}
+function auCamStop() {
+  var cam = au.cam; au.cam = null;
+  if (cam) { cam.dead = true; clearTimeout(cam.timer); if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ignore */ } }); }
+  var v = $('#auVideo'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; v.style.transform = ''; }
+  var box = $('#auCamBox'); if (box) { box.hidden = true; box.classList.remove('nocam', 'hit', 'bad'); }
+  var b = $('#auCamBanner'); if (b) { b.hidden = true; b.textContent = ''; }
+  var tb = $('#auTorch'); if (tb) { tb.hidden = true; tb.classList.remove('on'); }
+  var ci = $('#auCamInfo'); if (ci) ci.textContent = '';
+  auCamUi(false);
+}
+/* 3-tier constraints (plus the last-used lens first, if one was saved) */
+function auCamTiers(deviceId) {
+  var t = [];
+  if (deviceId) {
+    t.push({ video: { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }, audio: false });
+    t.push({ video: { deviceId: { exact: deviceId } }, audio: false });
+  }
+  t.push({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 }, advanced: [{ focusMode: 'continuous' }] }, audio: false });
+  t.push({ video: { facingMode: 'environment' }, audio: false });
+  t.push({ video: true, audio: false });
+  return t;
+}
+/* Called straight from the tap handler: getUserMedia runs synchronously before any await, keeping the user gesture */
+function auCamStart(deviceId) {
+  var md = navigator.mediaDevices;
+  if (au.cam) return;
+  if (!window.isSecureContext || !md || !md.getUserMedia) { auCamFail('insecure'); return; }
+  var tiers = auCamTiers(deviceId), ti = 0, first;
+  try { first = md.getUserMedia(tiers[0]); } catch (e) { first = Promise.reject(e); }
+  var box = $('#auCamBox'), vid = $('#auVideo'), btn = $('#auCamStart');
+  var cam = au.cam = { stream: null, track: null, n: 0, seen: au.camSeen, timer: 0, busy: false, dead: false, torch: false, hasTorch: false, hwZoom: null, zoom: 1, native: false, deviceId: deviceId || '' };
+  $('#auCamBanner').hidden = true; box.classList.remove('nocam'); box.hidden = false; box.setAttribute('data-m', au.mode);
+  $('#auCamInfo').textContent = 'Starting camera\u2026';
+  btn.disabled = true;
+  function retry(e) {
+    var n = e && e.name;
+    if (cam.dead || n === 'NotAllowedError' || n === 'SecurityError' || ++ti >= tiers.length) throw e;
+    return md.getUserMedia(tiers[ti]).catch(retry);
+  }
+  first.catch(retry).then(function (st) {
+    if (cam.dead || au.cam !== cam) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    cam.stream = st; cam.track = st.getVideoTracks()[0];
+    vid.setAttribute('playsinline', ''); vid.setAttribute('autoplay', ''); vid.setAttribute('muted', '');
+    vid.muted = true; vid.playsInline = true; vid.srcObject = st;
+    return Promise.resolve(vid.play()).catch(function () { /* autoplay attribute starts it */ }).then(function () { return auCamSetup(cam); });
+  }).catch(function (e) {
+    cam.dead = true;
+    if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (x) { /* ignore */ } });
+    if (au.cam === cam) au.cam = null;
+    auCamFail(e);
+  }).then(function () { btn.disabled = false; });
+}
+async function auCamSetup(cam) {
+  if (au.cam !== cam) return;
+  var track = cam.track, caps = {}, set = {};
+  try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { caps = {}; }
+  if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { /* optional */ } }
+  try { set = track.getSettings ? track.getSettings() : {}; } catch (e) { set = {}; }
+  cam.deviceId = set.deviceId || cam.deviceId;
+  if (cam.deviceId) { try { localStorage.setItem(AU_CAMDEV_KEY, cam.deviceId); } catch (e) { /* ignore */ } }
+  cam.hasTorch = !!caps.torch;
+  var tb = $('#auTorch'); tb.hidden = !cam.hasTorch; tb.classList.remove('on'); tb.textContent = '\uD83D\uDD26 Torch';
+  cam.hwZoom = (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > (caps.zoom.min || 1)) ? caps.zoom : null;
+  cam.zoom = 1; $('#auVideo').style.transform = '';
+  auZoomPills(cam);
+  cam.native = !!(await auGetDet(au.mode));
+  try { var devs = await navigator.mediaDevices.enumerateDevices(); au.camDevs = devs.filter(function (d) { return d.kind === 'videoinput'; }); } catch (e) { au.camDevs = []; }
+  if (au.cam !== cam) return;
+  auCamUi(true); auCamInfo(cam); auCamLoop(cam);
+  if (!cam.native && !window.ZXing) auStatus('warn', '\u26A0\uFE0F The barcode library has not loaded. Open the app once with internet so it can save it for offline use \u2014 a USB scanner and typed order numbers still work.');
+}
+function auZoomPills(cam) {
+  var opts = [1, 1.5, 2];
+  if (cam.hwZoom && cam.hwZoom.max >= 3) opts.push(3);
+  $('#auZoom').innerHTML = opts.map(function (z) {
+    return '<button type="button" class="cam-btn' + (Math.abs(z - cam.zoom) < 0.01 ? ' on' : '') + '" data-z="' + z + '">' + z.toFixed(1) + 'x</button>';
+  }).join('');
+}
+async function auSetZoom(z) {
+  var cam = au.cam; if (!cam || !isFinite(z)) return;
+  cam.zoom = z;
+  var vid = $('#auVideo');
+  if (cam.hwZoom) {
+    var v = Math.max(cam.hwZoom.min || 1, Math.min(cam.hwZoom.max, z));
+    try { await cam.track.applyConstraints({ advanced: [{ zoom: v }] }); vid.style.transform = ''; }
+    catch (e) { cam.hwZoom = null; }
+  }
+  if (!cam.hwZoom) vid.style.transform = z > 1 ? 'scale(' + z + ')' : ''; // digital zoom: enlarged view + cropped decode
+  auZoomPills(cam); auCamInfo(cam);
+}
+function auCamCrop(cam) {
+  if (!cam || cam.hwZoom || cam.zoom <= 1) return null;
+  var f = 1 / cam.zoom;
+  return [(1 - f) / 2, (1 - f) / 2, f, f];
+}
+function auCamInfo(cam) {
+  var s = {}; try { s = cam.track.getSettings(); } catch (e) { s = {}; }
+  var lbl = '';
+  (au.camDevs || []).forEach(function (d) { if (d.deviceId === s.deviceId) lbl = d.label || ''; });
+  lbl = lbl.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 30);
+  $('#auCamInfo').textContent = [lbl, s.width && s.height ? s.width + '\u00d7' + s.height : '', cam.native ? 'Fast native scanner' : 'ZXing scanner',
+    cam.zoom > 1 ? cam.zoom.toFixed(1) + 'x' + (cam.hwZoom ? '' : ' digital') : ''].filter(Boolean).join(' \u00b7 ');
+}
+async function auToggleTorch() {
+  var cam = au.cam; if (!cam || !cam.hasTorch) return;
+  var on = !cam.torch, b = $('#auTorch');
+  try {
+    await cam.track.applyConstraints({ advanced: [{ torch: on }] });
+    cam.torch = on; b.classList.toggle('on', on); b.textContent = on ? '\uD83D\uDD26 Torch ON' : '\uD83D\uDD26 Torch';
+  } catch (e) { toast('This camera did not allow the torch.', 'err'); }
+}
+function auCamSwitch() {
+  var devs = au.camDevs || [], cur = au.cam ? au.cam.deviceId : '';
+  if (devs.length < 2) { toast('Only one camera was found on this device.'); return; }
+  var i = -1;
+  devs.forEach(function (d, k) { if (d.deviceId === cur) i = k; });
+  var ni = (i + 1) % devs.length, next = devs[ni];
+  auCamStop();
+  auCamStart(next.deviceId); // still inside the tap
+  toast('Camera: ' + (next.label || ('camera ' + (ni + 1))));
+}
+function auCamLoop(cam) {
+  async function go() {
+    if (au.cam !== cam) return;
+    var vid = $('#auVideo');
+    if (!document.hidden && vid.readyState >= 2 && vid.videoWidth && !cam.busy && au.phase === 'scan' && $('#auDup').hidden && !au.busy) {
+      cam.busy = true;
+      try {
+        var rot = (cam.n++ % 2) ? 90 : 0; // 0 / 90 degree frames so vertical barcodes read too
+        var vals = await auDecode(vid, { rots: [rot], video: true, firstOnly: true, maxSide: cam.native ? 1600 : 960, crop: auCamCrop(cam) });
+        if (au.cam === cam && vals.length) {
+          var now = Date.now(), fresh = [];
+          vals.forEach(function (v) {
+            var k = auNorm(v.raw), last = cam.seen[k];
+            cam.seen[k] = now;
+            if (!last || now - last > 1500) fresh.push(v); // the same code must leave the view for 1.5 s before it counts again
+          });
+          if (fresh.length) await auScanValues(fresh, 'camera');
+        }
+      } catch (e) { console.warn(e); }
+      cam.busy = false;
+    }
+    if (au.cam === cam) cam.timer = setTimeout(go, cam.native ? 60 : 120);
+  }
+  cam.timer = setTimeout(go, 200);
+}
+
+/* ---------- reset & 30-minute inactivity expiry ---------- */
+function auWipe() {
+  auCamStop();
+  au.files.forEach(function (f) { try { f.doc.destroy(); } catch (e) { /* ignore */ } });
+  au.files = []; au.cache = {}; au.pages = {}; au.orders = []; au.skipped = []; au.dupPdf = []; au.pagesRead = 0; au.phase = 'scan'; au.filter = 'all';
+  au.needPdf = false; au.lastActiveAt = 0; au.learning = null; au.pending = null; au.camSeen = {};
+  auClearStore();
+  $('#auList').innerHTML = ''; $('#auMissList').innerHTML = ''; auStatus('', ''); auMsg(''); $('#auInput').value = ''; auClearSug(); $('#auDup').hidden = true; $('#auDupInfo').innerHTML = '';
+  $('#auKv').textContent = '0 / 0'; $('#auKr').textContent = '0'; $('#auKd').textContent = '0'; $('#auPbar').style.width = '0%'; $('#auTotals').innerHTML = '';
+  $('#auRestore').hidden = true; $('#auSkipNote').hidden = true; $('#auProg').hidden = true;
+  auRender();
+}
+function auReset() {
+  if (!au.orders.length && !au.files.length) { toast('Nothing to clear \u2014 the audit is already empty.'); return; }
+  if (au.phase !== 'done' && !window.confirm('Clear the uploaded PDF and reset all scan records?')) return;
+  auWipe();
+  var d = $('#auDrop'); if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function auCheckExpiry() {
+  if (!au.orders.length || au.busy) return false;
+  if (!au.lastActiveAt || Date.now() - au.lastActiveAt <= AU_TTL) return false;
+  auWipe();
+  toast('The previous audit was cleared after 30 minutes of inactivity. Start fresh by uploading your PDF.');
+  return true;
+}
+
+function setupAudit() {
+  var dz = $('#auDrop'), fi = $('#auFile');
+  dz.addEventListener('click', function () { fi.click(); });
+  dz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+  fi.addEventListener('change', function () { if (fi.files.length) auAddFiles(fi.files); fi.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+  dz.addEventListener('drop', function (e) { e.stopPropagation(); if (e.dataTransfer && e.dataTransfer.files.length) auAddFiles(e.dataTransfer.files); });
+  function byId(id) { for (var i = 0; i < au.orders.length; i++) if (au.orders[i].id === id) return au.orders[i]; return null; }
+  var inp = $('#auInput');
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); auEnter(inp.value); }
+  });
+  inp.addEventListener('input', function () { auSearch(inp.value); });
+  $('#auSug').addEventListener('click', function (e) {
+    var t = e.target.closest('button[data-act]'); if (!t) return;
+    var o = byId(t.dataset.id); if (!o) return;
+    if (t.dataset.act === 'sugmark') { if (!o.scanned) auVerify(o, true); inp.value = ''; auClearSug(); auFocus(); }
+    else if (t.dataset.act === 'locate') {
+      var c = document.querySelector('#auList .au-o[data-id="' + o.id + '"]');
+      if (!c) { au.filter = 'all'; auRender(); c = document.querySelector('#auList .au-o[data-id="' + o.id + '"]'); }
+      if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); }
+    }
+  });
+  $('#auScan').addEventListener('click', function (e) { if (!e.target.closest('button,a,label,input,video,.au-cam')) auFocus(); });
+  $('#auPhotoBtn').addEventListener('click', function () { $('#auPhoto').click(); });
+  $('#auPhoto').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; auPhoto(f); });
+  $('#auDone').addEventListener('click', auFinish);
+  $('#auBack').addEventListener('click', function () { au.phase = 'scan'; auSave(); auRender(); auFocus(); });
+  ['#auNewBtn', '#auClearAll', '#auClearAll2', '#auNew2', '#auClearHdr'].forEach(function (s) { $(s).addEventListener('click', auReset); });
+  ['#auCsv', '#auMCsv', '#auDCsv'].forEach(function (s) { $(s).addEventListener('click', auExportCsv); });
+  $('#auClear').addEventListener('click', function () {
+    var n = 0; au.orders.forEach(function (o) { if (o.repeated && o.rectified) { o.repeated = false; n++; } });
+    auSave(); auRender(); toast(n ? n + ' resolved alert(s) cleared.' : 'No resolved alerts to clear. Tick "Mark as Rectified" on a repeated card first.');
+  });
+  $('#auMDl').addEventListener('click', auDownloadMissing);
+  $('#auMPr').addEventListener('click', auPrintMissing);
+  $('#auDupOk').addEventListener('click', auDupClose);
+  $('#auDup').addEventListener('click', function (e) { if (e.target === $('#auDup')) auDupClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#auDup').hidden) auDupClose(); });
+  $('#auChips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; au.filter = b.dataset.f; auRender(); });
+  function onAct(e) {
+    var t = e.target.closest('[data-act]'); if (!t) return;
+    var o = byId(t.dataset.id); if (!o) return;
+    var act = t.dataset.act;
+    if (act === 'manual') { o.scanned = true; o.manual = true; o.scannedAt = Date.now(); o.n = o.n || 1; o.via = 'Marked manually'; }
+    else if (act === 'unmark') { o.scanned = false; o.manual = false; o.repeated = false; o.rectified = false; o.n = 0; o.scannedAt = 0; o.via = ''; }
+    else if (act === 'rectify') { o.rectified = !!t.checked; }
+    else if (act === 'stick') { o.missingSticked = !!t.checked; }
+    else return;
+    auTouch(); auCheckComplete(); auSave(); auRender();
+    if (au.phase === 'done') { var dc = $('#auDoneCard'); if (dc && dc.scrollIntoView) dc.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+  $('#auList').addEventListener('click', function (e) { if (e.target.closest('button[data-act]')) onAct(e); });
+  $('#auList').addEventListener('change', function (e) { if (e.target.matches('input[data-act]')) onAct(e); });
+  $('#auMissList').addEventListener('change', function (e) { if (e.target.matches('input[data-act]')) onAct(e); });
+  try { var sm = localStorage.getItem(AU_MODE_KEY); if (sm && AU_FMT[sm]) au.mode = sm; } catch (e) { /* ignore */ }
+  function paintModes() {
+    document.querySelectorAll('#auModes [data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === au.mode); b.setAttribute('aria-pressed', b.dataset.m === au.mode ? 'true' : 'false'); });
+    $('#auCamBox').setAttribute('data-m', au.mode);
+  }
+  paintModes();
+  $('#auModes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    au.mode = b.dataset.m; paintModes();
+    try { localStorage.setItem(AU_MODE_KEY, au.mode); } catch (e2) { /* ignore */ }
+    if (au.cam) { var c = au.cam; auGetDet(au.mode).then(function (d) { if (au.cam === c) { c.native = !!d; auCamInfo(c); } }); }
+    auFocus();
+  });
+  $('#auCamStart').addEventListener('click', function () {
+    var id = null;
+    try { id = localStorage.getItem(AU_CAMDEV_KEY); } catch (e) { id = null; } // synchronous: the camera request below still runs inside the tap
+    auCamStart(id);
+  });
+  $('#auCamStop').addEventListener('click', function () { auCamStop(); auFocus(); });
+  $('#auCamSwitch').addEventListener('click', auCamSwitch);
+  $('#auTorch').addEventListener('click', auToggleTorch);
+  $('#auZoom').addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (b) auSetZoom(parseFloat(b.dataset.z)); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) auCamStop(); else auCheckExpiry(); });
+  window.addEventListener('pagehide', auCamStop);
+  window.addEventListener('pageshow', function () { auCheckExpiry(); });
+  setInterval(auCheckExpiry, 60000);
+  // USB barcode guns type very fast and press Enter: catch them even when the box is not focused
+  var kb = { buf: '', last: 0 };
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, tag = t && t.tagName;
+    if (t === inp || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (!au.orders.length || au.phase === 'done' || !$('#modal').hidden || !$('#instModal').hidden || !$('#auDup').hidden) return;
+    var now = Date.now();
+    if (e.key === 'Enter') {
+      if (kb.buf.length >= 6 && now - kb.last < 120) { e.preventDefault(); var v = kb.buf; kb.buf = ''; auEnter(v); }
+      kb.buf = ''; return;
+    }
+    if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (now - kb.last > 80) kb.buf = '';
+      kb.buf += e.key; kb.last = now;
+    }
+  });
+  function jump() { if (location.hash === '#audit') setTimeout(auFocus, 450); }
+  window.addEventListener('hashchange', jump);
+  document.querySelectorAll('a[href="#audit"]').forEach(function (a) { a.addEventListener('click', function () { setTimeout(auFocus, 600); }); });
+  try {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { document.body.classList.toggle('in-audit', en[0].isIntersecting); }, { threshold: 0.05 }).observe($('#audit'));
+    }
+  } catch (e) { /* ignore */ }
+  var restored = auLoad();
+  auRender();
+  if (restored) toast('Previous dispatch audit restored (' + au.orders.length + ' parcels).');
+}
+
+/* ---------- wiring ---------- */
+function clearAll() {
+  if (state.busy) return;
+  state.files.forEach(function (f) { try { f.doc.destroy(); } catch (e) { /* ignore */ } });
+  state.files = []; state.pages = []; state.filter = 'all'; state.srcDocs = {}; state.groups = [];
+  $('#grid').innerHTML = ''; $('#result').hidden = true;
+  renderChips(); updateStats();
+}
+function syncOutUi() { $('#gridOpts').hidden = $('#outSize').value !== 'a4'; }
+
+var drop = $('#drop'), input = $('#fileInput');
+drop.addEventListener('click', function () { input.click(); });
+drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+input.addEventListener('change', function () { if (input.files.length) addFiles(input.files); input.value = ''; });
+['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+$('#grid').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act="adjust"]'); if (!b) return;
+  var card = b.closest('.lc'), p = getPage(+card.dataset.id);
+  if (p) openModal(p);
+});
+$('#grid').addEventListener('change', function (e) {
+  if (e.target.dataset.act !== 'inc') return;
+  var card = e.target.closest('.lc'), p = getPage(+card.dataset.id);
+  if (!p) return;
+  p.include = e.target.checked; card.classList.toggle('off', !p.include); updateOverlay(p, card); updateStats();
+});
+$('#chips').addEventListener('click', function (e) {
+  var c = e.target.closest('.chip'); if (!c) return;
+  state.filter = c.dataset.f; renderChips(); applyFilter();
+});
+function setVisible(val) {
+  var cards = $('#grid').children;
+  for (var i = 0; i < cards.length; i++) {
+    if (cards[i].style.display === 'none') continue;
+    var p = getPage(+cards[i].dataset.id); if (!p) continue;
+    p.include = val; cards[i].classList.toggle('off', !val);
+    cards[i].querySelector('[data-act="inc"]').checked = val;
+  }
+  updateStats();
+}
+$('#btnAll').addEventListener('click', function () { setVisible(true); });
+$('#btnNone').addEventListener('click', function () { setVisible(false); });
+$('#btnClear').addEventListener('click', clearAll);
+$('#outSize').addEventListener('change', syncOutUi);
+$('#keepProduct').addEventListener('change', function () {
+  var cb = this;
+  if (state.pages.some(function (p) { return p.brand === 'meesho' && p.adj; }) && !window.confirm('Changing this resets your manual crop adjustments on Meesho labels. Continue?')) { cb.checked = !cb.checked; return; }
+  state.pages.forEach(function (p) { if (p.brand === 'meesho') p.adj = null; });
+  refreshOverlays();
+});
+$('#skipInvoice').addEventListener('change', function () {
+  var skip = $('#skipInvoice').checked;
+  state.pages.forEach(function (p) {
+    if (!p.invoice) return;
+    p.include = !skip;
+    var c = $('#grid').querySelector('[data-id="' + p.id + '"]');
+    if (c) { c.classList.toggle('off', !p.include); c.querySelector('[data-act="inc"]').checked = p.include; updateOverlay(p, c); }
+  });
+  updateStats();
+});
+$('#btnOffline').addEventListener('click', saveOffline);
+$('#btnOffline2').addEventListener('click', saveOffline);
+$('#btnGen').addEventListener('click', generate);
+$('#mbGen').addEventListener('click', generate);
+$('#splitProduct').addEventListener('change', function () { updateStats(); });
+$('#btnCsv').addEventListener('click', exportCsv);
+
+/* ---------- mode banner ---------- */
+(function () {
+  var standalone = isStandalone(), off = MODE === 'offline' || MODE === 'mobile';
+  var tag = $('#modeTag'), ban = $('#modeBanner');
+  var cls = standalone ? 'mob' : off ? 'off' : 'on';
+  tag.className = 'mode ' + cls;
+  tag.textContent = standalone ? 'INSTALLED APP' : off ? 'OFFLINE FILE' : 'WEB APP';
+  ban.className = 'modebanner ' + cls;
+  ban.innerHTML = standalone
+    ? '&#128242; <span><b>INSTALLED APP</b> &mdash; opens from your home screen and works with Wi-Fi and mobile data turned off.</span>'
+    : off
+    ? '&#128268; <span><b>OFFLINE FILE</b> &mdash; every tool is built into this file. For the live camera on a phone, use the installed app: ' + esc(APP_URL) + '</span>'
+    : '&#127760; <span><b>WEB APP</b> &mdash; <span id="offState">' + (IS_FILE ? 'opened as a local file.' : 'checking offline mode&hellip;') + '</span> Tap <b>Install App</b> to add it to your home screen.</span>';
+  document.title = (off && !standalone ? '[Offline] ' : '') + 'Clothing Vision Label Cropper';
+  if (off) ['#btnOffline', '#btnOffline2'].forEach(function (sel) { var e = $(sel); if (e) e.style.display = 'none'; });
+  if (!IS_FILE) checkOfflineReady();
+  try { window.matchMedia('(display-mode: standalone)').addEventListener('change', syncInstallUi); } catch (e) { /* older browsers */ }
+})();
+
+/* ---------- remembered settings ---------- */
+(function () {
+  var KEY = 'cvlc.settings.v1', ids = ['outSize', 'gridLayout', 'pad', 'sortBy', 'summaryMode'], cks = ['cutLines', 'autoRotate', 'orientPage', 'keepProduct', 'skipInvoice', 'splitProduct'];
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+  if (saved) {
+    ids.forEach(function (i) { if (saved[i] != null && $('#' + i)) $('#' + i).value = saved[i]; });
+    cks.forEach(function (i) { if (saved[i] != null && $('#' + i)) $('#' + i).checked = !!saved[i]; });
+  }
+  function save() {
+    var o = {};
+    ids.forEach(function (i) { o[i] = $('#' + i).value; });
+    cks.forEach(function (i) { o[i] = $('#' + i).checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable - fine */ }
+  }
+  ids.concat(cks).forEach(function (i) { $('#' + i).addEventListener('change', save); });
+})();
+
+setupModal();
+setupGroups();
+setupAudit();
+syncOutUi();
+updateStats();
+syncInstallUi();
+})();
+</script>
+</body>
+</html>
