@@ -3,7 +3,7 @@
   "name": "Clothing Vision Label Cropper",
   "short_name": "LabelCropper",
   "description": "Crop Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra shipping labels and audit every parcel with a live barcode scanner. Works offline - nothing is uploaded.",
-  "start_url": "./",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -11,7 +11,7 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#f8fafc",
+  "background_color": "#f6f7fb",
   "theme_color": "#4f46e5",
   "lang": "en-IN",
   "dir": "ltr",
@@ -35,6 +35,12 @@
       "purpose": "any"
     },
     {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
@@ -43,58 +49,46 @@
   ],
   "shortcuts": [
     {
-      "name": "Crop Labels",
-      "url": "./#tool",
+      "name": "Crop labels",
+      "short_name": "Crop",
+      "description": "Crop shipping-label PDFs",
+      "url": "./?source=shortcut#tool",
       "icons": [
         {
-          "src": "icons/shortcut-96.png",
-          "sizes": "96x96",
-          "type": "image/png",
-          "purpose": "any"
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
     {
-      "name": "Audit & Scan",
-      "url": "./#audit",
+      "name": "Audit & Scan parcels",
+      "short_name": "Audit & Scan",
+      "description": "Scan parcels before handover",
+      "url": "./?source=shortcut#audit",
       "icons": [
         {
-          "src": "icons/shortcut-96.png",
-          "sizes": "96x96",
-          "type": "image/png",
-          "purpose": "any"
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     }
   ],
-  "share_target": {
-    "action": "./",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "pdf",
-          "accept": [
-            "application/pdf",
-            ".pdf"
-          ]
-        }
-      ]
-    }
-  },
   "screenshots": [
     {
-      "src": "screenshots/narrow.png",
-      "sizes": "720x1280",
+      "src": "screenshots/narrow-crop.png",
+      "sizes": "540x960",
       "type": "image/png",
-      "form_factor": "narrow"
+      "form_factor": "narrow",
+      "label": "Crop shipping labels"
     },
     {
-      "src": "screenshots/wide.png",
+      "src": "screenshots/wide-crop.png",
       "sizes": "1280x720",
       "type": "image/png",
-      "form_factor": "wide"
+      "form_factor": "wide",
+      "label": "Crop shipping labels"
     }
   ]
 }

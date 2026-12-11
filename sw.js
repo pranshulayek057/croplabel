@@ -1,30 +1,70 @@
-/* Bump VERSION on every change to the site. */
-const VERSION = '9.0.0';
+/* Clothing Vision Label Cropper - service worker
+   VERSION is stamped automatically (hash of every cached file) by tools/stamp-version.py.
+   Even if you forget to stamp, pages are revalidated in the background, so people get your latest files on the next open. */
+const VERSION = '689dffd23a';
 const CACHE = 'cvlc-' + VERSION;
-const INBOX = 'share-inbox';
-const FILES = ['./','./index.html','./manifest.json','./pwa-upgrade.js','./pwa-upgrade.css',
-  './lib/pdf.min.js','./lib/pdf.worker.min.js','./lib/pdf-lib.min.js','./lib/zxing.min.js',
-  './icons/icon-192.png','./icons/icon-512.png','./icons/favicon.ico','./icons/favicon-32.png','./icons/apple-touch-icon.png'];
-self.addEventListener('install', e => {
+
+const CORE = [
+  './', 'index.html', 'manifest.json', 'favicon.ico', 'apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
+  'icons/favicon-32.png', 'icons/favicon-48.png', 'icons/logo.svg',
+  'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js', 'lib/zxing.min.js'
+];
+
+const OFFLINE_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title></head>' +
+  '<body style="font:16px system-ui,sans-serif;padding:32px;color:#0f172a;background:#f6f7fb"><h1 style="font-size:20px">You are offline</h1>' +
+  '<p>Open the app once while connected to the internet so it can save itself for offline use. After that it works with Wi-Fi and mobile data turned off.</p></body></html>';
+
+self.addEventListener('install', (event) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'})))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })));
+  })());
 });
-self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('cvlc-') && k !== CACHE) await caches.delete(k);
-  await self.clients.claim();
-})()));
-async function share(req) {
-  const files = (await req.formData()).getAll('pdf');
-  await caches.delete(INBOX);
-  const box = await caches.open(INBOX);
-  for (let i = 0; i < files.length; i++)
-    await box.put('./shared-' + i, new Response(files[i], {headers: {'X-Name': encodeURIComponent(files[i].name || 'shared.pdf')}}));
-  return Response.redirect('./?shared=1', 303);
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('cvlc-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+/* Answer from the cache at once; refresh the cached copy in the background (stale-while-revalidate). */
+async function respond(req, fallbackKey) {
+  const cache = await caches.open(CACHE);
+  const hit = (await cache.match(req, { ignoreSearch: true })) || (fallbackKey ? await cache.match(fallbackKey) : undefined);
+  const refresh = fetch(req.mode === 'navigate' ? new Request('index.html', { cache: 'no-cache' }) : new Request(req, { cache: 'no-cache' })).then((res) => {
+    if (res && res.ok && res.type === 'basic') {
+      const key = req.mode === 'navigate' ? 'index.html' : req;
+      return cache.put(key, res.clone()).then(() => res);
+    }
+    return res;
+  }).catch(() => null);
+  if (hit) return hit;
+  const net = await refresh;
+  if (net && net.ok) return net;
+  return req.mode === 'navigate' ? new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+    : new Response('', { status: 504, statusText: 'Offline and not cached' });
 }
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
-  if (e.request.method === 'POST') return e.respondWith(share(e.request));
-  e.respondWith(caches.open(CACHE).then(async c =>
-    (await c.match(e.request, {ignoreSearch: true})) || fetch(e.request)));
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+  const scope = new URL(self.registration.scope).pathname;
+  if (!url.pathname.startsWith(scope)) return;
+  if (req.mode === 'navigate') {
+    const p = url.pathname;
+    if (p === scope || p === scope + 'index.html') event.respondWith(respond(req, 'index.html'));
+    return;
+  }
+  event.respondWith(respond(req, null));
 });
