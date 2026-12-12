@@ -1,14 +1,15 @@
 /* Clothing Vision Label Cropper - service worker
    VERSION is stamped automatically (hash of every cached file) by tools/stamp-version.py.
    Even if you forget to stamp, pages are revalidated in the background, so people get your latest files on the next open. */
-const VERSION = 'cb301e52ad';
+const VERSION = 'c58bcf2510';
 const CACHE = 'cvlc-' + VERSION;
 
 const CORE = [
   './', 'index.html', 'manifest.json', 'favicon.ico', 'apple-touch-icon.png',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png',
   'favicon-32.png', 'favicon-48.png', 'logo.svg',
-  'pdf.min.js', 'pdf.worker.min.js', 'pdf-lib.min.js', 'zxing.min.js'
+  'pdf.min.js', 'pdf.worker.min.js', 'pdf-lib.min.js', 'zxing.min.js',
+  'font-display.woff2', 'font-body.woff2', 'font-mono-500.woff2', 'font-mono-600.woff2'
 ];
 
 const OFFLINE_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title></head>' +
