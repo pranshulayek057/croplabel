@@ -16,8 +16,8 @@
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('cvlc.theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);else d.removeAttribute('data-theme');}catch(e){}
 try{var sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;if(sa)d.setAttribute('data-standalone','');else d.removeAttribute('data-standalone');}catch(e){}})();</script>
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Clothing Vision Label Cropper - Flipkart, Meesho, Amazon, Myntra label cropper</title>
 <style>:root{--surf:#fff;--surf2:#f1f5f9;--surf3:#f8fafc;--sub:#475569;--pri-tx:#4f46e5;--tint:#eef2ff;--tint2:#f5f7ff;--tint3:#e0e7ff;--tinttx:#3730a3;--dash:#c7d2fe;--dash2:#cbd5e1;--track:#e2e8f0;--okbg:#f0fdf4;--okbd:#bbf7d0;--okfg:#14532d;--okbg2:#dcfce7;--warnbg:#fffbeb;--warnbd:#fde68a;--warnfg:#92400e;--warnbg2:#fef3c7;--errbg:#fef2f2;--errbd:#fecaca;--errbd2:#fca5a5;--errfg:#991b1b;--errfg2:#b91c1c;--errbg2:#fee2e2;--pinktint:#fce7f3;--inv:#0f172a;--on-inv:#fff;--headbg:rgba(255,255,255,.92);--bnav-h:58px}
@@ -680,9 +680,12 @@ html[data-standalone] .layout{padding-top:16px}
 <div id="mobbar"><div class="mc"><b id="mbCount">No labels yet</b><span id="mbSub">Upload PDFs to begin</span></div><button id="mbGen" class="btn pri" type="button" disabled>Download PDF</button></div>
 <div id="toasts" data-dynamic></div>
 
-<script data-lib="pdfjs" src="lib/pdf.min.js"></script>
-<script data-lib="pdflib" src="lib/pdf-lib.min.js"></script>
-<script data-lib="zxing" src="lib/zxing.min.js"></script>
+<script data-lib="pdfjs" src="pdf.min.js"></script>
+<script>window.pdfjsLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
+<script data-lib="pdflib" src="pdf-lib.min.js"></script>
+<script>window.PDFLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"><\/script>')</script>
+<script data-lib="zxing" src="zxing.min.js"></script>
+<script>window.ZXing||document.write('<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"><\/script>')</script>
 <script id="app-main">
 (function () {
 'use strict';
@@ -693,8 +696,8 @@ var APP_VERSION = '8.1';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
-var WORKER_CDN = new URL('lib/pdf.worker.min.js', location.href).href; // self-hosted copy (same origin, cached by the service worker)
-var LIB_URLS = ['lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js', 'lib/zxing.min.js'].map(function (p) { return new URL(p, location.href).href; });
+var WORKER_CDN = new URL('pdf.worker.min.js', location.href).href; // self-hosted copy (same origin, cached by the service worker)
+var LIB_URLS = ['pdf.min.js', 'pdf.worker.min.js', 'pdf-lib.min.js', 'zxing.min.js'].map(function (p) { return new URL(p, location.href).href; });
 var CLOSE_RE = new RegExp('<' + '/script', 'gi');
 var COMMENT_RE = new RegExp('<' + '!--', 'g');
 var S = 2; // analysis render scale (px per pt)
@@ -856,8 +859,12 @@ $('#appVer').textContent = APP_VERSION;
 if (typeof pdfjsLib === 'undefined' || typeof PDFLib === 'undefined') {
   var fe = $('#fatal');
   fe.hidden = false;
+  var missing = [];
+  if (typeof pdfjsLib === 'undefined') missing.push('pdf.min.js');
+  if (typeof PDFLib === 'undefined') missing.push('pdf-lib.min.js');
+  var hint = ' [Missing: ' + missing.join(', ') + ' - make sure these files are uploaded next to index.html in the same folder.]';
   fe.textContent = IS_FILE ? 'Could not load pdf.js / pdf-lib. Connect to the internet once, or use the installed app at ' + APP_URL
-    : 'Could not load the PDF tools. Connect to the internet once and reload - after that the app works offline.';
+    : 'Could not load the PDF tools. Connect to the internet once and reload - after that the app works offline.' + hint;
   return;
 }
 // Offline .html copies embed the worker (window.pdfjsWorker) and parse on the main thread.
@@ -871,6 +878,11 @@ if (window.pdfjsWorker) {
   workerReady = fetch(WORKER_CDN, { mode: 'cors', credentials: 'omit' }).then(function (r) {
     if (!r.ok) throw new Error('worker HTTP ' + r.status);
     return r.blob();
+  }).catch(function () {
+    return fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', { mode: 'cors', credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('worker CDN HTTP ' + r.status);
+      return r.blob();
+    });
   }).then(function (b) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([b], { type: 'text/javascript' }));
   }).catch(function (e) { console.warn('pdf.js worker: using CDN URL directly', e); });

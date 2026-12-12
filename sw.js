@@ -1,14 +1,14 @@
 /* Clothing Vision Label Cropper - service worker
    VERSION is stamped automatically (hash of every cached file) by tools/stamp-version.py.
    Even if you forget to stamp, pages are revalidated in the background, so people get your latest files on the next open. */
-const VERSION = '689dffd23a';
+const VERSION = 'cb301e52ad';
 const CACHE = 'cvlc-' + VERSION;
 
 const CORE = [
   './', 'index.html', 'manifest.json', 'favicon.ico', 'apple-touch-icon.png',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
-  'icons/favicon-32.png', 'icons/favicon-48.png', 'icons/logo.svg',
-  'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js', 'lib/zxing.min.js'
+  'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png',
+  'favicon-32.png', 'favicon-48.png', 'logo.svg',
+  'pdf.min.js', 'pdf.worker.min.js', 'pdf-lib.min.js', 'zxing.min.js'
 ];
 
 const OFFLINE_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title></head>' +
@@ -19,7 +19,13 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })));
+    /* One file at a time: a missing/failed file must never stop the app from installing or working offline. */
+    await Promise.all(CORE.map(async (u) => {
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (res && res.ok) await cache.put(u === './' ? 'index.html' : u, res);
+      } catch (e) { /* skip; it is fetched and cached on first use */ }
+    }));
   })());
 });
 

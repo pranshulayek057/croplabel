@@ -1,29 +1,26 @@
-# Clothing Vision Label Cropper - PWA upgrade (upload-ready)
+# Clothing Vision Label Cropper - upload-ready (FLAT folder, no sub-folders)
 
-## Upload (GitHub Pages)
-1. Open your repo (the one serving https://pranshulayek057.github.io/croplabel/).
-2. Upload EVERYTHING in this folder to the repo root, keeping the structure:
-   index.html, manifest.json, sw.js, favicon.ico, apple-touch-icon.png, icons/, lib/, screenshots/, tools/ (optional).
-3. Commit. Wait 1-2 min for Pages to rebuild.
-4. Keep the /croplabel/ path. If the URL changes, update APP_URL in index.html.
-5. After any later edit run `python3 tools/stamp-version.py` (optional - the SW also revalidates in background).
+All 18 files sit in ONE folder on purpose: no folders to lose while uploading.
 
-## Check on a PC (2 min)
-- Open /icons/icon-192.png, /icons/icon-512.png, /icons/icon-maskable-512.png, /apple-touch-icon.png, /favicon.ico -> all must show an image (HTTP 200).
-- Chrome DevTools > Application > Manifest: no errors, 4 PNG icons. Service Workers: activated.
-- Network tab "Offline" + reload: app still opens; crop a PDF.
-- Install icon in the address bar -> Install; the installed window must not show the hero/Install button.
+## Upload to GitHub (web)
+1. Repo -> "Add file" -> "Upload files".
+2. Open this folder on your computer, press Ctrl+A (select all 18 files) and DRAG them into the GitHub page.
+   Do NOT drag the folder itself, and do NOT upload the ZIP - upload the files inside.
+3. Same names overwrite the old ones. Commit. Wait 1-2 minutes.
+4. Files that must exist at https://pranshulayek057.github.io/croplabel/ :
+   index.html sw.js manifest.json favicon.ico apple-touch-icon.png favicon-32.png favicon-48.png logo.svg
+   icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png
+   pdf.min.js pdf.worker.min.js pdf-lib.min.js zxing.min.js screenshot-narrow.png screenshot-wide.png
 
-## Real-device checklist (Realme GT Neo 3T, Android) - NOT yet verified by me
-1. Chrome: open the https link. Wait for the "ready offline" message.
-2. Open the icon URLs above in the phone browser - all must load.
-3. Tap Install App -> Install. 
-4. Look in the APP DRAWER first (swipe up). Then long-press the icon -> Add to home screen.
-5. If nothing was added: Settings > Apps > Chrome > Permissions (ColorOS wording varies) > "Home screen shortcuts" -> Allow. Then uninstall the app and install again.
-6. Open the installed app: no hero/Install button, bottom nav visible, dark mode toggle works.
-7. Crop a PDF, then Audit & Scan with live camera (needs https, works on Pages).
-8. Deploy an update later and reopen the app twice: "New version ready - Reload" toast appears.
+## Verify (1 minute)
+Open each in the browser - must show an image / code, not 404:
+.../icon-192.png   .../icon-512.png   .../sw.js   .../pdf.min.js   .../pdf.worker.min.js
+If the app says "[Missing: xyz.js ...]" that file was not uploaded.
 
-The home-screen icon fix must be treated as UNCONFIRMED until step 3-5 pass on a real phone.
+## Phone (Android)
+1. Chrome -> open the link. Wait for "Ready to work offline".
+2. Install App -> Install. Look in the APP DRAWER, long-press -> Add to home screen.
+3. Not appearing? Settings > Apps > Chrome > Permissions > "Home screen shortcuts" -> Allow, reinstall.
+4. Old design still showing? Chrome > site settings > Clear & reset data for the site, reload twice.
 
-## Also test: iPhone Safari (Share > Add to Home Screen uses apple-touch-icon.png), Chrome/Edge on PC.
+Home-screen icon behaviour is NOT confirmed until tested on a real phone.
