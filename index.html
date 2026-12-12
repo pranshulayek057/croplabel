@@ -14,6 +14,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('cvlc.theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);else d.removeAttribute('data-theme');}catch(e){}
+try{var a=localStorage.getItem('cvlc.accent');if(a&&/^(sunset|ocean|forest|royal)$/.test(a))d.setAttribute('data-accent',a);else d.removeAttribute('data-accent');}catch(e){}
+try{var f=localStorage.getItem('cvlc.fest')||'auto',F=f;if(f==='auto'){F='';var n=new Date(),y=n.getFullYear(),T=+new Date(y,n.getMonth(),n.getDate()),D=864e5;
+function w(ds,b,af){for(var i=0;i<ds.length;i++){var p=ds[i].split('-'),x=+new Date(+p[0],p[1]-1,+p[2]);if(T>=x-b*D&&T<=x+af*D)return 1;}return 0;}
+var md=(n.getMonth()+1)*100+n.getDate();
+if(md>=1218||md<=102)F='christmas';else if((md>=122&&md<=127)||(md>=811&&md<=816))F='tiranga';
+else if(w(['2026-11-08','2027-10-29','2028-10-17'],10,4))F='diwali';else if(w(['2027-03-22','2028-03-11'],5,1))F='holi';}
+if(F&&/^(diwali|holi|tiranga|christmas)$/.test(F))d.setAttribute('data-fest',F);else d.removeAttribute('data-fest');}catch(e){}
 try{var sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;if(sa)d.setAttribute('data-standalone','');else d.removeAttribute('data-standalone');}catch(e){}})();</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -491,25 +498,25 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:rgba(11,13,18,.88)}:root:not([data-theme=light]) .mode.on{background:rgba(34,197,94,.16);color:#86efac}:root:not([data-theme=light]) .mode.off{background:rgba(255,210,63,.16);color:var(--sig)}:root:not([data-theme=light]) .mode.mob{background:rgba(154,165,255,.18);color:#c7ceff}}
 :root[data-theme=dark] .top{background:rgba(11,13,18,.88)}
 :root[data-theme=dark] .mode.on{background:rgba(34,197,94,.16);color:#86efac}:root[data-theme=dark] .mode.off{background:rgba(255,210,63,.16);color:var(--sig)}:root[data-theme=dark] .mode.mob{background:rgba(154,165,255,.18);color:#c7ceff}
-.hero{position:relative;overflow:hidden;padding:64px 22px 52px;text-align:center;background:linear-gradient(180deg,#fff7fb 0%,var(--bg) 100%);max-width:none;border-bottom:1px solid var(--line)}
+.hero{position:relative;overflow:hidden;padding:64px 22px 52px;text-align:center;background:linear-gradient(180deg,var(--herotop) 0%,var(--bg) 100%);max-width:none;border-bottom:1px solid var(--line)}
 .blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none}
-.b1{width:440px;height:440px;background:#a78bfa;left:-100px;top:-140px}
-.b2{width:400px;height:400px;background:#fb7185;right:-90px;top:-70px}
-.b3{width:360px;height:360px;background:#fbbf24;left:38%;bottom:-220px}
+.b1{width:440px;height:440px;background:var(--bl1);left:-100px;top:-140px}
+.b2{width:400px;height:400px;background:var(--bl2);right:-90px;top:-70px}
+.b3{width:360px;height:360px;background:var(--bl3);left:38%;bottom:-220px}
 .hero-in{position:relative;max-width:1040px;margin:0 auto}
-.eyebrow{display:inline-block;padding:6px 15px;border-radius:99px;background:var(--card);border:1px solid var(--tint3);color:var(--pri-tx);font-weight:700;font-size:12.5px;box-shadow:0 2px 10px rgba(124,58,237,.12)}
+.eyebrow{display:inline-block;padding:6px 15px;border-radius:99px;background:var(--card);border:1px solid var(--tint3);color:var(--pri-tx);font-weight:700;font-size:12.5px;box-shadow:0 2px 10px color-mix(in srgb,var(--pri) 14%,transparent)}
 .hero h2.mega{margin:20px 0 14px;font-size:clamp(40px,8vw,88px);line-height:1.02;letter-spacing:-.04em;font-weight:800;font-family:var(--f-d)}
 .hero h2.mega span{padding-bottom:.06em}
 .hero h2.mega span{display:block;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 9s linear infinite}
-.mega .g1{background-image:linear-gradient(90deg,#4f46e5,#c026d3,#f43f5e,#f59e0b,#4f46e5)}
-.mega .g2{background-image:linear-gradient(90deg,#f59e0b,#f43f5e,#c026d3,#4f46e5,#f59e0b);animation-direction:reverse}
+.mega .g1{background-image:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g4),var(--g1))}
+.mega .g2{background-image:linear-gradient(90deg,var(--g4),var(--g3),var(--g2),var(--g1),var(--g4));animation-direction:reverse}
 @keyframes flow{to{background-position:300% 0}}
 .hero .lead{font-size:clamp(15px,2vw,19px);color:var(--sub);max-width:760px;margin:0 auto 22px;line-height:1.6}
-.quote{font-size:clamp(16px,2.2vw,21px);font-weight:700;font-style:italic;margin:0 0 26px;min-height:30px;color:#7c3aed;font-family:var(--f-d);transition:opacity .45s}
+.quote{font-size:clamp(16px,2.2vw,21px);font-weight:700;font-style:italic;margin:0 0 26px;min-height:30px;color:var(--q);font-family:var(--f-d);transition:opacity .45s}
 .quote.fade{opacity:0}
 .hero .modebanner{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink2)!important;display:inline-block;max-width:640px;margin:0 auto 18px;font-weight:550}
 .hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.hero .btn.pri{background:linear-gradient(135deg,var(--pri),#7c3aed);border-color:var(--pri-edge);color:#fff;box-shadow:0 3px 0 var(--pri-edge)}
+.hero .btn.pri{background:linear-gradient(135deg,var(--pri),var(--acc2));border-color:var(--pri-edge);color:#fff;box-shadow:0 3px 0 var(--pri-edge)}
 .hero .btn.pri:hover{filter:brightness(1.08)}
 .hero .btn.inst{background:var(--sig);border-color:var(--sig-edge);color:#0e1116;box-shadow:0 3px 0 var(--sig-edge)}
 .hero .btn.inst.done{background:var(--surf);color:var(--ok2);box-shadow:none}
@@ -517,11 +524,167 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
 .mk{background:var(--card);border-radius:99px;border:1.5px solid var(--c);color:var(--c);font-weight:700;font-size:12.5px;padding:5px 13px}
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:38px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh)}
-.stat b{display:block;font-family:var(--f-d);font-size:26px;letter-spacing:-.02em;background:linear-gradient(90deg,#4f46e5,#c026d3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat b{display:block;font-family:var(--f-d);font-size:26px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{font-size:12.5px;color:var(--mute)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(180deg,#14102a 0%,var(--bg) 100%)}:root:not([data-theme=light]) .blob{opacity:.28}:root:not([data-theme=light]) .quote{color:#c4b5fd}}
-:root[data-theme=dark] .hero{background:linear-gradient(180deg,#14102a 0%,var(--bg) 100%)}:root[data-theme=dark] .blob{opacity:.28}:root[data-theme=dark] .quote{color:#c4b5fd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 20%,#0b0d12) 0%,var(--bg) 100%)}:root:not([data-theme=light]) .blob{opacity:.28}:root:not([data-theme=light]) .quote{color:color-mix(in srgb,var(--q) 50%,#fff)}}
+:root[data-theme=dark] .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 20%,#0b0d12) 0%,var(--bg) 100%)}:root[data-theme=dark] .blob{opacity:.28}:root[data-theme=dark] .quote{color:color-mix(in srgb,var(--q) 50%,#fff)}
 @media(max-width:760px){.hero .modebanner{font-size:12px;padding:8px 12px;margin-bottom:12px}.eyebrow{font-size:11.5px;padding:5px 12px}.hero{padding:26px 14px 30px}.mega{margin-top:16px}.stat b{font-size:22px}}
+
+/* ================= v9: themes, festivals, live scan HUD, voice, illustrations ================= */
+:root{--g1:#4f46e5;--g2:#c026d3;--g3:#f43f5e;--g4:#f59e0b;--bl1:#a78bfa;--bl2:#fb7185;--bl3:#fbbf24;--q:#7c3aed;--acc2:#7c3aed;--herotop:#fff7fb}
+/* colour themes (Classic = no attribute) */
+:root[data-accent=sunset]{--pri:#c2410c;--pri2:#9a3412;--pri-edge:#7c2d12;--pri-tx:#c2410c;--acc2:#e11d48;--g1:#ea580c;--g2:#e11d48;--g3:#db2777;--g4:#f59e0b;--bl1:#fdba74;--bl2:#f9a8d4;--bl3:#fde047;--q:#c2410c;--herotop:#fff6ef}
+:root[data-accent=ocean]{--pri:#0369a1;--pri2:#075985;--pri-edge:#0c4a6e;--pri-tx:#0369a1;--acc2:#0d9488;--g1:#0369a1;--g2:#0891b2;--g3:#0d9488;--g4:#6366f1;--bl1:#7dd3fc;--bl2:#5eead4;--bl3:#a5b4fc;--q:#0e7490;--herotop:#f0f9ff}
+:root[data-accent=forest]{--pri:#15803d;--pri2:#166534;--pri-edge:#14532d;--pri-tx:#15803d;--acc2:#0f766e;--g1:#15803d;--g2:#0d9488;--g3:#65a30d;--g4:#ca8a04;--bl1:#86efac;--bl2:#5eead4;--bl3:#fde68a;--q:#15803d;--herotop:#f0fdf4}
+:root[data-accent=royal]{--pri:#7e22ce;--pri2:#6b21a8;--pri-edge:#581c87;--pri-tx:#7e22ce;--acc2:#b45309;--g1:#7e22ce;--g2:#c026d3;--g3:#d97706;--g4:#7e22ce;--bl1:#d8b4fe;--bl2:#fcd34d;--bl3:#f0abfc;--q:#7e22ce;--herotop:#faf5ff}
+/* festival palettes win over colour themes */
+:root[data-fest=diwali]{--pri:#9f1239;--pri2:#881337;--pri-edge:#4c0519;--pri-tx:#9f1239;--acc2:#d97706;--g1:#b45309;--g2:#e11d48;--g3:#f59e0b;--g4:#9f1239;--bl1:#fcd34d;--bl2:#fb7185;--bl3:#fdba74;--q:#b45309;--herotop:#fff8eb}
+:root[data-fest=holi]{--pri:#be185d;--pri2:#9d174d;--pri-edge:#831843;--pri-tx:#be185d;--acc2:#7c3aed;--g1:#db2777;--g2:#7c3aed;--g3:#0891b2;--g4:#16a34a;--bl1:#f9a8d4;--bl2:#fde047;--bl3:#6ee7b7;--q:#9333ea;--herotop:#fdf4ff}
+:root[data-fest=tiranga]{--pri:#1e3a8a;--pri2:#1e40af;--pri-edge:#172554;--pri-tx:#1e3a8a;--acc2:#15803d;--g1:#ea7a12;--g2:#1e3a8a;--g3:#138808;--g4:#ea7a12;--bl1:#fdba74;--bl2:#e0e7ff;--bl3:#86efac;--q:#1e3a8a;--herotop:#fffaf3}
+:root[data-fest=christmas]{--pri:#b91c1c;--pri2:#991b1b;--pri-edge:#7f1d1d;--pri-tx:#b91c1c;--acc2:#15803d;--g1:#dc2626;--g2:#ea580c;--g3:#f59e0b;--g4:#16a34a;--bl1:#fca5a5;--bl2:#86efac;--bl3:#fde68a;--q:#15803d;--herotop:#fff5f5}
+:root[data-accent],:root[data-fest]{--tint:color-mix(in srgb,var(--pri) 11%,var(--card));--tint2:color-mix(in srgb,var(--pri) 5%,var(--card));--tint3:color-mix(in srgb,var(--pri) 24%,var(--card));--dash:color-mix(in srgb,var(--pri) 45%,var(--card));--tinttx:var(--pri-tx)}
+@media(prefers-color-scheme:dark){:root[data-accent]:not([data-theme=light]),:root[data-fest]:not([data-theme=light]){--pri-tx:color-mix(in srgb,var(--pri) 48%,#fff);--pri-edge:color-mix(in srgb,var(--pri) 55%,#000)}}
+:root[data-accent][data-theme=dark],:root[data-fest][data-theme=dark]{--pri-tx:color-mix(in srgb,var(--pri) 48%,#fff);--pri-edge:color-mix(in srgb,var(--pri) 55%,#000)}
+.nav a.on::after{background:var(--pri)}
+.au-input:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 22%,transparent)}
+/* festival greeting + decoration */
+.fest-msg{display:none}
+:root[data-fest] .fest-msg{display:inline-flex;gap:8px;align-items:center;margin:0 auto 12px;padding:7px 16px;border-radius:99px;font-weight:750;font-size:13px;color:var(--pri-tx);background:var(--card);border:1.5px solid var(--tint3);box-shadow:0 4px 18px color-mix(in srgb,var(--pri) 18%,transparent)}
+.fest-deco{position:absolute;left:0;right:0;top:0;height:48px;pointer-events:none;display:none}
+:root[data-fest] .fest-deco{display:block}
+:root[data-fest=diwali] .fest-deco{height:40px;background:radial-gradient(circle at 50% 70%,#fde68a 0 3px,#f59e0b 4px,rgba(245,158,11,.35) 7px,transparent 12px) 0 0/44px 40px repeat-x;animation:twinkle 2.4s ease-in-out infinite alternate}
+:root[data-fest=diwali] .fest-deco::before{content:"";position:absolute;left:0;right:0;top:4px;height:22px;border-bottom:2px solid rgba(180,83,9,.35);border-radius:0 0 50% 50%/0 0 100% 100%}
+:root[data-fest=holi] .fest-deco{height:100%;filter:blur(14px);opacity:.9;background:radial-gradient(circle at 8% 30%,rgba(236,72,153,.28) 0 40px,transparent 42px),radial-gradient(circle at 88% 22%,rgba(250,204,21,.32) 0 52px,transparent 54px),radial-gradient(circle at 18% 82%,rgba(16,185,129,.25) 0 34px,transparent 36px),radial-gradient(circle at 78% 78%,rgba(124,58,237,.25) 0 46px,transparent 48px),radial-gradient(circle at 62% 92%,rgba(6,182,212,.22) 0 30px,transparent 32px)}
+:root[data-fest=tiranga] .fest-deco{height:8px;background:linear-gradient(180deg,#ff9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+:root[data-fest=christmas] .fest-deco{height:100%;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 2.8px),radial-gradient(circle,rgba(255,255,255,.6) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.75) 0 3px,transparent 3.6px),radial-gradient(circle,rgba(255,255,255,.5) 0 1.2px,transparent 1.8px);background-size:157px 131px,97px 113px,263px 211px,71px 89px;background-position:11px 7px,53px 61px,131px 23px,29px 41px;animation:snow 18s linear infinite;opacity:.55;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+@media(prefers-color-scheme:light){:root[data-fest=christmas]:not([data-theme=dark]) .fest-deco{background-image:radial-gradient(circle,rgba(185,28,28,.45) 0 2.2px,transparent 2.8px),radial-gradient(circle,rgba(21,128,61,.4) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(217,119,6,.4) 0 3px,transparent 3.6px),radial-gradient(circle,rgba(21,128,61,.3) 0 1.2px,transparent 1.8px)}}
+:root[data-fest=christmas][data-theme=light] .fest-deco{background-image:radial-gradient(circle,rgba(185,28,28,.45) 0 2.2px,transparent 2.8px),radial-gradient(circle,rgba(21,128,61,.4) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(217,119,6,.4) 0 3px,transparent 3.6px),radial-gradient(circle,rgba(21,128,61,.3) 0 1.2px,transparent 1.8px)}
+@keyframes twinkle{from{opacity:.65}to{opacity:1}}
+@keyframes snow{to{background-position:11px 531px,53px 513px,131px 656px,29px 397px}}
+/* appearance sheet */
+.ap-back{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:65;display:flex;align-items:flex-start;justify-content:flex-end;padding:72px 16px 16px}
+.ap-back[hidden]{display:none}
+.ap{width:min(380px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:16px 16px 18px;animation:apIn .22s ease-out;max-height:calc(100vh - 100px);overflow:auto}
+@keyframes apIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.ap-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ap-h h3{margin:0;font-size:18px;font-family:var(--f-d);letter-spacing:-.02em}
+.ap-x{border:0;background:var(--surf2);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer}
+.ap-lbl{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 8px}
+.ap-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surf2);padding:4px;border-radius:12px}
+.ap-seg button{border:0;border-radius:9px;padding:10px 6px;min-height:44px;font-weight:700;font-size:13.5px;background:transparent;color:var(--ink2);cursor:pointer}
+.ap-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ap-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ap-sw button,.ap-fest button{border:2px solid var(--line);background:var(--surf);border-radius:14px;padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:44px}
+.ap-sw i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.ap-sw button.on,.ap-fest button.on{border-color:var(--pri);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
+.ap-fest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ap-fest button{flex-direction:row;justify-content:center;font-size:12.5px;padding:10px 6px}
+.ap-note{font-size:12px;color:var(--mute);margin:10px 0 0;line-height:1.45}
+/* ---- live scan HUD ---- */
+.au-scan-h{flex-wrap:wrap;gap:8px}
+.au-opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.au-voice select{font:inherit;font-size:13px;font-weight:650;padding:6px 8px;border-radius:9px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);min-height:36px}
+.au-hud{position:sticky;top:72px;z-index:6;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1.5px solid var(--tint3);box-shadow:0 6px 22px color-mix(in srgb,var(--pri) 12%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hud-ring{position:relative;width:66px;height:66px}
+.hud-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hud-ring circle{fill:none;stroke-width:7}
+.hud-ring .trk{stroke:var(--track)}
+.hud-ring .arc{stroke:var(--ok);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .45s cubic-bezier(.3,1.3,.5,1),stroke .3s}
+.au-hud.all .hud-ring .arc{stroke:url(#hudGrad)}
+.hud-ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-m);font-weight:600;font-size:14px;color:var(--ink)}
+.hud-main{min-width:0}
+.hud-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.au-hud .hud-big{font-family:var(--f-m);font-weight:600;font-size:28px;letter-spacing:-.03em;line-height:1.05;color:var(--ink);display:inline-block}
+.hud-big.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--ok)}100%{transform:scale(1)}}
+.hud-lbl{font-size:13px;color:var(--mute);font-weight:650}
+.hud-msg{font-size:13.5px;font-weight:700;color:var(--ink2);margin:2px 0 6px}
+.au-hud.all .hud-msg{color:var(--ok)}
+.hud-stats{display:flex;gap:6px;flex-wrap:wrap}
+.hs{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surf2);color:var(--sub)}
+.hs b{font-family:var(--f-m);font-weight:600;font-size:13px;color:var(--ink)}
+.hs.ok{background:var(--okbg2);color:var(--okfg)}.hs.ok b{color:var(--okfg)}
+.hs.dup{background:var(--surf2)}.hs.dup.on{background:var(--err);color:#fff}.hs.dup.on b{color:#fff}
+.hud-bars{grid-column:1/-1}
+.au-hud .au-pbar{margin:4px 0 0;height:8px}
+.au-hud .au-pbar i{background:var(--ok)}
+.au-seg{display:flex;gap:3px;margin-top:4px}
+.au-seg:empty{display:none}
+.au-seg i{flex:1;height:8px;border-radius:3px;background:var(--track);transition:background .3s}
+.au-seg i.v{background:var(--ok)}.au-seg i.d{background:var(--err)}
+.au-seg i.new{animation:segPop .6s ease-out}
+@keyframes segPop{0%{transform:scaleY(2.2)}100%{transform:none}}
+.au-hud.seg .au-pbar{display:none}
+.hud-left{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;font-weight:700;color:var(--sub);padding-top:4px}
+.hud-left[hidden]{display:none}
+.hud-left button{font:inherit;font-size:12px;font-weight:700;border:1.5px dashed var(--warn);background:var(--warnbg);color:var(--warnfg);border-radius:99px;padding:4px 10px;min-height:32px;cursor:pointer;font-family:var(--f-m)}
+.au-tot{margin-top:2px}
+#auDone.ready{animation:readyPulse 1.6s ease-out 4;box-shadow:0 3px 0 var(--pri-edge),0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}
+@keyframes readyPulse{0%{box-shadow:0 3px 0 var(--pri-edge),0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 3px 0 var(--pri-edge),0 0 0 16px rgba(34,197,94,0)}}
+/* camera overlays */
+.cam-info{right:110px}
+.cam-count{position:absolute;top:8px;right:10px;z-index:3;font-family:var(--f-m);font-weight:600;font-size:15px;color:#fff;background:rgba(2,6,23,.72);border:1.5px solid rgba(255,255,255,.35);padding:5px 11px;border-radius:99px;pointer-events:none}
+.cam-count b{color:#4ade80}
+.cam-pop{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);min-width:min(78%,320px);text-align:center;padding:14px 18px;border-radius:18px;color:#fff;background:rgba(21,128,61,.94);box-shadow:0 18px 50px rgba(0,0,0,.45);pointer-events:none;animation:popIn .32s cubic-bezier(.3,1.5,.5,1)}
+.cam-pop[hidden]{display:none}
+.cam-pop.dup{background:rgba(185,28,28,.95)}.cam-pop.bad{background:rgba(146,64,14,.95)}.cam-pop.all{background:linear-gradient(135deg,var(--g1),var(--g2))}
+.cam-pop .cp-t{font-family:var(--f-d);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.cam-pop .cp-l{font-family:var(--f-m);font-size:13px;opacity:.95;margin-top:2px;word-break:break-all}
+.cam-pop .cp-c{margin-top:8px;font-weight:750;font-size:14px;background:rgba(255,255,255,.18);border-radius:99px;display:inline-block;padding:3px 12px}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.au-tcnt{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#86efac}
+.drop.compact{padding:12px 16px}.drop.compact::before,.drop.compact .big{display:none}.drop.compact h2{font-size:15px;margin:0 auto}.drop.compact p{font-size:12.5px;margin:4px auto 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .drop::before{background:#2a3140}}:root[data-theme=dark] .drop::before{background:#2a3140}
+.fest-bar{display:none}
+html[data-standalone][data-fest] .fest-bar{display:block;text-align:center;font-weight:750;font-size:13px;padding:8px 14px;color:var(--pri-tx);background:linear-gradient(90deg,color-mix(in srgb,var(--g1) 14%,var(--card)),color-mix(in srgb,var(--g3) 14%,var(--card)));border-bottom:1px solid var(--line)}
+/* confetti */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--r));opacity:.9}}
+/* illustrations */
+.drop .big svg.ill{width:150px;height:auto;stroke:none;fill:none}
+.ill .pap{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.ill .ink{fill:var(--ink)}
+.ill .acc{stroke:var(--pri);stroke-width:2.4;fill:none;stroke-dasharray:5 5;stroke-linecap:round}
+.ill .accf{fill:var(--pri)}
+.ill .okf{fill:var(--ok)}
+.ill .soft{fill:var(--tint3)}
+.ill .ln{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ill .mute{fill:var(--line)}
+.drop:hover .ill .pap.top,.drop.over .ill .pap.top{transform:translateY(-4px)}
+.ill .pap.top{transition:transform .25s}
+.au-done{text-align:center;padding:22px 18px}
+.au-done .done-ill{width:170px;height:auto;margin:0 auto 6px;display:block}
+.au-done h3{font-size:24px;font-family:var(--f-d);letter-spacing:-.02em;margin:4px 0 6px}
+.au-done .au-actions{justify-content:center}
+.empty-ill{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;color:var(--mute);font-weight:650;grid-column:1/-1}
+.empty-ill svg{width:84px;height:auto}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mk{color:color-mix(in srgb,var(--c) 55%,#fff);border-color:color-mix(in srgb,var(--c) 70%,#fff)}}
+:root[data-theme=dark] .mk{color:color-mix(in srgb,var(--c) 55%,#fff);border-color:color-mix(in srgb,var(--c) 70%,#fff)}
+@media(max-width:760px){
+  .au-hud{top:62px;grid-template-columns:auto 1fr;padding:10px 12px;gap:4px 12px}
+  .hud-stats{grid-column:1/-1;flex-wrap:nowrap}
+  .hud-main{display:contents}
+  .hud-top{grid-column:2;align-self:end}
+  .hud-msg{grid-column:2;align-self:start;margin:0;font-size:12.5px;line-height:1.3}
+  .hud-ring{grid-row:1/3}
+  .hs{font-size:11.5px;padding:3px 8px;white-space:nowrap}
+  .hud-lbl{font-size:12px}
+  #auListWrap .toolbar{flex-direction:column;align-items:stretch;gap:8px}
+  #auChips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #auChips .chip{white-space:nowrap;flex:0 0 auto}
+  #auListWrap .toolbar>.btn{width:auto}
+  #auListWrap .toolbar{display:grid;grid-template-columns:1fr 1fr}
+  #auListWrap .toolbar #auChips{grid-column:1/-1}
+  .hud-ring{width:58px;height:58px}
+  .au-hud .hud-big{font-size:24px}
+  .ap-back{align-items:flex-end;justify-content:center;padding:0}
+  .ap{width:100%;border-radius:20px 20px 0 0;max-height:85vh;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:apUp .25s ease-out}
+  @keyframes apUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .ap-sw{grid-template-columns:repeat(5,1fr)}
+  .cam-pop .cp-t{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.fest-deco,.au-seg i.new,.hud-big.bump,.cam-pop,#auDone.ready,.ap{animation:none!important}.hud-ring .arc{transition:none}}
 </style>
 </head>
 <body>
@@ -532,16 +695,19 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
   <span id="modeTag" class="mode on">WEB APP</span>
   <nav class="nav" aria-label="Sections"><a href="#tool">Crop</a><a href="#audit">Audit &amp; Scan</a><a href="#help">Help</a></nav>
   <div class="top-r">
-    <button id="btnTheme" class="btn ico" type="button" aria-label="Theme: Auto. Tap to change." title="Theme: Auto">&#127763;</button>
+    <button id="btnTheme" class="btn ico" type="button" aria-label="Look and feel" title="Look &amp; feel">&#127763;</button>
     <button id="btnInstall" class="btn inst" type="button">&#128242; Install<span class="il"> App</span></button>
     <button id="btnOffline" class="btn" type="button" title="Download a single-file copy for PC backup">&#11015; Save Offline (.html)</button>
   </div>
 </header>
+<div id="festBar" class="fest-bar" aria-hidden="true" data-dynamic></div>
 
 <section class="hero" id="home">
+  <div class="fest-deco" aria-hidden="true"></div>
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="hero-in">
     <div><div id="modeBanner" class="modebanner on" data-dynamic></div></div>
+    <div><span id="festMsg" class="fest-msg" data-dynamic></span></div>
     <span class="eyebrow">&#128075; Welcome, seller &mdash; made for Indian marketplace sellers</span>
     <h2 class="mega"><span class="g1">Clothing Vision</span><span class="g2">Label Cropper</span></h2>
     <p class="lead">Turn a messy pile of Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra PDFs into clean, print-ready shipping labels in seconds &mdash; then scan every parcel before the courier takes it. Each label is cropped right to its border, barcodes stay razor-sharp, and every customer detail stays on your own device.</p>
@@ -565,7 +731,7 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
   <section>
     <div class="sec-h"><h2>Crop shipping labels</h2><a class="btn sm" href="#audit">Dispatching today? Audit &amp; scan</a></div>
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload PDF files">
-      <div class="big"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="30" rx="2"/><path d="M17 10h14M17 15h9"/><path d="M17 22v8M20 22v8M23 22v8M27 22v8M30 22v8" stroke-width="1.6"/><path d="M8 40h32M24 36v6M20 39l4 4 4-4" /></svg></div>
+      <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="75" cy="96" rx="58" ry="6"/><g transform="rotate(-12 48 56)"><rect class="pap" x="22" y="18" width="50" height="70" rx="5"/><rect class="mute" x="30" y="28" width="30" height="5" rx="2"/><rect class="mute" x="30" y="38" width="22" height="5" rx="2"/></g><g transform="rotate(10 104 56)"><rect class="pap" x="78" y="18" width="50" height="70" rx="5"/><rect class="mute" x="86" y="28" width="30" height="5" rx="2"/><rect class="mute" x="86" y="38" width="20" height="5" rx="2"/></g><g class="pap top"><rect class="pap" x="48" y="10" width="54" height="78" rx="5"/><rect class="ink" x="56" y="20" width="26" height="6" rx="2"/><rect class="mute" x="56" y="31" width="36" height="5" rx="2"/><path class="ink" d="M56 46h3v18h-3zM62 46h1.5v18h-1.5zM66 46h3v18h-3zM72 46h1.5v18h-1.5zM76 46h4v18h-4zM83 46h1.5v18h-1.5zM87 46h3v18h-3zM92.5 46h1.5v18h-1.5z"/><rect class="mute" x="56" y="70" width="38" height="4" rx="2"/><rect class="mute" x="56" y="78" width="26" height="4" rx="2"/></g><rect class="acc" x="42" y="4" width="66" height="90" rx="8"/><g transform="translate(108 4) rotate(35)"><circle class="ln" cx="6" cy="22" r="5"/><circle class="ln" cx="18" cy="22" r="5"/><path class="ln" d="M9 18L21 0M15 18L3 0"/></g></svg></div>
       <h2>Drop shipping-label PDFs here, or tap to browse</h2>
       <p>Mix Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra files in one batch &mdash; every page is detected separately.</p>
     </div>
@@ -670,7 +836,7 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
   <p class="sub">Upload the original, uncropped dispatch PDF, then verify every parcel with the live camera, a photo, a USB scanner, or by typing the order number (the last 6&ndash;7 digits are enough). Repeated labels are flagged instantly, and any label that was never scanned becomes a ready-to-print cropped PDF.</p>
   <div class="card au-card">
     <div id="auDrop" class="drop" tabindex="0" role="button" aria-label="Upload the original dispatch PDF for audit">
-      <div class="big"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="30" rx="2"/><path d="M17 10h14M17 15h9"/><path d="M17 22v8M20 22v8M23 22v8M27 22v8M30 22v8" stroke-width="1.6"/><path d="M8 40h32M24 36v6M20 39l4 4 4-4" /></svg></div>
+      <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="72" cy="96" rx="56" ry="6"/><path class="pap" d="M28 38l44-18 44 18v46l-44 14-44-14z"/><path class="ln" d="M28 38l44 16 44-16M72 54v44"/><rect class="pap" x="80" y="58" width="28" height="22" rx="3" transform="skewY(-18) translate(0 30)"/><path class="ink" d="M84 85.5h1.6v10h-1.6zM87 84.5h1v10h-1zM89.5 83.7h2.2v10h-2.2zM93 82.6h1v10h-1zM95.5 81.8h1.8v10h-1.8zM99 80.7h1v10h-1zM101.5 79.9h2v10h-2z" transform="translate(0 -8)"/><circle class="ln" cx="112" cy="30" r="15"/><path class="ln" d="M123 41l12 12" style="stroke-width:5"/><circle class="okf" cx="112" cy="30" r="9"/><path d="M107.5 30l3 3 6-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h2 id="auDropT">Drop the original, uncropped dispatch PDF(s) here, or tap to browse</h2>
       <p id="auDropP">Flipkart, Shopsy, Meesho/Valmo, Amazon, Myntra &mdash; several PDFs are merged into one audit. Invoice-only pages are skipped automatically.</p>
     </div>
@@ -679,18 +845,20 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
   </div>
   <div id="auMain" hidden data-reset-hidden>
     <div id="auRestore" class="au-note warn" hidden data-reset-hidden data-dynamic></div>
-    <div id="auKpiWrap">
-      <div class="au-kpis">
-        <div class="au-k good"><span>Verified</span><b id="auKv">0 / 0</b></div>
-        <div class="au-k"><span>Remaining</span><b id="auKr">0</b></div>
-        <div class="au-k bad"><span>Flagged duplicates</span><b id="auKd">0</b></div>
-      </div>
-      <div class="au-pbar"><i id="auPbar"></i></div>
-      <div id="auTotals" class="au-tot" data-dynamic></div>
-    </div>
+    <div id="auTotals" class="au-tot" data-dynamic></div>
     <div id="auSkipNote" class="au-note" hidden data-reset-hidden data-dynamic></div>
     <div id="auScan" class="card au-scan">
-      <div class="au-scan-h"><h3>Scanner</h3><label class="au-snd"><input type="checkbox" id="auSound" checked> Sound &amp; vibration</label></div>
+      <div class="au-scan-h"><h3>Scanner</h3><div class="au-opts"><label class="au-snd"><input type="checkbox" id="auSound" checked> Sound &amp; vibration</label><label class="au-snd au-voice">&#128483;&#65039; Voice <select id="auVoice" aria-label="Spoken feedback"><option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="off">Off</option></select></label></div></div>
+      <div id="auKpiWrap" class="au-hud" role="status" aria-live="polite">
+        <div class="hud-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="hudGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs><circle class="trk" cx="32" cy="32" r="27" pathLength="100"/><circle id="auArc" class="arc" cx="32" cy="32" r="27" pathLength="100"/></svg><span id="auPct">0%</span></div>
+        <div class="hud-main">
+          <div class="hud-top"><b id="auKv" class="hud-big">0 / 0</b><span class="hud-lbl">parcels scanned</span></div>
+          <div id="auHudMsg" class="hud-msg">Scan the first parcel to begin</div>
+          <div class="hud-stats"><span class="hs ok">&#10003; Verified <b id="auKvn">0</b></span><span class="hs left">&#9203; Left <b id="auKr">0</b></span><span id="auKdWrap" class="hs dup">&#9888; Duplicates <b id="auKd">0</b></span></div>
+        </div>
+        <div class="hud-bars"><div id="auSeg" class="au-seg" aria-hidden="true"></div><div class="au-pbar"><i id="auPbar"></i></div></div>
+        <div id="auLeft" class="hud-left" hidden data-reset-hidden></div>
+      </div>
       <div id="auModes" class="au-pills" role="group" aria-label="Code mode"><span class="au-pl">Code mode:</span>
         <button type="button" class="on" data-m="all" aria-pressed="true">Auto: All Codes</button>
         <button type="button" data-m="2d" aria-pressed="false">2D QR / DataMatrix only</button>
@@ -708,6 +876,8 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
         <div class="au-guide"></div>
         <div class="au-laser"></div>
         <div id="auCamInfo" class="cam-info" data-dynamic></div>
+        <div id="auCamCount" class="cam-count" aria-hidden="true">0 / 0</div>
+        <div id="auCamPop" class="cam-pop" hidden data-reset-hidden aria-hidden="true"></div>
         <div id="auCamTools" class="cam-tools" hidden data-reset-hidden>
           <button id="auTorch" class="cam-btn" type="button" hidden data-reset-hidden>&#128294; Torch</button>
           <div id="auZoom" class="zoom-pills" data-dynamic></div>
@@ -742,7 +912,8 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
       <div id="auMissList" class="au-list" data-dynamic></div>
     </section>
     <section id="auDoneCard" class="card au-done" hidden data-reset-hidden>
-      <h3>&#127881; Audit complete</h3>
+      <svg class="done-ill" viewBox="0 0 170 120" aria-hidden="true"><circle cx="85" cy="62" r="50" fill="var(--okbg)"/><path d="M45 52l40-16 40 16v40l-40 14-40-14z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M45 52l40 15 40-15M85 67v39" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="122" cy="40" r="17" fill="var(--ok)"/><path d="M113.5 40l6 6 11-11" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="22" width="7" height="7" rx="1.5" fill="var(--g1)" transform="rotate(20 25 25)"/><rect x="140" y="80" width="7" height="7" rx="1.5" fill="var(--g2)" transform="rotate(-15 143 83)"/><circle cx="34" cy="88" r="4" fill="var(--g4)"/><circle cx="60" cy="18" r="3.5" fill="var(--g3)"/><circle cx="150" cy="22" r="3" fill="var(--g1)"/><path d="M18 62l6-3M152 58l7 2" stroke="var(--g2)" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>Audit complete</h3>
       <p id="auDoneMsg"></p>
       <div id="auDoneSum" class="hint"></div>
       <div class="au-actions">
@@ -794,6 +965,31 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
   <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span>
 </footer>
 
+<div id="apSheet" class="ap-back" hidden>
+  <div class="ap" role="dialog" aria-modal="true" aria-labelledby="apTitle">
+    <div class="ap-h"><h3 id="apTitle">Look &amp; feel</h3><button type="button" class="ap-x" id="apClose" aria-label="Close">&#10005;</button></div>
+    <div class="ap-lbl">Light or dark</div>
+    <div class="ap-seg" id="apMode"><button type="button" data-v="auto">&#127763; Auto</button><button type="button" data-v="light">&#9728;&#65039; Light</button><button type="button" data-v="dark">&#127769; Dark</button></div>
+    <div class="ap-lbl">Colour theme</div>
+    <div class="ap-sw" id="apAccent">
+      <button type="button" data-v="classic"><i style="background:linear-gradient(135deg,#4f46e5,#c026d3)"></i>Classic</button>
+      <button type="button" data-v="sunset"><i style="background:linear-gradient(135deg,#ea580c,#e11d48)"></i>Sunset</button>
+      <button type="button" data-v="ocean"><i style="background:linear-gradient(135deg,#0369a1,#0d9488)"></i>Ocean</button>
+      <button type="button" data-v="forest"><i style="background:linear-gradient(135deg,#15803d,#ca8a04)"></i>Forest</button>
+      <button type="button" data-v="royal"><i style="background:linear-gradient(135deg,#7e22ce,#d97706)"></i>Royal</button>
+    </div>
+    <div class="ap-lbl">Festival look</div>
+    <div class="ap-fest" id="apFest">
+      <button type="button" data-v="auto">&#128197; Auto</button>
+      <button type="button" data-v="off">Off</button>
+      <button type="button" data-v="diwali">&#129684; Diwali</button>
+      <button type="button" data-v="holi">&#127912; Holi</button>
+      <button type="button" data-v="tiranga">&#127470;&#127475; Tiranga</button>
+      <button type="button" data-v="christmas">&#127876; Christmas</button>
+    </div>
+    <p class="ap-note">Auto switches on the festival look by itself around Diwali, Holi, Republic &amp; Independence Day and Christmas&ndash;New Year. A festival look replaces the colour theme while it is on.</p>
+  </div>
+</div>
 <div id="auDup" class="modal" hidden data-reset-hidden>
   <div class="dupbox" role="alertdialog" aria-modal="true" aria-labelledby="auDupT">
     <div class="dupico">&#9888;&#65039;</div>
@@ -987,15 +1183,57 @@ syncInstallUi();
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (e) { e.setAttribute('content', (dark ? '#0b0d12' : '#ffffff')); e.removeAttribute('media'); });
     var label = m === 'auto' ? 'Auto' : m === 'dark' ? 'Dark' : 'Light';
     btn.innerHTML = m === 'auto' ? '&#127763;' : m === 'dark' ? '&#127769;' : '&#9728;&#65039;';
-    btn.setAttribute('aria-label', 'Theme: ' + label + '. Tap to change.'); btn.title = 'Theme: ' + label;
+    btn.setAttribute('aria-label', 'Look and feel (theme: ' + label + ')'); btn.title = 'Look & feel';
   }
-  btn.addEventListener('click', function () {
-    var n = { auto: 'light', light: 'dark', dark: 'auto' }[mode()];
-    try { if (n === 'auto') localStorage.removeItem('cvlc.theme'); else localStorage.setItem('cvlc.theme', n); } catch (e) { /* ignore */ }
-    apply(); toast('Theme: ' + (n === 'auto' ? 'Auto (follows your phone)' : n === 'dark' ? 'Dark' : 'Light'));
+  var sheet = $('#apSheet');
+  function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function put(k, v, d) { try { if (v === d) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  var FEST_MSG = {
+    diwali: '\uD83E\uDE94 Shubh Deepavali! Wishing you bright sales and smooth dispatch.',
+    holi: '\uD83C\uDFA8 Happy Holi! Rang barse, orders barse.',
+    tiranga: '\uD83C\uDDEE\uD83C\uDDF3 Jai Hind! Proudly made for Indian sellers.',
+    christmas: '\uD83C\uDF84 Merry Christmas & Happy New Year! Thank you for every order.'
+  };
+  // festival dates: add future years here (yyyy-mm-dd of the main festival day)
+  var DIWALI = ['2026-11-08', '2027-10-29', '2028-10-17'], HOLI = ['2027-03-22', '2028-03-11'];
+  function festNow() {
+    var n = new Date(), T = +new Date(n.getFullYear(), n.getMonth(), n.getDate()), D = 864e5, md = (n.getMonth() + 1) * 100 + n.getDate();
+    function near(list, before, after) { return list.some(function (x) { var p = x.split('-'), d = +new Date(+p[0], p[1] - 1, +p[2]); return T >= d - before * D && T <= d + after * D; }); }
+    if (md >= 1218 || md <= 102) return 'christmas';
+    if ((md >= 122 && md <= 127) || (md >= 811 && md <= 816)) return 'tiranga';
+    if (near(DIWALI, 10, 4)) return 'diwali';
+    if (near(HOLI, 5, 1)) return 'holi';
+    return '';
+  }
+  function applyLook() {
+    var de = document.documentElement, a = get('cvlc.accent', 'classic'), f = get('cvlc.fest', 'auto');
+    if (a === 'classic') de.removeAttribute('data-accent'); else de.setAttribute('data-accent', a);
+    var F = f === 'auto' ? festNow() : f === 'off' ? '' : f;
+    if (F) de.setAttribute('data-fest', F); else de.removeAttribute('data-fest');
+    var fm = $('#festMsg'); if (fm) fm.textContent = F ? FEST_MSG[F] || '' : '';
+    var fb = $('#festBar'); if (fb) fb.textContent = F ? FEST_MSG[F] || '' : '';
+    if (!sheet) return;
+    [['#apMode', mode()], ['#apAccent', a], ['#apFest', f]].forEach(function (g) {
+      sheet.querySelectorAll(g[0] + ' button').forEach(function (b) { var on = b.getAttribute('data-v') === g[1]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    });
+  }
+  function openSheet() { sheet.hidden = false; applyLook(); var b = sheet.querySelector('.ap-seg button.on') || sheet.querySelector('button'); if (b) b.focus(); }
+  function closeSheet() { sheet.hidden = true; btn.focus(); }
+  btn.addEventListener('click', openSheet);
+  $('#apClose').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet) { closeSheet(); return; }
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    var g = b.parentNode.id, v = b.getAttribute('data-v');
+    if (g === 'apMode') { put('cvlc.theme', v, 'auto'); apply(); }
+    else if (g === 'apAccent') { put('cvlc.accent', v, 'classic'); if (get('cvlc.fest', 'auto') !== 'off' && document.documentElement.hasAttribute('data-fest')) toast('A festival look is on right now. Set Festival look to Off to see this colour.'); }
+    else if (g === 'apFest') put('cvlc.fest', v, 'auto');
+    applyLook();
   });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  btn.setAttribute('aria-haspopup', 'dialog');
   if (mq && mq.addEventListener) mq.addEventListener('change', apply);
-  apply();
+  apply(); applyLook();
 })();
 /* ---------- bottom navigation highlight + brand scroll ---------- */
 (function () {
@@ -2028,7 +2266,7 @@ async function saveOffline() {
     clone.querySelectorAll('[data-reset-hidden]').forEach(function (el) { el.setAttribute('hidden', ''); });
     clone.setAttribute('data-mode', 'offline');
     clone.querySelectorAll('link[rel="manifest"], link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function (l) { l.parentNode.removeChild(l); });
-    clone.removeAttribute('data-standalone'); clone.removeAttribute('data-theme');
+    clone.removeAttribute('data-standalone'); clone.removeAttribute('data-theme'); clone.removeAttribute('data-accent'); clone.removeAttribute('data-fest');
     var lsvg = document.querySelector('.logo svg');
     if (lsvg) { var fl = document.createElement('link'); fl.setAttribute('rel', 'icon'); fl.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + lsvg.innerHTML + '</svg>')); clone.querySelector('head').appendChild(fl); }
     var tt = clone.querySelector('title'); if (tt) tt.textContent = ORIGINAL_TITLE;
@@ -2492,7 +2730,8 @@ function auBeep(kind) {
   try {
     if (!au.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; au.ctx = new C(); }
     if (au.ctx.state === 'suspended') au.ctx.resume();
-    var seq = kind === 'ok' ? [{ f: 880, t: 0, d: 0.12, v: 0.25 }, { f: 1320, t: 0.12, d: 0.2, v: 0.25 }]
+    var seq = kind === 'done' ? [{ f: 523, t: 0, d: 0.16, v: 0.22 }, { f: 659, t: 0.14, d: 0.16, v: 0.22 }, { f: 784, t: 0.28, d: 0.16, v: 0.22 }, { f: 1047, t: 0.42, d: 0.45, v: 0.26 }]
+      : kind === 'ok' ? [{ f: 880, t: 0, d: 0.12, v: 0.25 }, { f: 1320, t: 0.12, d: 0.2, v: 0.25 }]
       : kind === 'dup' ? [{ f: 150, t: 0, d: 0.35, v: 0.4, y: 'sawtooth' }, { f: 110, t: 0.3, d: 0.45, v: 0.4, y: 'sawtooth' }, { f: 150, t: 0.8, d: 0.35, v: 0.4, y: 'sawtooth' }]
       : [{ f: 420, t: 0, d: 0.14, v: 0.12, y: 'square' }];
     var t0 = au.ctx.currentTime;
@@ -2509,11 +2748,11 @@ function auBeep(kind) {
 }
 function auFeedback(kind) {
   var snd = $('#auSound');
-  if ((!snd || snd.checked) && navigator.vibrate) { try { navigator.vibrate(kind === 'dup' ? [200, 80, 200, 80, 300] : kind === 'ok' ? 60 : 30); } catch (e) { /* optional */ } }
+  if ((!snd || snd.checked) && navigator.vibrate) { try { navigator.vibrate(kind === 'done' ? [80, 60, 80, 60, 260] : kind === 'dup' ? [200, 80, 200, 80, 300] : kind === 'ok' ? 60 : 30); } catch (e) { /* optional */ } }
   var box = $('#auCamBox');
   if (box && au.cam) {
     box.classList.remove('hit', 'bad'); void box.offsetWidth;
-    box.classList.add(kind === 'ok' ? 'hit' : 'bad');
+    box.classList.add(kind === 'ok' || kind === 'done' ? 'hit' : 'bad');
     clearTimeout(au.flashT);
     au.flashT = setTimeout(function () { box.classList.remove('hit', 'bad'); }, 700);
   }
@@ -2522,11 +2761,65 @@ function auStatus(kind, html) {
   var el = $('#auStatus'); if (!el) return;
   el.hidden = !html; el.className = 'au-status ' + (kind || ''); el.innerHTML = html || '';
 }
-function auToast(m, via) {
+function auToast(m, via, cnt) {
   document.querySelectorAll('#toasts .toast.au').forEach(function (e) { e.remove(); });
   toast(m);
   var l = $('#toasts').lastChild;
-  if (l && l.classList) { l.classList.add('au'); if (via) { var b = document.createElement('span'); b.className = 'au-tvia'; b.textContent = via; l.appendChild(b); } }
+  if (l && l.classList) {
+    l.classList.add('au');
+    if (via) { var b = document.createElement('span'); b.className = 'au-tvia'; b.textContent = via; l.appendChild(b); }
+    if (cnt) { var c = document.createElement('span'); c.className = 'au-tcnt'; c.textContent = cnt; l.appendChild(c); }
+  }
+}
+/* spoken feedback (English / Hindi), uses the phone's own text-to-speech; never blocks scanning */
+var AU_VOICE_KEY = 'cvlc.voice';
+function auVoiceMode() { var v = $('#auVoice'); return v ? v.value : 'off'; }
+function auSay(kind, c, label) {
+  var m = auVoiceMode();
+  if (m === 'off' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+  var hi = m === 'hi', t;
+  if (kind === 'ok') t = hi ? c.total + ' \u092E\u0947\u0902 \u0938\u0947 ' + c.ver + ', \u0920\u0940\u0915 \u0939\u0948' : 'Verified. ' + c.ver + ' of ' + c.total;
+  else if (kind === 'done') t = hi ? '\u0938\u092D\u0940 ' + c.total + ' \u092A\u093E\u0930\u094D\u0938\u0932 \u0938\u094D\u0915\u0948\u0928 \u0939\u094B \u0917\u090F' : 'All ' + c.total + ' parcels scanned. Well done!';
+  else if (kind === 'dup') t = hi ? '\u0921\u0941\u092A\u094D\u0932\u093F\u0915\u0947\u091F! \u092F\u0939 \u092A\u093E\u0930\u094D\u0938\u0932 \u092A\u0939\u0932\u0947 \u0938\u094D\u0915\u0948\u0928 \u0939\u094B \u091A\u0941\u0915\u093E \u0939\u0948' : 'Duplicate! Check this parcel.';
+  else t = hi ? '\u092F\u0939 \u0932\u0947\u092C\u0932 \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948' : 'Not in this list.';
+  try {
+    var ss = window.speechSynthesis; ss.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = hi ? 'hi-IN' : 'en-IN'; u.rate = 1.08;
+    var vs = ss.getVoices ? ss.getVoices() : [], want = hi ? /^hi/i : /^en[-_]IN/i;
+    var pick = vs.filter(function (x) { return want.test(x.lang); })[0] || (hi ? null : vs.filter(function (x) { return /^en/i.test(x.lang); })[0]);
+    if (pick) u.voice = pick;
+    ss.speak(u);
+  } catch (e) { /* voice is optional */ }
+}
+/* big result card over the live camera */
+function auPop(kind, title, line, cnt) {
+  var p = $('#auCamPop'); if (!p || !au.cam) return;
+  p.className = 'cam-pop ' + kind; p.hidden = false;
+  p.innerHTML = '<div class="cp-t">' + esc(title) + '</div>' + (line ? '<div class="cp-l">' + esc(line) + '</div>' : '') + (cnt ? '<div class="cp-c">' + esc(cnt) + '</div>' : '');
+  void p.offsetWidth; p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+  clearTimeout(au.popT); au.popT = setTimeout(function () { p.hidden = true; }, kind === 'all' ? 2600 : 1400);
+}
+function auCountLine(c) { return c.rem ? c.ver + ' of ' + c.total + ' done \u00b7 ' + c.rem + ' left' : 'All ' + c.total + ' done!'; }
+function auConfetti() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var box = document.createElement('div'), cols = ['#22c55e', '#4f46e5', '#f59e0b', '#ec4899', '#06b6d4', '#facc15'];
+  box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  for (var i = 0; i < 70; i++) {
+    var e = document.createElement('i');
+    e.style.left = (Math.random() * 100) + '%'; e.style.background = cols[i % cols.length];
+    e.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); e.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    e.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; e.style.animationDelay = (Math.random() * 0.35) + 's';
+    if (i % 3 === 0) { e.style.width = '7px'; e.style.height = '7px'; e.style.borderRadius = '50%'; }
+    box.appendChild(e);
+  }
+  document.body.appendChild(box);
+  setTimeout(function () { box.remove(); }, 3400);
+}
+function auCelebrate(c) {
+  auBeep('done'); auFeedback('done'); auSay('done', c);
+  auPop('all', '\uD83C\uDF89 All ' + c.total + ' scanned!', 'Tap \u201CAll Scans Done\u201D to finish', '');
+  auConfetti();
+  var b = $('#auDone'); if (b) { b.classList.remove('ready'); void b.offsetWidth; b.classList.add('ready'); }
 }
 function auLabel(o) { return o.orderId || o.awb || o.sku || ('page ' + o.pageNum); }
 // on touch screens the keyboard would cover the camera, so the box only auto-focuses on PCs (USB scanners)
@@ -2676,7 +2969,8 @@ function auApply(list, meta) {
 }
 function auUnknown(shown) {
   auStatus('warn', '\u2753 Unrecognized barcode: ' + esc(String(shown).slice(0, 60)) + ' \u2014 not found in the current batch.');
-  auBeep('bad'); auFeedback('bad');
+  auBeep('bad'); auFeedback('bad'); auSay('bad');
+  auPop('bad', '\u2753 Not in this list', String(shown).slice(0, 40), '');
 }
 /* decoded camera / photo values: several codes of one parcel count once; unknown codes trigger a one-time label "learning" pass */
 var AU_HOLD = 3000;  // a label counts again only after the camera has not seen it for 3 s
@@ -2732,8 +3026,11 @@ function auVerify(o, manual, meta) {
   var via = manual ? 'Marked manually' : auViaLabel(meta);
   o.via = via;
   auTouch(); auCheckComplete(); auSave(); auRender(o.id);
-  auBeep('ok'); auFeedback('ok');
-  auToast('\u2705 Verified: ' + auLabel(o), manual ? '' : 'Matched via ' + via);
+  var c = auCounts(), cl = auCountLine(c);
+  if (!c.rem && au.phase === 'scan') auCelebrate(c);
+  else { auBeep('ok'); auFeedback('ok'); auSay('ok', c); auPop('ok', '\u2713 Verified', auLabel(o), cl); }
+  var kv = $('#auKv'); if (kv) { kv.classList.remove('bump'); void kv.offsetWidth; kv.classList.add('bump'); }
+  auToast('\u2705 Verified: ' + auLabel(o), manual ? '' : 'Matched via ' + via, cl);
   auStatus('ok', '\u2705 VERIFIED &amp; STICKED (1st Scan): <b>' + esc(auLabel(o)) + '</b>' + (o.product ? ' &middot; ' + esc(o.product.slice(0, 70)) : '') +
     (o.sku ? ' &middot; SKU ' + esc(o.sku) : '') + (o.size ? ' &middot; Size ' + esc(o.size) : '') + (manual ? '' : ' <span class="au-via">Matched via ' + esc(via) + '</span>'));
 }
@@ -2741,7 +3038,8 @@ function auRepeat(o, meta) {
   o.repeated = true; o.rectified = false; o.n = (o.n || 1) + 1;
   o.via = auViaLabel(meta);
   auTouch(); auSave(); auRender(o.id);
-  auBeep('dup'); auFeedback('dup');
+  auBeep('dup'); auFeedback('dup'); auSay('dup');
+  auPop('dup', '\u26A0 Duplicate!', auLabel(o), 'Already scanned \u2014 check this parcel');
   auStatus('bad', '\uD83D\uDEA8 DUPLICATE / REPEATED SCAN (Check Inside SKU!): ' + esc(auLabel(o)) + ' <span class="au-via">via ' + esc(o.via) + '</span>');
   auDupOpen(o);
 }
@@ -2871,10 +3169,11 @@ function auRender(flashId) {
   if (au.needPdf && has) { dt.textContent = 'Re-attach the original dispatch PDF(s) to enable missing-label PDFs'; dp.textContent = 'Your scan progress is saved. You only need this if you want the cropped missing-labels PDF.'; }
   else if (has) { dt.textContent = 'Add another dispatch PDF to this audit'; dp.textContent = 'New labels are merged into the current audit session. Labels already in the audit are counted once.'; }
   else { dt.textContent = 'Drop the original, uncropped dispatch PDF(s) here, or tap to browse'; dp.textContent = 'Flipkart, Shopsy, Meesho/Valmo, Amazon, Myntra \u2014 several PDFs are merged into one audit. Invoice-only pages are skipped automatically.'; }
+  var adz = $('#auDrop'); if (adz) adz.classList.toggle('compact', has);
   if (!has) return;
   var c = auCounts(), done = au.phase === 'done';
   $('#auKv').textContent = c.ver + ' / ' + c.total; $('#auKr').textContent = c.rem; $('#auKd').textContent = c.flag;
-  $('#auPbar').style.width = (c.total ? Math.round(c.ver / c.total * 100) : 0) + '%';
+  auHud(c);
   var skn = au.skipped.length, dpn = au.dupPdf.length;
   $('#auTotals').innerHTML = (au.pagesRead ? '<b>' + au.pagesRead + '</b> page' + (au.pagesRead === 1 ? '' : 's') + ' read = ' : '') +
     '<b>' + c.total + '</b> label' + (c.total === 1 ? '' : 's') + ' detected' +
@@ -2897,7 +3196,7 @@ function auRender(flashId) {
   });
   var chips = [['all', 'All (' + c.total + ')'], ['pending', 'Pending (' + c.rem + ')'], ['ok', 'Verified (' + c.ver + ')'], ['rep', 'Repeated (' + au.orders.filter(function (o) { return o.repeated; }).length + ')']];
   $('#auChips').innerHTML = chips.map(function (x) { return '<button type="button" class="chip' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('');
-  if (au.phase === 'scan') $('#auList').innerHTML = list.map(function (o) { return auCardHtml(o, false); }).join('') || '<div class="hint">Nothing in this view.</div>';
+  if (au.phase === 'scan') $('#auList').innerHTML = list.map(function (o) { return auCardHtml(o, false); }).join('') || '<div class="empty-ill"><svg viewBox="0 0 84 60" aria-hidden="true"><rect x="16" y="6" width="52" height="44" rx="6" fill="var(--surf2)" stroke="var(--line)" stroke-width="2"/><path d="M28 22h28M28 30h18" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="44" r="10" fill="var(--card)" stroke="var(--mute)" stroke-width="2.5"/><path d="M67 51l7 7" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/></svg>Nothing in this view.</div>';
   if (au.phase === 'missing') {
     var miss = au.orders.filter(function (o) { return !o.scanned; }), st = miss.filter(function (o) { return o.missingSticked; }).length;
     $('#auMissT').textContent = 'Missing Labels Remaining (' + miss.length + ' Unprinted Parcel' + (miss.length === 1 ? '' : 's') + ')';
@@ -2917,6 +3216,43 @@ function auRender(flashId) {
     var el = $('#auList .au-o[data-id="' + flashId + '"]');
     if (el) el.classList.add('flash');
   }
+}
+
+/* ---------- live progress panel (HUD) ---------- */
+function auHud(c) {
+  var pct = c.total ? Math.round(c.ver / c.total * 100) : 0, hud = $('#auKpiWrap');
+  $('#auPbar').style.width = pct + '%';
+  $('#auPct').textContent = pct + '%';
+  $('#auArc').style.strokeDasharray = pct + ' 100';
+  $('#auKvn').textContent = c.ver;
+  $('#auKdWrap').classList.toggle('on', c.flag > 0);
+  hud.classList.toggle('all', !c.rem && c.total > 0);
+  var msg = !c.total ? 'Upload a dispatch PDF to start'
+    : !c.rem ? '\uD83C\uDF89 All ' + c.total + ' parcels scanned \u2014 tap \u201CAll Scans Done\u201D below'
+    : !c.ver ? 'Scan the first parcel to begin \u2014 ' + c.total + ' to go'
+    : c.rem <= 3 ? 'Almost done \u2014 only ' + c.rem + ' left'
+    : c.rem + ' parcels left to scan';
+  $('#auHudMsg').textContent = msg;
+  // one block per parcel for small batches, a smooth bar for big ones
+  var seg = $('#auSeg'), useSeg = c.total > 0 && c.total <= 60;
+  hud.classList.toggle('seg', useSeg);
+  if (useSeg) {
+    var prev = au.segState || '', st = au.orders.map(function (o) { return o.repeated && !o.rectified ? 'd' : o.scanned ? 'v' : ''; });
+    var sorted = st.filter(function (x) { return x === 'v' || x === 'd'; }).concat(st.filter(function (x) { return !x; }));
+    var key = sorted.length + ':' + sorted.join(',');
+    if (key !== prev) {
+      var old = prev && prev.split(':')[0] === String(sorted.length) ? prev.slice(prev.indexOf(':') + 1).split(',') : [];
+      seg.innerHTML = sorted.map(function (x, i) { return '<i class="' + x + (x && old[i] !== x ? ' new' : '') + '"></i>'; }).join('');
+      au.segState = key;
+    }
+  } else { seg.innerHTML = ''; au.segState = ''; }
+  // the last few parcels still to scan, as tappable chips
+  var left = $('#auLeft'), pend = au.orders.filter(function (o) { return !o.scanned; });
+  if (c.ver > 0 && pend.length && pend.length <= 5 && au.phase === 'scan') {
+    left.hidden = false;
+    left.innerHTML = '<span>Still to scan:</span>' + pend.map(function (o) { return '<button type="button" data-left="' + esc(o.id) + '">' + esc(String(auLabel(o)).slice(-12)) + '</button>'; }).join('');
+  } else { left.hidden = true; left.innerHTML = ''; }
+  var cc = $('#auCamCount'); if (cc) cc.innerHTML = '<b>' + c.ver + '</b> / ' + c.total;
 }
 
 /* ---------- audit CSV export ---------- */
@@ -3352,6 +3688,23 @@ function setupAudit() {
   $('#auPhotoBtn').addEventListener('click', function () { $('#auPhoto').click(); });
   $('#auPhoto').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; auPhoto(f); });
   $('#auDone').addEventListener('click', auFinish);
+  (function () {
+    var vs = $('#auVoice'); if (!vs) return;
+    try { var sv = localStorage.getItem(AU_VOICE_KEY); if (sv === 'en' || sv === 'hi' || sv === 'off') vs.value = sv; } catch (e) { /* ignore */ }
+    if (!('speechSynthesis' in window)) { vs.value = 'off'; vs.disabled = true; vs.title = 'This browser cannot speak'; }
+    vs.addEventListener('change', function () {
+      try { localStorage.setItem(AU_VOICE_KEY, vs.value); } catch (e) { /* ignore */ }
+      if (vs.value !== 'off') auSay('ok', { ver: 1, total: 1 });
+    });
+    if (window.speechSynthesis && speechSynthesis.getVoices) { speechSynthesis.getVoices(); if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = function () { speechSynthesis.getVoices(); }; }
+  })();
+  $('#auLeft').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-left]'); if (!b) return;
+    var id = b.getAttribute('data-left');
+    au.filter = 'pending'; auRender();
+    var el = $('#auList .au-o[data-id="' + id + '"]');
+    if (el) { el.classList.add('find'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { el.classList.remove('find'); }, 2500); }
+  });
   $('#auBack').addEventListener('click', function () { au.phase = 'scan'; auSave(); auRender(); auFocus(); });
   ['#auNewBtn', '#auClearAll', '#auClearAll2', '#auNew2', '#auClearHdr'].forEach(function (s) { $(s).addEventListener('click', auReset); });
   ['#auCsv', '#auMCsv', '#auDCsv'].forEach(function (s) { $(s).addEventListener('click', auExportCsv); });
