@@ -1,6 +1,6 @@
-# Clothing Vision Label Cropper: upload-ready folder (v9.1)
+# Clothing Vision Label Cropper: upload-ready folder (v9.2)
 
-There are 22 files in ONE folder, with no sub-folders. Keep it that way.
+There are 28 files in ONE folder, with no sub-folders. Keep it that way.
 
 ## 1. Upload to GitHub (every time)
 1. Extract the ZIP on your computer.
@@ -11,6 +11,11 @@ There are 22 files in ONE folder, with no sub-folders. Keep it that way.
 5. Open the site on your phone. A "New version ready - Reload" message will come; tap Reload.
 
 ## 2. What is new
+v9.2: print ONE label straight from Dispatch audit & scan. Type the order no. / AWB (last 6-7 digits) in the scan box,
+the matching parcel shows a yellow "Print label" button and a "PDF" button. Every card in the audit list and the
+missing list has the same buttons, and the "Audit complete" card has a "Print it again" box. Printing never marks
+or flags the parcel. After a page reload, re-attach the original PDF first (the app tells you).
+
 v9.1: centred section headings with icons (Crop, Audit & scan, How it works, Questions), neater FAQ, tidier phone buttons and filters, PC settings panel scrolls on its own.
 
 v9:
