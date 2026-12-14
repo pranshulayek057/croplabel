@@ -1,4 +1,4 @@
-# Clothing Vision Label Cropper: upload-ready folder (v9)
+# Clothing Vision Label Cropper: upload-ready folder (v9.1)
 
 There are 22 files in ONE folder, with no sub-folders. Keep it that way.
 
@@ -10,7 +10,10 @@ There are 22 files in ONE folder, with no sub-folders. Keep it that way.
 4. Click "Commit changes". Wait 2-5 minutes.
 5. Open the site on your phone. A "New version ready - Reload" message will come; tap Reload.
 
-## 2. What is new in v9
+## 2. What is new
+v9.1: centred section headings with icons (Crop, Audit & scan, How it works, Questions), neater FAQ, tidier phone buttons and filters, PC settings panel scrolls on its own.
+
+v9:
 - Live scan progress while scanning: a ring with %, "29 / 32 parcels scanned", Verified / Left / Duplicates,
   one small block per parcel (up to 60 parcels), and "Still to scan" chips when 5 or fewer are left.
 - A big green "Verified - 4 of 10 done - 6 left" card on the live camera (red for a duplicate).
