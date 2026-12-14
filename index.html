@@ -1041,13 +1041,14 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
   <details class="faq"><summary>Small 1D barcodes do not read quickly.</summary><p>Choose <b>1D only</b>, tap <b>1.5x</b> or <b>2.0x</b> zoom, switch on the torch in dim light, and hold the phone 15&ndash;25 cm away with the barcode across the white box.</p></details>
   <details class="faq"><summary>Will barcodes still scan after cropping?</summary><p>Yes. The cropped area is copied as vector content, not a screenshot, so barcodes and QR codes keep their full sharpness at any size.</p></details>
   <details class="faq"><summary>Installed, but I cannot see the icon on my home screen.</summary><p>The app is installed even if the icon is not on the home screen yet. Open your <b>app drawer</b>, search <b>LabelCropper</b>, press and hold it and choose <b>Add to home screen</b>. If your phone refuses, allow <b>Home screen shortcuts</b> for Chrome: <b>Settings &rarr; Apps &rarr; Chrome &rarr; Permissions</b> (the name differs by brand, for example <i>Create shortcuts</i>), then install again. Tap <b>Install App</b> for step-by-step help.</p></details>
-  <details class="faq"><summary>I lost or spoilt one label. How do I print only that one?</summary><p>In <b>Dispatch audit &amp; scan</b>, type the order no. or AWB (the last 6&ndash;7 digits are enough) in the scan box. The matching parcel appears below the box &mdash; tap <b>&#128424;&#65039; Print label</b> (or <b>&#11015; PDF</b> to save it). Only that label is cropped, in the same size as your Output settings. Every card in the list has the same buttons, and after <b>Audit complete</b> there is a <b>Print it again</b> box. If the page was reloaded, re-attach the original PDF first.</p></details>
+  <details class="faq"><summary>I lost or spoilt one label. How do I print only that one?</summary><p>In <b>Dispatch audit &amp; scan</b>, type the order no. or AWB (the last 6&ndash;7 digits are enough) in the scan box. The matching parcel appears below the box &mdash; tap <b>&#128424;&#65039; Print label</b> (or <b>&#11015; PDF</b> to save it). Only that label is cropped and the print window opens by itself, so you can pick the printer and paper size. Every card in the list has the same buttons, and after <b>Audit complete</b> there is a <b>Print it again</b> box. If the page was reloaded, re-attach the original PDF first.</p></details>
+  <details class="faq"><summary>Direct print came out 2&times;2 or very small. Why?</summary><p>Every print button (<b>Open &amp; print</b>, <b>Open &amp; Print Missing Labels</b>, <b>Print label</b>) now puts <b>one label on each page</b> &mdash; 4&times;6 or 3&times;5 for thermal, or one label in the middle of an A4 page if you chose A4. The A4 grid (2 or 4 per sheet) is only used for <b>Download</b>. If it still comes out 2&times;2, the print window itself is set to it: open <b>More settings</b> and set <b>Pages per sheet = 1</b>, and check the same in your printer&rsquo;s own <b>Printing preferences</b>.</p></details>
   <details class="faq"><summary>How do I get updates?</summary><p>Open the app while online. When a new version is ready you will see a &ldquo;Reload&rdquo; message &mdash; tap it.</p></details>
   </div>
 </section>
 
 <footer class="foot">
-  <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">9.2</span><br>
+  <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">9.3</span><br>
   Runs fully on your device &middot; no uploads, no accounts, no watermark.<br>
   <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span>
 </footer>
@@ -1133,7 +1134,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.2';
+var APP_VERSION = '9.3';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -2227,7 +2228,8 @@ async function buildPdf(sel, opts) {
   var autoRot = $('#autoRotate').checked;
   var orient = $('#orientPage').checked;
   var cut = $('#cutLines').checked;
-  var layout = LAYOUTS[$('#gridLayout').value] || LAYOUTS['4'];
+  // direct print (and single-label PDFs) always put ONE label on each page; downloads keep the chosen grid
+  var layout = opts.onePerPage ? LAYOUTS['1'] : (LAYOUTS[$('#gridLayout').value] || LAYOUTS['4']);
   var sumMode = opts.noSummary ? 'none' : $('#summaryMode').value;
 
   // embed vector regions grouped per source file (one copier per file => shared resources are not duplicated)
@@ -2563,8 +2565,8 @@ function renderGroups() {
   state.suggestions = r.suggestions;
   $('#gpSave').style.display = window.showDirectoryPicker ? '' : 'none';
 }
-async function groupBlob(g, ext) {
-  var r = await buildPdf(g.pages, { noSummary: true, title: g.name, files: ext && ext.files, cache: ext && ext.cache });
+async function groupBlob(g, ext, one) {
+  var r = await buildPdf(g.pages, { noSummary: true, title: g.name, files: ext && ext.files, cache: ext && ext.cache, onePerPage: !!one });
   return new Blob([r.bytes], { type: 'application/pdf' });
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -2590,11 +2592,11 @@ async function openGroup(i) {
   try { w = window.open('', '_blank'); } catch (e) { w = null; }
   if (w) { try { w.document.write('<title>Preparing PDF...</title><p style="font:16px sans-serif;padding:24px">Preparing your labels...</p>'); } catch (e) { /* ignore */ } }
   await withGroupLock(async function () {
-    var nm = groupFileNames(state.groups)[i], blob = await groupBlob(g);
+    var nm = groupFileNames(state.groups)[i], blob = await groupBlob(g, null, true);
     if (w) {
       try {
         await printPage(w, blob, nm, g.name);
-        gpMsg('Opened <b>' + esc(nm) + '</b> in a new tab. Press Print there (paper size is already set).');
+        gpMsg('Print window opened for <b>' + esc(nm) + '</b> (one label per page). Choose your printer and press Print. Closed it by mistake? Press <b>Print again</b> in that tab.');
         return;
       } catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
     }
@@ -2607,21 +2609,22 @@ async function printPage(w, blob, nm, title) {
   var doc = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
   var first = await doc.getPage(1), v1 = first.getViewport({ scale: 1 });
   var W = Math.round(v1.width * 100) / 100, H = Math.round(v1.height * 100) / 100;
+  var inW = (W / 72).toFixed(W % 72 ? 2 : 0), inH = (H / 72).toFixed(H % 72 ? 2 : 0), mm = Math.round(W / 72 * 25.4) + '&times;' + Math.round(H / 72 * 25.4) + ' mm';
   var d = w.document;
   d.open();
-  d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(nm) + '</title><style>' +
+  d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(nm) + '</title><style>' +
     '@page{size:' + W + 'pt ' + H + 'pt;margin:0}html,body{margin:0;background:#e2e8f0}' +
-    '.bar{position:sticky;top:0;background:#1e1b4b;color:#fff;font:15px/1.4 system-ui,sans-serif;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:5}' +
-    '.bar button{font:600 15px system-ui,sans-serif;padding:9px 18px;border:0;border-radius:8px;background:#fff;color:#312e81;cursor:pointer}' +
-    '.pg{display:block;margin:14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);width:' + W + 'pt;height:' + H + 'pt}' +
-    '@media print{.bar{display:none}html,body{background:#fff}.pg{margin:0;box-shadow:none;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}}' +
-    '.tip{position:sticky;top:52px;z-index:4;background:#fef3c7;color:#78350f;font:14px/1.5 system-ui,sans-serif;padding:10px 18px;border-bottom:1px solid #fcd34d}.tip b{color:#451a03}' +
-    '@media print{.tip{display:none}}' +
+    '.bar{position:sticky;top:0;background:#1e1b4b;color:#fff;font:15px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;z-index:5}' +
+    '.bar b{overflow-wrap:anywhere}.bar button{font:700 15px system-ui,sans-serif;padding:10px 20px;min-height:44px;border:0;border-radius:8px;background:#ffd23f;color:#0e1116;cursor:pointer}.bar button:disabled{opacity:.55;cursor:default}' +
+    '.pg{display:block;margin:14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);width:' + W + 'pt;height:' + H + 'pt;max-width:calc(100vw - 24px);object-fit:contain}' +
+    '@media screen{.pg{height:auto;aspect-ratio:' + W + '/' + H + '}}' +
+    '@media print{.bar,.tip{display:none}html,body{background:#fff}.pg{margin:0;box-shadow:none;max-width:none;width:' + W + 'pt;height:' + H + 'pt;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}}' +
+    '.tip{background:#fef3c7;color:#78350f;font:14px/1.5 system-ui,sans-serif;padding:10px 16px;border-bottom:1px solid #fcd34d}.tip b{color:#451a03}' +
     '</style></head><body><div class="bar"><b>' + esc(title) + '</b><span id="st">Preparing ' + doc.numPages + ' label(s)...</span><button id="pb" type="button" disabled>Print</button></div>' +
-    '<div class="tip">Each label is on its own ' + (W / 72).toFixed(W % 72 ? 2 : 0) + '&times;' + (H / 72).toFixed(H % 72 ? 2 : 0) + ' in page. In the print window open <b>More settings</b> and check: <b>Pages per sheet = 1</b>, <b>Paper size = ' + (W / 72).toFixed(W % 72 ? 2 : 0) + '&times;' + (H / 72).toFixed(H % 72 ? 2 : 0) + ' in</b> (or ' + Math.round(W / 72 * 25.4) + '&times;' + Math.round(H / 72 * 25.4) + ' mm), <b>Margins = None</b>, <b>Scale = Default</b>. If labels still print small, set the same paper size in your printer&rsquo;s own Printing preferences.</div>' +
+    '<div class="tip">The <b>print window opens by itself</b> with a preview. Choose your <b>printer</b>, then check: <b>Paper size = ' + inW + '&times;' + inH + ' in</b> (' + mm + '), <b>Pages per sheet = 1</b>, <b>Margins = None</b>, <b>Scale = Default</b> (on a PC these are under <b>More settings</b>). One label is on each page. Closed the print window by mistake? Press <b>Print again</b>.</div>' +
     '<div id="pages"></div></body></html>');
   d.close();
-  var host = d.getElementById('pages'), st = d.getElementById('st');
+  var host = d.getElementById('pages'), st = d.getElementById('st'), imgs = [];
   for (var n = 1; n <= doc.numPages; n++) {
     var pgx = await doc.getPage(n), vp = pgx.getViewport({ scale: 1 });
     var sc = Math.min(300 / 72, 3200 / Math.max(vp.width, vp.height));
@@ -2629,15 +2632,25 @@ async function printPage(w, blob, nm, title) {
     cv.width = Math.ceil(vv.width); cv.height = Math.ceil(vv.height);
     var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
     await pgx.render({ canvasContext: cx, viewport: vv, intent: 'print' }).promise;
-    var img = d.createElement('img'); img.className = 'pg'; img.src = cv.toDataURL('image/png');
-    host.appendChild(img);
+    var img = d.createElement('img'); img.className = 'pg'; img.alt = 'Label ' + n; img.src = cv.toDataURL('image/png');
+    host.appendChild(img); imgs.push(img);
     cv.width = cv.height = 0;
     st.textContent = 'Preparing ' + n + ' of ' + doc.numPages + '...';
   }
-  st.textContent = doc.numPages + ' label(s) ready. Click Print (or press Ctrl+P).';
-  var pb = d.getElementById('pb'); pb.disabled = false;
-  pb.addEventListener('click', function () { w.focus(); w.print(); });
   try { doc.destroy(); } catch (e) { /* ignore */ }
+  // every label must be fully decoded, or the print preview could show blank pages
+  await Promise.all(imgs.map(function (im) {
+    if (im.decode) return im.decode().catch(function () { /* drawn anyway */ });
+    return new Promise(function (r) { if (im.complete) r(); else { im.onload = r; im.onerror = r; } });
+  }));
+  var pb = d.getElementById('pb');
+  pb.disabled = false; pb.textContent = 'Print again';
+  pb.addEventListener('click', function () { try { w.focus(); w.print(); } catch (e) { /* ignore */ } });
+  st.textContent = doc.numPages + ' label(s) ready — print window opened.';
+  d.documentElement.setAttribute('data-ready', '1');
+  await sleep(250);
+  try { w.focus(); w.print(); d.documentElement.setAttribute('data-printed', '1'); }
+  catch (e) { st.textContent = doc.numPages + ' label(s) ready. Press Print again (or Ctrl+P).'; }
 }
 async function downloadAllGroups() {
   var gs = state.groups.slice(); if (!gs.length) return;
@@ -3215,7 +3228,7 @@ function auOneNeedsPdf(o) {
   return true;
 }
 async function auOneBlob(o) {
-  var r = await buildPdf([au.pages[o.id]], { noSummary: true, title: 'Label ' + auLabel(o), files: au.files, cache: au.cache });
+  var r = await buildPdf([au.pages[o.id]], { noSummary: true, title: 'Label ' + auLabel(o), files: au.files, cache: au.cache, onePerPage: true });
   return new Blob([r.bytes], { type: 'application/pdf' });
 }
 function auOneBusy(btn, on) {
@@ -3234,7 +3247,7 @@ function auPrintOne(o, btn) {
   return withGroupLock(async function () {
     var blob = await auOneBlob(o), nm = auOneName(o);
     if (w) {
-      try { await printPage(w, blob, nm, 'Label ' + auLabel(o)); toast('🖨️ Label ' + auLabel(o) + ' opened in a new tab. Press Print there.'); return; }
+      try { await printPage(w, blob, nm, 'Label ' + auLabel(o)); toast('🖨️ Print window opened for ' + auLabel(o) + '. Choose your printer and press Print.'); return; }
       catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
     }
     await downloadBlob(blob, nm, false);
@@ -3468,10 +3481,10 @@ async function auPrintMissing() {
   try { w = window.open('', '_blank'); } catch (e) { w = null; }
   if (w) { try { w.document.write('<title>Preparing...</title><p style="font:16px sans-serif;padding:24px">Preparing your labels...</p>'); } catch (e) { /* ignore */ } }
   await withGroupLock(async function () {
-    var r = await buildPdf(sel, { noSummary: true, title: 'Missing labels', files: au.files, cache: au.cache });
+    var r = await buildPdf(sel, { noSummary: true, title: 'Missing labels', files: au.files, cache: au.cache, onePerPage: true });
     var blob = new Blob([r.bytes], { type: 'application/pdf' }), nm = 'Missing Labels ' + shortDate() + '.pdf';
     if (w) {
-      try { await printPage(w, blob, nm, 'Missing labels'); auMsg('Opened <b>' + esc(nm) + '</b> in a new tab. Press Print there.'); return; }
+      try { await printPage(w, blob, nm, 'Missing labels'); auMsg('Print window opened for <b>' + sel.length + ' missing label' + (sel.length > 1 ? 's' : '') + '</b> (one label per page). Choose your printer and press Print.'); return; }
       catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
     }
     await downloadBlob(blob, nm, false);
