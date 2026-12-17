@@ -14,13 +14,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('cvlc.theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);else d.removeAttribute('data-theme');}catch(e){}
-try{var a=localStorage.getItem('cvlc.accent');if(a&&/^(sunset|ocean|forest|royal)$/.test(a))d.setAttribute('data-accent',a);else d.removeAttribute('data-accent');}catch(e){}
-try{var f=localStorage.getItem('cvlc.fest')||'auto',F=f;if(f==='auto'){F='';var n=new Date(),y=n.getFullYear(),T=+new Date(y,n.getMonth(),n.getDate()),D=864e5;
+try{var a=localStorage.getItem('cvlc.accent');if(a&&/^(sunset|ocean|forest|royal|rose|mint|gold)$/.test(a))d.setAttribute('data-accent',a);else d.removeAttribute('data-accent');}catch(e){}
+window.cvFestNow=function(){var n=new Date(),T=+new Date(n.getFullYear(),n.getMonth(),n.getDate()),D=864e5,md=(n.getMonth()+1)*100+n.getDate();
 function w(ds,b,af){for(var i=0;i<ds.length;i++){var p=ds[i].split('-'),x=+new Date(+p[0],p[1]-1,+p[2]);if(T>=x-b*D&&T<=x+af*D)return 1;}return 0;}
-var md=(n.getMonth()+1)*100+n.getDate();
-if(md>=1218||md<=102)F='christmas';else if((md>=122&&md<=127)||(md>=811&&md<=816))F='tiranga';
-else if(w(['2026-11-08','2027-10-29','2028-10-17'],10,4))F='diwali';else if(w(['2027-03-22','2028-03-11'],5,1))F='holi';}
-if(F&&/^(diwali|holi|tiranga|christmas)$/.test(F))d.setAttribute('data-fest',F);else d.removeAttribute('data-fest');}catch(e){}
+/* festival dates (main day): checked against Indian calendars for 2027-2030; add later years here */
+if(md>=1231||md<=103)return'newyear';if(md>=1218&&md<=1230)return'christmas';if(md>=110&&md<=116)return'sankranti';if(md===126||md===815)return'tiranga';
+if(w(['2027-08-17','2028-08-05','2029-08-23','2030-08-13'],2,1))return'rakhi';if((md>=122&&md<=127)||(md>=811&&md<=816))return'tiranga';
+if(w(['2027-03-22','2028-03-11','2029-03-01','2030-03-20'],5,1))return'holi';if(w(['2027-09-04','2028-08-23','2029-09-11','2030-09-01'],2,10))return'ganesh';
+if(w(['2027-10-10','2028-09-27','2029-10-16','2030-10-06'],11,1))return'durga';if(w(['2026-11-08','2027-10-29','2028-10-17','2029-11-05','2030-10-26'],10,4))return'diwali';
+if(md>=701&&md<=731)return'monsoon';return'';};
+try{var f=localStorage.getItem('cvlc.fest')||'auto',F=f==='auto'?window.cvFestNow():f==='off'?'':f;
+if(F&&/^(newyear|sankranti|tiranga|holi|rakhi|ganesh|durga|diwali|christmas|monsoon|sale)$/.test(F))d.setAttribute('data-fest',F);else d.removeAttribute('data-fest');}catch(e){}
 try{var sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;if(sa)d.setAttribute('data-standalone','');else d.removeAttribute('data-standalone');}catch(e){}})();</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -578,7 +582,7 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
 .ap-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surf2);padding:4px;border-radius:12px}
 .ap-seg button{border:0;border-radius:9px;padding:10px 6px;min-height:44px;font-weight:700;font-size:13.5px;background:transparent;color:var(--ink2);cursor:pointer}
 .ap-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.ap-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ap-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ap-sw button,.ap-fest button{border:2px solid var(--line);background:var(--surf);border-radius:14px;padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);min-height:44px}
 .ap-sw i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 .ap-sw button.on,.ap-fest button.on{border-color:var(--pri);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
@@ -639,7 +643,7 @@ details.faq summary{font-family:var(--f-d);font-weight:650;font-size:15.5px}
 @keyframes popIn{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .au-tcnt{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#86efac}
 .drop.compact{padding:12px 16px}.drop.compact::before,.drop.compact .big{display:none}.drop.compact h2{font-size:15px;margin:0 auto}.drop.compact p{font-size:12.5px;margin:4px auto 0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .drop::before{background:#2a3140}}:root[data-theme=dark] .drop::before{background:#2a3140}
+/* (v9.4: printer-slot colours now come from the theme, see below) */
 .fest-bar{display:none}
 html[data-standalone][data-fest] .fest-bar{display:block;text-align:center;font-weight:750;font-size:13px;padding:8px 14px;color:var(--pri-tx);background:linear-gradient(90deg,color-mix(in srgb,var(--g1) 14%,var(--card)),color-mix(in srgb,var(--g3) 14%,var(--card)));border-bottom:1px solid var(--line)}
 /* confetti */
@@ -686,10 +690,83 @@ html[data-standalone][data-fest] .fest-bar{display:block;text-align:center;font-
   .ap-back{align-items:flex-end;justify-content:center;padding:0}
   .ap{width:100%;border-radius:20px 20px 0 0;max-height:85vh;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:apUp .25s ease-out}
   @keyframes apUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-  .ap-sw{grid-template-columns:repeat(5,1fr)}
+  .ap-sw{grid-template-columns:repeat(4,1fr)}
   .cam-pop .cp-t{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.fest-deco,.au-seg i.new,.hud-big.bump,.cam-pop,#auDone.ready,.ap{animation:none!important}.hud-ring .arc{transition:none}}
+/* ===== v9.4: glowing printer slot (theme colours, colour-cycling in Classic) ===== */
+.drop::before{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g4),var(--g1));background-size:300% 100%;box-shadow:inset 0 3px 0 rgba(0,0,0,.22),0 0 0 3px var(--bg),0 0 14px 1px color-mix(in srgb,var(--g2) 55%,transparent);animation:slotFlow 6s linear infinite,slotGlow 2.2s ease-in-out infinite alternate}
+:root:not([data-accent]):not([data-fest]) .drop::before{animation:slotFlow 6s linear infinite,slotGlow 2.2s ease-in-out infinite alternate,slotHue 12s linear infinite}
+.drop:hover::before,.drop.over::before,.drop:focus-visible::before{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g4),var(--g1));background-size:300% 100%;box-shadow:inset 0 3px 0 rgba(0,0,0,.18),0 0 0 3px var(--bg),0 0 26px 5px color-mix(in srgb,var(--g2) 70%,transparent)}
+@keyframes slotFlow{to{background-position:300% 0}}
+@keyframes slotGlow{from{filter:brightness(.92) saturate(1)}to{filter:brightness(1.18) saturate(1.25)}}
+@keyframes slotHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+
+/* ===== v9.4: extra colour themes ===== */
+:root[data-accent=rose]{--pri:#be123c;--pri2:#9f1239;--pri-edge:#881337;--pri-tx:#be123c;--acc2:#db2777;--g1:#e11d48;--g2:#db2777;--g3:#f43f5e;--g4:#fb923c;--bl1:#fda4af;--bl2:#f9a8d4;--bl3:#fed7aa;--q:#be123c;--herotop:#fff1f2}
+:root[data-accent=mint]{--pri:#0f766e;--pri2:#115e59;--pri-edge:#134e4a;--pri-tx:#0f766e;--acc2:#059669;--g1:#0d9488;--g2:#10b981;--g3:#0891b2;--g4:#65a30d;--bl1:#5eead4;--bl2:#6ee7b7;--bl3:#a5f3fc;--q:#0f766e;--herotop:#f0fdfa}
+:root[data-accent=gold]{--pri:#a16207;--pri2:#854d0e;--pri-edge:#713f12;--pri-tx:#92400e;--acc2:#b45309;--g1:#b45309;--g2:#d97706;--g3:#ca8a04;--g4:#9a3412;--bl1:#fde68a;--bl2:#fdba74;--bl3:#fef08a;--q:#92400e;--herotop:#fffbeb}
+
+/* ===== v9.4: new festival palettes ===== */
+:root[data-fest=newyear]{--pri:#4338ca;--pri2:#3730a3;--pri-edge:#312e81;--pri-tx:#4338ca;--acc2:#d97706;--g1:#4338ca;--g2:#db2777;--g3:#f59e0b;--g4:#0891b2;--bl1:#a5b4fc;--bl2:#f9a8d4;--bl3:#fde68a;--q:#4338ca;--herotop:#f5f3ff}
+:root[data-fest=sankranti]{--pri:#0369a1;--pri2:#075985;--pri-edge:#0c4a6e;--pri-tx:#0369a1;--acc2:#ea580c;--g1:#0284c7;--g2:#f97316;--g3:#eab308;--g4:#db2777;--bl1:#7dd3fc;--bl2:#fdba74;--bl3:#fde047;--q:#c2410c;--herotop:#f0f9ff}
+:root[data-fest=rakhi]{--pri:#be185d;--pri2:#9d174d;--pri-edge:#831843;--pri-tx:#be185d;--acc2:#d97706;--g1:#db2777;--g2:#f59e0b;--g3:#e11d48;--g4:#a855f7;--bl1:#f9a8d4;--bl2:#fde68a;--bl3:#fbcfe8;--q:#be185d;--herotop:#fdf2f8}
+:root[data-fest=ganesh]{--pri:#c2410c;--pri2:#9a3412;--pri-edge:#7c2d12;--pri-tx:#c2410c;--acc2:#15803d;--g1:#ea580c;--g2:#f59e0b;--g3:#dc2626;--g4:#16a34a;--bl1:#fdba74;--bl2:#fde047;--bl3:#86efac;--q:#c2410c;--herotop:#fff7ed}
+:root[data-fest=durga]{--pri:#b91c1c;--pri2:#991b1b;--pri-edge:#7f1d1d;--pri-tx:#b91c1c;--acc2:#ca8a04;--g1:#dc2626;--g2:#ca8a04;--g3:#b91c1c;--g4:#f59e0b;--bl1:#fca5a5;--bl2:#fde68a;--bl3:#fecaca;--q:#991b1b;--herotop:#fff5f5}
+:root[data-fest=monsoon]{--pri:#0e7490;--pri2:#155e75;--pri-edge:#164e63;--pri-tx:#0e7490;--acc2:#4f46e5;--g1:#0e7490;--g2:#2563eb;--g3:#0891b2;--g4:#16a34a;--bl1:#67e8f9;--bl2:#93c5fd;--bl3:#86efac;--q:#0e7490;--herotop:#ecfeff}
+:root[data-fest=sale]{--pri:#db2777;--pri2:#be185d;--pri-edge:#9d174d;--pri-tx:#be185d;--acc2:#2563eb;--g1:#f59e0b;--g2:#db2777;--g3:#2563eb;--g4:#16a34a;--bl1:#fde047;--bl2:#f9a8d4;--bl3:#93c5fd;--q:#be185d;--herotop:#fffbeb}
+
+/* ===== v9.4: festival look on the whole page (behind the cards; cards and text stay solid) ===== */
+.fest-page{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}
+:root[data-fest] .fest-page{display:block}
+.fest-page::before{content:"";position:absolute;left:0;right:0;top:calc(var(--pd,0px) * -1);bottom:calc(var(--pd,0px) * -1);background-image:var(--pa,none);background-size:var(--ps,auto);background-position:var(--pp,0 0);opacity:var(--po,.55);animation:fpMove var(--pt,30s) linear infinite;will-change:transform}
+.fest-page::after{content:"";position:absolute;inset:0;background-image:var(--art,none);background-size:var(--arts,auto);background-position:var(--artp,0 0);background-repeat:var(--artr,no-repeat);opacity:var(--ao,.6);animation:var(--aanim,none)}
+@keyframes fpMove{from{transform:translateY(0)}to{transform:translateY(calc(var(--pd,0px) * var(--pdir,1)))}}
+@keyframes fpTwinkle{0%{opacity:calc(var(--ao,.6) * .45)}100%{opacity:var(--ao,.6)}}
+@keyframes fpBob{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes fpDrift{from{transform:translate(0,0)}to{transform:translate(-18px,12px)}}
+/* hero of the new festivals uses the same art */
+:root[data-fest=newyear] .fest-deco,:root[data-fest=sankranti] .fest-deco,:root[data-fest=rakhi] .fest-deco,:root[data-fest=ganesh] .fest-deco,:root[data-fest=durga] .fest-deco,:root[data-fest=monsoon] .fest-deco,:root[data-fest=sale] .fest-deco{height:100%;background-image:var(--art);background-size:var(--arts);background-position:var(--artp);background-repeat:var(--artr);opacity:var(--ao,.6)}
+
+/* Christmas: falling snow */
+:root[data-fest=christmas]{--pa:radial-gradient(circle,var(--sn1) 0 2.4px,transparent 3px),radial-gradient(circle,var(--sn2) 0 1.6px,transparent 2.2px),radial-gradient(circle,var(--sn1) 0 3px,transparent 3.6px);--ps:120px 120px,180px 180px,240px 240px;--pp:10px 20px,70px 90px,150px 40px;--pd:720px;--pt:34s;--sn1:rgba(220,38,38,.42);--sn2:rgba(22,163,74,.4);--po:.6;
+  --art:radial-gradient(60% 40% at 0% 100%,rgba(220,38,38,.12),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(22,163,74,.12),transparent 70%);--arts:100% 100%,100% 100%;--artr:no-repeat;--ao:1}
+/* Diwali: diyas along the bottom, golden sparkles rising */
+:root[data-fest=diwali]{--pa:radial-gradient(circle,rgba(245,158,11,.85) 0 1.8px,transparent 2.6px),radial-gradient(circle,rgba(251,191,36,.7) 0 2.6px,transparent 3.4px);--ps:180px 180px,240px 240px;--pp:30px 40px,140px 160px;--pd:720px;--pdir:-1;--pt:40s;--po:.55;
+  --art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='46' viewBox='0 0 120 46'><ellipse cx='60' cy='15' rx='11' ry='15' fill='%23fbbf24' opacity='.35'/><path d='M60 27c-6-6-4-13 0-21 4 8 6 15 0 21z' fill='%23f59e0b'/><path d='M60 25c-2.4-3-2-6.5 0-10 2 3.5 2.4 7 0 10z' fill='%23fef3c7'/><path d='M38 29h44c-3 10-12 15-22 15s-19-5-22-15z' fill='%23b45309'/><path d='M38 29h44' stroke='%23fcd34d' stroke-width='2.4'/></svg>"),radial-gradient(55% 45% at 0% 100%,rgba(245,158,11,.22),transparent 70%),radial-gradient(55% 45% at 100% 100%,rgba(225,29,72,.16),transparent 70%);--arts:120px 46px,100% 100%,100% 100%;--artp:center bottom 6px,0 0,0 0;--artr:repeat-x,no-repeat,no-repeat;--ao:.9;--aanim:fpTwinkle 2.4s ease-in-out infinite alternate}
+/* Holi: colour splashes drifting in the corners */
+:root[data-fest=holi]{--art:radial-gradient(260px 200px at 6% 18%,rgba(236,72,153,.26),transparent 70%),radial-gradient(300px 220px at 95% 22%,rgba(250,204,21,.3),transparent 70%),radial-gradient(260px 220px at 8% 88%,rgba(16,185,129,.24),transparent 70%),radial-gradient(320px 240px at 92% 86%,rgba(124,58,237,.24),transparent 70%),radial-gradient(200px 160px at 55% 102%,rgba(6,182,212,.2),transparent 70%);--arts:100% 100%;--ao:1;--aanim:fpDrift 14s ease-in-out infinite alternate}
+/* Tiranga: saffron top, green bottom, faint Ashoka Chakra */
+:root[data-fest=tiranga]{--art:linear-gradient(180deg,rgba(255,153,51,.24),transparent 24%),linear-gradient(0deg,rgba(19,136,8,.22),transparent 24%),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' opacity='.16' width='300' height='300' viewBox='-50 -50 100 100'><g fill='none' stroke='%232563eb' stroke-width='2.2'><circle r='46'/><circle r='7'/></g><g stroke='%232563eb' stroke-width='1.1'><path d='M0-46V46' transform='rotate(0)'/><path d='M0-46V46' transform='rotate(15)'/><path d='M0-46V46' transform='rotate(30)'/><path d='M0-46V46' transform='rotate(45)'/><path d='M0-46V46' transform='rotate(60)'/><path d='M0-46V46' transform='rotate(75)'/><path d='M0-46V46' transform='rotate(90)'/><path d='M0-46V46' transform='rotate(105)'/><path d='M0-46V46' transform='rotate(120)'/><path d='M0-46V46' transform='rotate(135)'/><path d='M0-46V46' transform='rotate(150)'/><path d='M0-46V46' transform='rotate(165)'/></g></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' opacity='.16' width='300' height='300' viewBox='-50 -50 100 100'><g fill='none' stroke='%232563eb' stroke-width='2.2'><circle r='46'/><circle r='7'/></g><g stroke='%232563eb' stroke-width='1.1'><path d='M0-46V46' transform='rotate(0)'/><path d='M0-46V46' transform='rotate(15)'/><path d='M0-46V46' transform='rotate(30)'/><path d='M0-46V46' transform='rotate(45)'/><path d='M0-46V46' transform='rotate(60)'/><path d='M0-46V46' transform='rotate(75)'/><path d='M0-46V46' transform='rotate(90)'/><path d='M0-46V46' transform='rotate(105)'/><path d='M0-46V46' transform='rotate(120)'/><path d='M0-46V46' transform='rotate(135)'/><path d='M0-46V46' transform='rotate(150)'/><path d='M0-46V46' transform='rotate(165)'/></g></svg>");--arts:100% 100%,100% 100%,min(50vmin,320px) min(50vmin,320px),min(34vmin,220px) min(34vmin,220px);--artp:0 0,0 0,right -70px bottom 10%,left -50px top 22%;--artr:no-repeat;--ao:1}
+/* New Year: fireworks + confetti */
+:root[data-fest=newyear]{--pa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><rect x='14' y='20' width='8' height='4' rx='1' fill='%23f59e0b' transform='rotate(30 18 22)'/><rect x='96' y='12' width='7' height='4' rx='1' fill='%23db2777' transform='rotate(-25 99 14)'/><rect x='60' y='84' width='8' height='4' rx='1' fill='%232563eb' transform='rotate(60 64 86)'/><rect x='130' y='110' width='7' height='4' rx='1' fill='%2316a34a' transform='rotate(15 133 112)'/><circle cx='36' cy='128' r='2.6' fill='%23a855f7'/><circle cx='118' cy='60' r='2.4' fill='%23f59e0b'/></svg>");--ps:160px 160px;--pp:0 0;--pd:480px;--pt:40s;--po:.45;--art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='-60 -60 120 120'><g stroke='%23f59e0b' stroke-width='3.2' stroke-linecap='round'><path d='M0-15V-44' transform='rotate(0)'/><path d='M0-15V-44' transform='rotate(30)'/><path d='M0-15V-44' transform='rotate(60)'/><path d='M0-15V-44' transform='rotate(90)'/><path d='M0-15V-44' transform='rotate(120)'/><path d='M0-15V-44' transform='rotate(150)'/><path d='M0-15V-44' transform='rotate(180)'/><path d='M0-15V-44' transform='rotate(210)'/><path d='M0-15V-44' transform='rotate(240)'/><path d='M0-15V-44' transform='rotate(270)'/><path d='M0-15V-44' transform='rotate(300)'/><path d='M0-15V-44' transform='rotate(330)'/></g><g fill='%23f59e0b'><circle cy='-53' r='2.6' transform='rotate(15)'/><circle cy='-53' r='2.6' transform='rotate(45)'/><circle cy='-53' r='2.6' transform='rotate(75)'/><circle cy='-53' r='2.6' transform='rotate(105)'/><circle cy='-53' r='2.6' transform='rotate(135)'/><circle cy='-53' r='2.6' transform='rotate(165)'/><circle cy='-53' r='2.6' transform='rotate(195)'/><circle cy='-53' r='2.6' transform='rotate(225)'/><circle cy='-53' r='2.6' transform='rotate(255)'/><circle cy='-53' r='2.6' transform='rotate(285)'/><circle cy='-53' r='2.6' transform='rotate(315)'/><circle cy='-53' r='2.6' transform='rotate(345)'/></g><circle r='4' fill='%23f59e0b'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='-60 -60 120 120'><g stroke='%23ec4899' stroke-width='3.2' stroke-linecap='round'><path d='M0-15V-44' transform='rotate(0)'/><path d='M0-15V-44' transform='rotate(30)'/><path d='M0-15V-44' transform='rotate(60)'/><path d='M0-15V-44' transform='rotate(90)'/><path d='M0-15V-44' transform='rotate(120)'/><path d='M0-15V-44' transform='rotate(150)'/><path d='M0-15V-44' transform='rotate(180)'/><path d='M0-15V-44' transform='rotate(210)'/><path d='M0-15V-44' transform='rotate(240)'/><path d='M0-15V-44' transform='rotate(270)'/><path d='M0-15V-44' transform='rotate(300)'/><path d='M0-15V-44' transform='rotate(330)'/></g><g fill='%23ec4899'><circle cy='-53' r='2.6' transform='rotate(15)'/><circle cy='-53' r='2.6' transform='rotate(45)'/><circle cy='-53' r='2.6' transform='rotate(75)'/><circle cy='-53' r='2.6' transform='rotate(105)'/><circle cy='-53' r='2.6' transform='rotate(135)'/><circle cy='-53' r='2.6' transform='rotate(165)'/><circle cy='-53' r='2.6' transform='rotate(195)'/><circle cy='-53' r='2.6' transform='rotate(225)'/><circle cy='-53' r='2.6' transform='rotate(255)'/><circle cy='-53' r='2.6' transform='rotate(285)'/><circle cy='-53' r='2.6' transform='rotate(315)'/><circle cy='-53' r='2.6' transform='rotate(345)'/></g><circle r='4' fill='%23ec4899'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='-60 -60 120 120'><g stroke='%230ea5e9' stroke-width='3.2' stroke-linecap='round'><path d='M0-15V-44' transform='rotate(0)'/><path d='M0-15V-44' transform='rotate(30)'/><path d='M0-15V-44' transform='rotate(60)'/><path d='M0-15V-44' transform='rotate(90)'/><path d='M0-15V-44' transform='rotate(120)'/><path d='M0-15V-44' transform='rotate(150)'/><path d='M0-15V-44' transform='rotate(180)'/><path d='M0-15V-44' transform='rotate(210)'/><path d='M0-15V-44' transform='rotate(240)'/><path d='M0-15V-44' transform='rotate(270)'/><path d='M0-15V-44' transform='rotate(300)'/><path d='M0-15V-44' transform='rotate(330)'/></g><g fill='%230ea5e9'><circle cy='-53' r='2.6' transform='rotate(15)'/><circle cy='-53' r='2.6' transform='rotate(45)'/><circle cy='-53' r='2.6' transform='rotate(75)'/><circle cy='-53' r='2.6' transform='rotate(105)'/><circle cy='-53' r='2.6' transform='rotate(135)'/><circle cy='-53' r='2.6' transform='rotate(165)'/><circle cy='-53' r='2.6' transform='rotate(195)'/><circle cy='-53' r='2.6' transform='rotate(225)'/><circle cy='-53' r='2.6' transform='rotate(255)'/><circle cy='-53' r='2.6' transform='rotate(285)'/><circle cy='-53' r='2.6' transform='rotate(315)'/><circle cy='-53' r='2.6' transform='rotate(345)'/></g><circle r='4' fill='%230ea5e9'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='-60 -60 120 120'><g stroke='%2322c55e' stroke-width='3.2' stroke-linecap='round'><path d='M0-15V-44' transform='rotate(0)'/><path d='M0-15V-44' transform='rotate(30)'/><path d='M0-15V-44' transform='rotate(60)'/><path d='M0-15V-44' transform='rotate(90)'/><path d='M0-15V-44' transform='rotate(120)'/><path d='M0-15V-44' transform='rotate(150)'/><path d='M0-15V-44' transform='rotate(180)'/><path d='M0-15V-44' transform='rotate(210)'/><path d='M0-15V-44' transform='rotate(240)'/><path d='M0-15V-44' transform='rotate(270)'/><path d='M0-15V-44' transform='rotate(300)'/><path d='M0-15V-44' transform='rotate(330)'/></g><g fill='%2322c55e'><circle cy='-53' r='2.6' transform='rotate(15)'/><circle cy='-53' r='2.6' transform='rotate(45)'/><circle cy='-53' r='2.6' transform='rotate(75)'/><circle cy='-53' r='2.6' transform='rotate(105)'/><circle cy='-53' r='2.6' transform='rotate(135)'/><circle cy='-53' r='2.6' transform='rotate(165)'/><circle cy='-53' r='2.6' transform='rotate(195)'/><circle cy='-53' r='2.6' transform='rotate(225)'/><circle cy='-53' r='2.6' transform='rotate(255)'/><circle cy='-53' r='2.6' transform='rotate(285)'/><circle cy='-53' r='2.6' transform='rotate(315)'/><circle cy='-53' r='2.6' transform='rotate(345)'/></g><circle r='4' fill='%2322c55e'/></svg>");--arts:150px 150px,120px 120px,140px 140px,110px 110px;--artp:6% 14%,94% 10%,90% 78%,8% 82%;--artr:no-repeat;--ao:.55;--aanim:fpTwinkle 1.6s ease-in-out infinite alternate}
+/* Makar Sankranti / Lohri / Pongal: kites */
+:root[data-fest=sankranti]{--art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='112' viewBox='0 0 70 112'><path d='M35 4 62 36 35 70 8 36z' fill='%23f97316'/><path d='M35 4v66M8 36h54' stroke='%23fff' stroke-width='1.6' opacity='.7'/><path d='M35 70c-9 8 9 14 0 22s9 12 0 18' fill='none' stroke='%23f97316' stroke-width='1.8'/><path d='M29 81l6 3 6-3zM29 95l6 3 6-3z' fill='%23f97316'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='112' viewBox='0 0 70 112'><path d='M35 4 62 36 35 70 8 36z' fill='%23db2777'/><path d='M35 4v66M8 36h54' stroke='%23fff' stroke-width='1.6' opacity='.7'/><path d='M35 70c-9 8 9 14 0 22s9 12 0 18' fill='none' stroke='%23db2777' stroke-width='1.8'/><path d='M29 81l6 3 6-3zM29 95l6 3 6-3z' fill='%23db2777'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='112' viewBox='0 0 70 112'><path d='M35 4 62 36 35 70 8 36z' fill='%230284c7'/><path d='M35 4v66M8 36h54' stroke='%23fff' stroke-width='1.6' opacity='.7'/><path d='M35 70c-9 8 9 14 0 22s9 12 0 18' fill='none' stroke='%230284c7' stroke-width='1.8'/><path d='M29 81l6 3 6-3zM29 95l6 3 6-3z' fill='%230284c7'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='112' viewBox='0 0 70 112'><path d='M35 4 62 36 35 70 8 36z' fill='%23eab308'/><path d='M35 4v66M8 36h54' stroke='%23fff' stroke-width='1.6' opacity='.7'/><path d='M35 70c-9 8 9 14 0 22s9 12 0 18' fill='none' stroke='%23eab308' stroke-width='1.8'/><path d='M29 81l6 3 6-3zM29 95l6 3 6-3z' fill='%23eab308'/></svg>"),radial-gradient(70% 35% at 50% 0%,rgba(14,165,233,.16),transparent 70%);--arts:70px 112px,56px 90px,64px 102px,50px 80px,100% 100%;--artp:6% 16%,93% 12%,88% 74%,10% 80%,0 0;--artr:no-repeat;--ao:.75;--aanim:fpBob 3.2s ease-in-out infinite alternate}
+/* Raksha Bandhan: rakhi threads + soft sparkles */
+:root[data-fest=rakhi]{--pa:radial-gradient(circle,rgba(219,39,119,.6) 0 1.8px,transparent 2.6px),radial-gradient(circle,rgba(245,158,11,.6) 0 2.2px,transparent 3px);--ps:180px 180px,240px 240px;--pp:20px 30px,120px 150px;--pd:720px;--pt:60s;--po:.5;
+  --art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='64' viewBox='0 0 220 64'><path d='M0 32H220' stroke='%23dc2626' stroke-width='3.5'/><path d='M0 36H220' stroke='%23f59e0b' stroke-width='1.8'/><g transform='translate(110 32)'><circle r='26' fill='%23f59e0b'/><circle r='20' fill='%23db2777'/><g fill='%23fde68a'><circle cy='-12' r='5'/><circle cy='12' r='5'/><circle cx='-12' r='5'/><circle cx='12' r='5'/></g><circle r='6' fill='%23fff7ed'/></g><circle cx='22' cy='32' r='5' fill='%23db2777'/><circle cx='198' cy='32' r='5' fill='%23db2777'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='64' viewBox='0 0 220 64'><path d='M0 32H220' stroke='%23dc2626' stroke-width='3.5'/><path d='M0 36H220' stroke='%23f59e0b' stroke-width='1.8'/><g transform='translate(110 32)'><circle r='26' fill='%23f59e0b'/><circle r='20' fill='%23db2777'/><g fill='%23fde68a'><circle cy='-12' r='5'/><circle cy='12' r='5'/><circle cx='-12' r='5'/><circle cx='12' r='5'/></g><circle r='6' fill='%23fff7ed'/></g><circle cx='22' cy='32' r='5' fill='%23db2777'/><circle cx='198' cy='32' r='5' fill='%23db2777'/></svg>"),radial-gradient(50% 40% at 0% 0%,rgba(219,39,119,.16),transparent 70%),radial-gradient(50% 40% at 100% 100%,rgba(245,158,11,.18),transparent 70%);--arts:220px 64px,180px 52px,100% 100%,100% 100%;--artp:right 3% top 16%,left 3% bottom 12%,0 0,0 0;--artr:no-repeat;--ao:.85}
+/* Ganesh Chaturthi: marigold toran + falling petals */
+:root[data-fest=ganesh]{--pa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><ellipse cx='30' cy='40' rx='5' ry='3' fill='%23f97316' transform='rotate(30 30 40)'/><ellipse cx='150' cy='120' rx='5' ry='3' fill='%23f59e0b' transform='rotate(-40 150 120)'/><ellipse cx='90' cy='170' rx='4' ry='2.6' fill='%23facc15' transform='rotate(70 90 170)'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><ellipse cx='220' cy='60' rx='5' ry='3' fill='%23ea580c' transform='rotate(10 220 60)'/><ellipse cx='70' cy='230' rx='5' ry='3' fill='%23f59e0b' transform='rotate(-60 70 230)'/></svg>");--ps:200px 200px,300px 300px;--pp:0 0,60px 40px;--pd:600px;--pt:36s;--po:.5;
+  --art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='48'><path d='M0 3Q28 26 56 3' fill='none' stroke='%2315803d' stroke-width='2'/><path d='M28 30c-5 7-1 13 0 16 1-3 5-9 0-16z' fill='%2316a34a'/><circle cx='28' cy='19' r='9' fill='%23f59e0b'/><circle cx='28' cy='19' r='6' fill='%23f97316'/><circle cx='28' cy='19' r='2.4' fill='%239a3412'/><circle cx='7' cy='8' r='3.5' fill='%23facc15'/><circle cx='49' cy='8' r='3.5' fill='%23facc15'/></svg>"),radial-gradient(55% 40% at 0% 100%,rgba(249,115,22,.16),transparent 70%),radial-gradient(55% 40% at 100% 100%,rgba(22,163,74,.14),transparent 70%);--arts:56px 48px,100% 100%,100% 100%;--artp:0 0,0 0,0 0;--artr:repeat-x,no-repeat,no-repeat;--ao:.9}
+/* Durga Puja / Navratri: laal-paar border and alpana mandalas */
+:root[data-fest=durga]{--art:linear-gradient(#b91c1c,#b91c1c),linear-gradient(#ca8a04,#ca8a04),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='-120 -120 240 240'><g fill='none' stroke='%23b91c1c' stroke-width='2.5'><circle r='114'/><circle r='92'/><circle r='34'/></g><circle r='16' fill='none' stroke='%23ca8a04' stroke-width='3'/><g fill='%23b91c1c'><ellipse cy='-62' rx='11' ry='26' transform='rotate(0)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(45)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(90)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(135)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(180)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(225)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(270)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(315)'/></g><g fill='%23ca8a04'><circle cy='-102' r='6' transform='rotate(22.5)'/><circle cy='-102' r='6' transform='rotate(67.5)'/><circle cy='-102' r='6' transform='rotate(112.5)'/><circle cy='-102' r='6' transform='rotate(157.5)'/><circle cy='-102' r='6' transform='rotate(202.5)'/><circle cy='-102' r='6' transform='rotate(247.5)'/><circle cy='-102' r='6' transform='rotate(292.5)'/><circle cy='-102' r='6' transform='rotate(337.5)'/></g></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='-120 -120 240 240'><g fill='none' stroke='%23b91c1c' stroke-width='2.5'><circle r='114'/><circle r='92'/><circle r='34'/></g><circle r='16' fill='none' stroke='%23ca8a04' stroke-width='3'/><g fill='%23b91c1c'><ellipse cy='-62' rx='11' ry='26' transform='rotate(0)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(45)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(90)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(135)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(180)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(225)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(270)'/><ellipse cy='-62' rx='11' ry='26' transform='rotate(315)'/></g><g fill='%23ca8a04'><circle cy='-102' r='6' transform='rotate(22.5)'/><circle cy='-102' r='6' transform='rotate(67.5)'/><circle cy='-102' r='6' transform='rotate(112.5)'/><circle cy='-102' r='6' transform='rotate(157.5)'/><circle cy='-102' r='6' transform='rotate(202.5)'/><circle cy='-102' r='6' transform='rotate(247.5)'/><circle cy='-102' r='6' transform='rotate(292.5)'/><circle cy='-102' r='6' transform='rotate(337.5)'/></g></svg>"),radial-gradient(50% 40% at 100% 0%,rgba(220,38,38,.12),transparent 70%);--arts:100% 7px,100% 2px,min(46vmin,280px) min(46vmin,280px),min(40vmin,240px) min(40vmin,240px),100% 100%;--artp:0 100%,0 calc(100% - 10px),left -60px top 18%,right -50px bottom 14%,0 0;--artr:no-repeat;--ao:.42}
+/* Monsoon: rain */
+:root[data-fest=monsoon]{--pa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='160'><path d='M12 4l-5 26M50 62l-5 26M72 112l-5 26' stroke='%233b82f6' stroke-width='1.6' stroke-linecap='round' opacity='.8'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='240'><path d='M30 20l-6 32M96 120l-6 32M62 190l-6 32' stroke='%230ea5e9' stroke-width='1.3' stroke-linecap='round' opacity='.7'/></svg>");--ps:80px 160px,120px 240px;--pp:0 0,30px 60px;--pd:480px;--pt:1.6s;--po:.4;
+  --art:radial-gradient(40% 18% at 20% 0%,rgba(100,116,139,.22),transparent 70%),radial-gradient(45% 20% at 75% 0%,rgba(71,85,105,.2),transparent 70%);--arts:100% 100%,100% 100%;--artp:0 0,0 0;--artr:no-repeat,no-repeat;--ao:.8}
+:root[data-fest=monsoon] .fest-page::after{background-image:radial-gradient(40% 18% at 20% 0%,rgba(100,116,139,.22),transparent 70%),radial-gradient(45% 20% at 75% 0%,rgba(71,85,105,.2),transparent 70%)}
+/* Sale season: confetti + energy stripes */
+:root[data-fest=sale]{--pa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><rect x='14' y='20' width='8' height='4' rx='1' fill='%23f59e0b' transform='rotate(30 18 22)'/><rect x='96' y='12' width='7' height='4' rx='1' fill='%23db2777' transform='rotate(-25 99 14)'/><rect x='60' y='84' width='8' height='4' rx='1' fill='%232563eb' transform='rotate(60 64 86)'/><rect x='130' y='110' width='7' height='4' rx='1' fill='%2316a34a' transform='rotate(15 133 112)'/><circle cx='36' cy='128' r='2.6' fill='%23a855f7'/><circle cx='118' cy='60' r='2.4' fill='%23f59e0b'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect x='40' y='60' width='9' height='4' rx='1' fill='%23e11d48' transform='rotate(-40 44 62)'/><rect x='170' y='30' width='8' height='4' rx='1' fill='%23eab308' transform='rotate(20 174 32)'/><rect x='200' y='180' width='9' height='4' rx='1' fill='%2306b6d4' transform='rotate(70 204 182)'/><rect x='90' y='200' width='8' height='4' rx='1' fill='%23f97316' transform='rotate(-10 94 202)'/><circle cx='140' cy='120' r='2.8' fill='%2316a34a'/></svg>");--ps:160px 160px,240px 240px;--pp:0 0,40px 80px;--pd:480px;--pt:26s;--po:.5;
+  --art:repeating-linear-gradient(135deg,rgba(245,158,11,.22) 0 14px,transparent 14px 28px),repeating-linear-gradient(135deg,rgba(219,39,119,.2) 0 14px,transparent 14px 28px);--arts:220px 220px,220px 220px;--artp:0 0,100% 100%;--artr:no-repeat,no-repeat;--ao:.8}
+:root[data-fest=sale] .fest-page::after{background-image:repeating-linear-gradient(135deg,rgba(245,158,11,.22) 0 14px,transparent 14px 28px),repeating-linear-gradient(135deg,rgba(219,39,119,.2) 0 14px,transparent 14px 28px);-webkit-mask:radial-gradient(circle at 0 0,#000 0 180px,transparent 220px),radial-gradient(circle at 100% 100%,#000 0 180px,transparent 220px);mask:radial-gradient(circle at 0 0,#000 0 180px,transparent 220px),radial-gradient(circle at 100% 100%,#000 0 180px,transparent 220px)}
+/* dark mode: brighter art */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-fest=christmas]{--sn1:rgba(255,255,255,.85);--sn2:rgba(255,255,255,.6);--po:.5}:root:not([data-theme=light])[data-fest=tiranga]{--ao:1}:root:not([data-theme=light])[data-fest=durga]{--ao:.62}:root:not([data-theme=light])[data-fest=newyear]{--ao:.7}}
+:root[data-theme=dark][data-fest=christmas]{--sn1:rgba(255,255,255,.85);--sn2:rgba(255,255,255,.6);--po:.5}:root[data-theme=dark][data-fest=tiranga]{--ao:1}:root[data-theme=dark][data-fest=durga]{--ao:.62}:root[data-theme=dark][data-fest=newyear]{--ao:.7}
+@media(max-width:760px){.fest-page{--po:.45}:root[data-fest=diwali] .fest-page::after,:root[data-fest=rakhi] .fest-page::after,:root[data-fest=newyear] .fest-page::after{display:none}:root[data-fest=sankranti] .fest-page::after,:root[data-fest=durga] .fest-page::after{opacity:.16;animation:none}:root[data-fest=newyear] .fest-deco,:root[data-fest=sankranti] .fest-deco,:root[data-fest=rakhi] .fest-deco,:root[data-fest=durga] .fest-deco{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.fest-page::before,.fest-page::after,.drop::before{animation:none!important}}
+/* v9.4: decorations stay still (but visible) while you work: files loaded, reading, making PDFs */
+:root.cv-busy .fest-page::before,:root.cv-busy .fest-page::after,:root.cv-busy .fest-deco,:root.cv-busy .drop::before,:root.cv-busy .mega span,:root:has(#progress:not([hidden])) .fest-page::before,:root:has(#progress:not([hidden])) .fest-page::after,:root:has(#progress:not([hidden])) .fest-deco,:root:has(#progress:not([hidden])) .drop::before,:root:has(#progress:not([hidden])) .mega span,:root:has(#auProg:not([hidden])) .fest-page::before,:root:has(#auProg:not([hidden])) .fest-page::after,:root:has(#auProg:not([hidden])) .fest-deco,:root:has(#auProg:not([hidden])) .drop::before,:root:has(#auProg:not([hidden])) .mega span,:root:has(#auList .au-o) .fest-page::before,:root:has(#auList .au-o) .fest-page::after,:root:has(#auList .au-o) .fest-deco,:root:has(#auList .au-o) .drop::before,:root:has(#auList .au-o) .mega span,:root:has(#grid .lc) .fest-page::before,:root:has(#grid .lc) .fest-page::after,:root:has(#grid .lc) .fest-deco,:root:has(#grid .lc) .drop::before,:root:has(#grid .lc) .mega span{animation-play-state:paused!important}
+
+
 
 /* ================= v9.1: centred section headers + layout polish ================= */
 .sec-h.ctr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-bottom:0;padding:10px 0 0;margin:8px auto 22px;max-width:860px;grid-column:1/-1;width:100%}
@@ -773,6 +850,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 </style>
 </head>
 <body>
+<div class="fest-page" aria-hidden="true"></div>
 <noscript><div class="fatal">Please enable JavaScript to use Clothing Vision Label Cropper.</div></noscript>
 <div id="fatal" class="fatal" hidden data-reset-hidden></div>
 <header class="top">
@@ -1065,17 +1143,27 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
       <button type="button" data-v="ocean"><i style="background:linear-gradient(135deg,#0369a1,#0d9488)"></i>Ocean</button>
       <button type="button" data-v="forest"><i style="background:linear-gradient(135deg,#15803d,#ca8a04)"></i>Forest</button>
       <button type="button" data-v="royal"><i style="background:linear-gradient(135deg,#7e22ce,#d97706)"></i>Royal</button>
+      <button type="button" data-v="rose"><i style="background:linear-gradient(135deg,#e11d48,#fb923c)"></i>Rose</button>
+      <button type="button" data-v="mint"><i style="background:linear-gradient(135deg,#0d9488,#65a30d)"></i>Mint</button>
+      <button type="button" data-v="gold"><i style="background:linear-gradient(135deg,#b45309,#ca8a04)"></i>Gold</button>
     </div>
     <div class="ap-lbl">Festival look</div>
     <div class="ap-fest" id="apFest">
       <button type="button" data-v="auto">&#128197; Auto</button>
       <button type="button" data-v="off">Off</button>
-      <button type="button" data-v="diwali">&#129684; Diwali</button>
-      <button type="button" data-v="holi">&#127912; Holi</button>
+      <button type="button" data-v="newyear">&#127878; New Year</button>
+      <button type="button" data-v="sankranti">&#129665; Sankranti</button>
       <button type="button" data-v="tiranga">&#127470;&#127475; Tiranga</button>
+      <button type="button" data-v="holi">&#127912; Holi</button>
+      <button type="button" data-v="rakhi">&#127872; Rakhi</button>
+      <button type="button" data-v="ganesh">&#127804; Ganesh</button>
+      <button type="button" data-v="durga">&#127802; Durga Puja</button>
+      <button type="button" data-v="diwali">&#129684; Diwali</button>
       <button type="button" data-v="christmas">&#127876; Christmas</button>
+      <button type="button" data-v="monsoon">&#127783;&#65039; Monsoon</button>
+      <button type="button" data-v="sale">&#128722; Sale season</button>
     </div>
-    <p class="ap-note">Auto switches on the festival look by itself around Diwali, Holi, Republic &amp; Independence Day and Christmas&ndash;New Year. A festival look replaces the colour theme while it is on.</p>
+    <p class="ap-note"><b>Auto</b> turns each look on by itself on its dates: New Year (31 Dec&ndash;3 Jan), Sankranti &amp; Lohri (10&ndash;16 Jan), Republic Day (22&ndash;27 Jan), Holi, Raksha Bandhan, Independence Day (11&ndash;16 Aug), Ganesh Chaturthi, Durga Puja &amp; Navratri, Diwali, Christmas (18&ndash;30 Dec) and Monsoon (July). <b>Sale season</b> is only on when you pick it. Tap any look to keep it on all the time, or <b>Off</b> to never show one. A festival look replaces the colour theme while it is on.</p>
   </div>
 </div>
 <div id="auDup" class="modal" hidden data-reset-hidden>
@@ -1134,7 +1222,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.3';
+var APP_VERSION = '9.4';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1280,23 +1368,20 @@ syncInstallUi();
     diwali: '\uD83E\uDE94 Shubh Deepavali! Wishing you bright sales and smooth dispatch.',
     holi: '\uD83C\uDFA8 Happy Holi! Rang barse, orders barse.',
     tiranga: '\uD83C\uDDEE\uD83C\uDDF3 Jai Hind! Proudly made for Indian sellers.',
-    christmas: '\uD83C\uDF84 Merry Christmas & Happy New Year! Thank you for every order.'
+    christmas: '\uD83C\uDF84 Merry Christmas! Thank you for every order this year.',
+    newyear: '\uD83C\uDF86 Happy New Year! Here is to a year of record orders.',
+    sankranti: '\uD83E\uDE81 Happy Makar Sankranti, Lohri & Pongal! May your sales fly high.',
+    rakhi: '\uD83C\uDF80 Happy Raksha Bandhan! Wishing your family love, joy and success.',
+    ganesh: '\uD83C\uDF3C Ganpati Bappa Morya! Shubh Ganesh Chaturthi.',
+    durga: '\uD83C\uDF3A Shubho Sharodiya! Happy Durga Puja, Navratri & Dussehra.',
+    monsoon: '\uD83C\uDF27\uFE0F Monsoon dispatch is on \u2014 pack every parcel water-safe.',
+    sale: '\uD83D\uDED2 Sale season is live! Crop fast, scan every parcel, ship on time.'
   };
-  // festival dates: add future years here (yyyy-mm-dd of the main festival day)
-  var DIWALI = ['2026-11-08', '2027-10-29', '2028-10-17'], HOLI = ['2027-03-22', '2028-03-11'];
-  function festNow() {
-    var n = new Date(), T = +new Date(n.getFullYear(), n.getMonth(), n.getDate()), D = 864e5, md = (n.getMonth() + 1) * 100 + n.getDate();
-    function near(list, before, after) { return list.some(function (x) { var p = x.split('-'), d = +new Date(+p[0], p[1] - 1, +p[2]); return T >= d - before * D && T <= d + after * D; }); }
-    if (md >= 1218 || md <= 102) return 'christmas';
-    if ((md >= 122 && md <= 127) || (md >= 811 && md <= 816)) return 'tiranga';
-    if (near(DIWALI, 10, 4)) return 'diwali';
-    if (near(HOLI, 5, 1)) return 'holi';
-    return '';
-  }
+  function festNow() { try { return window.cvFestNow ? window.cvFestNow() : ''; } catch (e) { return ''; } }
   function applyLook() {
     var de = document.documentElement, a = get('cvlc.accent', 'classic'), f = get('cvlc.fest', 'auto');
     if (a === 'classic') de.removeAttribute('data-accent'); else de.setAttribute('data-accent', a);
-    var F = f === 'auto' ? festNow() : f === 'off' ? '' : f;
+    var F = f === 'auto' ? festNow() : f === 'off' ? '' : (FEST_MSG[f] ? f : '');
     if (F) de.setAttribute('data-fest', F); else de.removeAttribute('data-fest');
     var fm = $('#festMsg'); if (fm) fm.textContent = F ? FEST_MSG[F] || '' : '';
     var fb = $('#festBar'); if (fb) fb.textContent = F ? FEST_MSG[F] || '' : '';
@@ -2302,6 +2387,10 @@ async function buildSummaryPdf(sel) {
   return out.save();
 }
 async function generate() {
+  cvBusy(true);
+  try { await generateInner(); } finally { cvBusy(false); }
+}
+async function generateInner() {
   var sel = orderedSelected();
   if (!sel.length) { toast('Select at least one label.', 'err'); return; }
   if (splitOn()) {
@@ -2511,11 +2600,17 @@ async function groupBlob(g, ext, one) {
   return new Blob([r.bytes], { type: 'application/pdf' });
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+/* decorations (festival snow, glowing line, title colours) pause while heavy work runs, so it stays fast */
+var cvBusyN = 0;
+function cvBusy(on) {
+  cvBusyN = Math.max(0, cvBusyN + (on ? 1 : -1));
+  document.documentElement.classList.toggle('cv-busy', cvBusyN > 0);
+}
 async function withGroupLock(fn) {
   if (state.gbusy) { toast('One moment - still working.'); return; }
-  state.gbusy = true;
+  state.gbusy = true; cvBusy(true);
   try { await fn(); } catch (e) { console.error(e); gpMsg('Something went wrong: ' + esc(e && e.message ? e.message : e), 'err'); toast('Could not finish: ' + (e && e.message ? e.message : e), 'err'); }
-  state.gbusy = false;
+  state.gbusy = false; cvBusy(false);
 }
 async function downloadGroup(i) {
   var g = state.groups[i]; if (!g) return;
