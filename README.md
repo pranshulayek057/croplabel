@@ -1,6 +1,6 @@
-# Clothing Vision Label Cropper: upload-ready folder (v9.3)
+# Clothing Vision Label Cropper: upload-ready folder (v9.1)
 
-There are 28 files in ONE folder, with no sub-folders. Keep it that way.
+There are 22 files in ONE folder, with no sub-folders. Keep it that way.
 
 ## 1. Upload to GitHub (every time)
 1. Extract the ZIP on your computer.
@@ -11,16 +11,6 @@ There are 28 files in ONE folder, with no sub-folders. Keep it that way.
 5. Open the site on your phone. A "New version ready - Reload" message will come; tap Reload.
 
 ## 2. What is new
-v9.3: direct print fixed. Every print button (Open & print, Open & Print Missing Labels, Print label) now gives
-ONE label per page (4x6 / 3x5 thermal, or one label in the middle of an A4 page if A4 is chosen) - never a 2x2 grid.
-The print window (with preview, printer, paper size) opens by itself; "Print again" is there if you close it.
-The A4 grid (2 or 4 per sheet) is still used for Download, exactly as before.
-
-v9.2: print ONE label straight from Dispatch audit & scan. Type the order no. / AWB (last 6-7 digits) in the scan box,
-the matching parcel shows a yellow "Print label" button and a "PDF" button. Every card in the audit list and the
-missing list has the same buttons, and the "Audit complete" card has a "Print it again" box. Printing never marks
-or flags the parcel. After a page reload, re-attach the original PDF first (the app tells you).
-
 v9.1: centred section headings with icons (Crop, Audit & scan, How it works, Questions), neater FAQ, tidier phone buttons and filters, PC settings panel scrolls on its own.
 
 v9:
