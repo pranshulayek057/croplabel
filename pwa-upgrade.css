@@ -1,2 +1,0 @@
-html.cv-dark{filter:invert(.92) hue-rotate(180deg);background:#f6f7fb}
-html.cv-dark :is(img,video,canvas){filter:invert(1) hue-rotate(180deg)}
