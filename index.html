@@ -1144,6 +1144,9 @@ html,body{overflow-x:clip}
 .pk-pop .pkb-q b{font-size:40px}.pk-pop .pkb-q span{font-size:16px}
 .pk-pop .pkb-row .btn.big{min-width:0;width:100%;padding:11px}
 .pk-pop .pkb-box.sm{font-size:28px;min-width:50px}
+.pp-name{font-weight:850;font-size:20px;line-height:1.2;margin:2px 0 4px;word-break:break-word}
+.pk-pop .pkb-q b.pp-size{font-size:22px;color:var(--ink)}
+.pk-pop .pkb-row .btn:not(.big){width:100%}
 .pp-h{display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1}
 .pp-h span{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--mute)}
 .pp-h b{font-size:42px;font-weight:900;letter-spacing:-.03em}
@@ -1381,8 +1384,8 @@ html,body{overflow-x:clip}
       <div id="pkBig" class="pk-big" hidden data-reset-hidden data-dynamic aria-live="polite"></div>
     </div>
     <div id="pkP1" class="pk-flow">
-      <div class="pk-sec-boxes">
-        <h3 class="pk-h">Boxes</h3>
+      <div id="pkBoxesWrap" class="pk-sec-boxes">
+        <h3 id="pkBoxesH" class="pk-h">Boxes needed today</h3>
         <div id="pkBoxes" class="pk-boxes" data-dynamic></div>
       </div>
       <div id="pkItemsWrap" class="pk-sec-items" hidden data-reset-hidden>
@@ -3877,6 +3880,7 @@ function auMatchRaw(raw) { return matchScannedCode(raw, au.orders); }
 function auMatch(key) { return auMatchRaw(key).list; }
 function auViaLabel(meta) {
   if (!meta || meta.src === 'typed') return 'USB Scanner / Typed';
+  if (meta.src === 'usb') return 'USB Scanner';
   var f = meta.fmt || '', w = meta.src === 'photo' ? ' (photo)' : ' (live camera)';
   return (f === 'data_matrix' ? '2D DataMatrix' : f === 'qr_code' ? '2D QR Code' : '1D Barcode') + w;
 }
@@ -3893,7 +3897,15 @@ function auHandle(code, meta) {
 function auApply(list, meta) {
   var o = null, i;
   for (i = 0; i < list.length; i++) if (!list[i].scanned) { o = list[i]; break; }
-  if (o) auVerify(o, false, meta); else auRepeat(list[0], meta);
+  if (o) { auVerify(o, false, meta); return; }
+  var r = list[0];
+  /* camera, photo or USB scanner reading the same label again within 10 s: not a repeat, just a reminder (typing by hand always checks) */
+  if (meta && meta.src !== 'typed' && r.scannedAt && Date.now() - r.scannedAt <= AU_AFTER) { auSoftSeen(r); return; }
+  auRepeat(r, meta);
+}
+function auSoftSeen(o) {
+  auStatus('ok', '\u2713 Already verified: <b>' + esc(auLabel(o)) + '</b> \u2014 put this parcel aside and scan the next one.');
+  auPop('ok', '\u2713 Already verified', auLabel(o), 'Scan the next parcel');
 }
 function auUnknown(shown) {
   auStatus('warn', '\u2753 Unrecognized barcode: ' + esc(String(shown).slice(0, 60)) + ' \u2014 not found in the current batch.');
@@ -3902,7 +3914,7 @@ function auUnknown(shown) {
 }
 /* decoded camera / photo values: several codes of one parcel count once; unknown codes trigger a one-time label "learning" pass */
 var AU_HOLD = 3000;  // a label counts again only after the camera has not seen it for 3 s
-var AU_AFTER = 6000; // and never within 6 s of being verified (time to put the parcel aside)
+var AU_AFTER = 10000; // the same label within 10 s of being verified is not a repeat (label left in view, scanner read it twice)
 async function auScanValues(vals, src, deferred) {
   if (au.phase === 'done' || !au.orders.length || !vals.length) return;
   var now = Date.now(), live = src === 'camera' && !deferred, seenIds = {}, any = false, miss = [];
@@ -3911,17 +3923,19 @@ async function auScanValues(vals, src, deferred) {
     var m = auMatchRaw(v.raw);
     if (!m.list.length) { miss.push(v); return; }
     any = true;
-    var held = false;
+    var held = false, back = false;
     if (live) {
       // every code on a label (AWB, order no., QR / DataMatrix) keeps that parcel "in view": it is counted once, not once per code
       au.lastParcelAt = now;
       m.list.forEach(function (o) {
         var t = au.parcelSeen[o.id];
+        if (!(t && now - t <= AU_HOLD)) back = true; // the label came back into view (was away, or first sight)
         if ((t && now - t <= AU_HOLD) || (o.scannedAt && now - o.scannedAt <= AU_AFTER)) held = true;
         au.parcelSeen[o.id] = now;
       });
     }
     var open = m.list.filter(function (o) { return !o.scanned; }), rep = open[0] || m.list[0];
+    if (held && back && !seenIds[rep.id] && rep.scanned && rep.scannedAt && now - rep.scannedAt <= AU_AFTER) auSoftSeen(rep);
     if (held || seenIds[rep.id]) return;
     seenIds[rep.id] = 1;
     if (deferred && !open.length) return; // matched later by the learning pass but already verified meanwhile: never alarm
@@ -4088,10 +4102,10 @@ function auDownloadOne(o, btn) {
     toast('Saved ' + nm + '. Check your Downloads.');
   }).then(function () { auOneBusy(btn, false); });
 }
-function auEnter(v) {
-  var q = auNorm(v);
+function auEnter(v, fast) {
+  var q = auNorm(v), meta = fast ? { src: 'usb' } : undefined;
   if (!q || au.phase === 'done') return;
-  if (auMatch(q).length) { $('#auInput').value = ''; auClearSug(); auHandle(v); return; }
+  if (auMatch(q).length) { $('#auInput').value = ''; auClearSug(); auHandle(v, meta); return; }
   if (/[|\\{},;]/.test(String(v)) || String(v).length > 30) { $('#auInput').value = ''; auClearSug(); auScanValues([{ raw: String(v).trim(), fmt: '' }], 'typed'); return; }
   if (q.length < 4) { auStatus('warn', '\u270D\uFE0F Type at least 4 characters of the order number or AWB (the last 6-7 digits are enough), then press Enter.'); return; }
   var ms = auFind(q);
@@ -4670,9 +4684,10 @@ function setupAudit() {
   function byId(id) { for (var i = 0; i < au.orders.length; i++) if (au.orders[i].id === id) return au.orders[i]; return null; }
   var inp = $('#auInput');
   inp.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); auEnter(inp.value); }
+    /* a USB barcode gun types the whole code in a blink; a person types slowly */
+    if (e.key === 'Enter') { e.preventDefault(); auEnter(inp.value, inp.value.trim().length >= 6 && Date.now() - (au.typeAt || 0) < 400); }
   });
-  inp.addEventListener('input', function () { auSearch(inp.value); });
+  inp.addEventListener('input', function () { if (inp.value.length <= 1) au.typeAt = Date.now(); auSearch(inp.value); });
   $('#auSug').addEventListener('click', function (e) {
     var t = e.target.closest('button[data-act]'); if (!t) return;
     var o = byId(t.dataset.id); if (!o) return;
@@ -4784,7 +4799,7 @@ function setupAudit() {
     if (!au.orders.length || au.phase === 'done' || !$('#modal').hidden || !$('#instModal').hidden || !$('#auDup').hidden) return;
     var now = Date.now();
     if (e.key === 'Enter') {
-      if (kb.buf.length >= 6 && now - kb.last < 120) { e.preventDefault(); var v = kb.buf; kb.buf = ''; auEnter(v); }
+      if (kb.buf.length >= 6 && now - kb.last < 120) { e.preventDefault(); var v = kb.buf; kb.buf = ''; auEnter(v, true); }
       kb.buf = ''; return;
     }
     if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -5253,8 +5268,8 @@ function pkPick(k) {
     var m = k.match(/^b(\d+)-(fk|ms)$/); if (m && pk.cur.indexOf('b' + m[1] + '|') === 0) pkShowBox(parseInt(m[1], 10), pk.cur.split('|')[1], false);
     var T2 = pkTasks(), c2 = pkCounts(T2);
     if (!c2.boxesLeft && c2.itemsLeft && T.boxes.filter(function (x) { return !x.done; }).length) { setTimeout(function () { pkAnnounceItem(true); }, 700); }
-  } else pkAnnounceItem(false);
-  var cp = $('#pkCamPop'); if (cp && !cp.hidden) { clearTimeout(pk.popT); pk.popT = setTimeout(function () { cp.hidden = true; }, 1300); }
+    var cp = $('#pkCamPop'); if (cp && !cp.hidden) { clearTimeout(pk.popT); pk.popT = setTimeout(function () { cp.hidden = true; }, 1300); }
+  } else if (!pkAnnounceItem(false)) { var cq = $('#pkCamPop'); if (cq) { clearTimeout(pk.popT); cq.hidden = true; } }
   if (!before && pk.allDone) pkCelebrate();
 }
 function pkUndo(k) {
@@ -5266,13 +5281,27 @@ function pkUndo(k) {
   toast('Undone.');
 }
 function pkLater(k) { pk.later[k] = 1; pkSave(); pkRender(); pkAnnounceItem(false); }
+/* while the camera runs, the next item without a box is shown on the camera too, with its own Picked button */
+function pkItemPop(it, boxesJustDone) {
+  var cp = $('#pkCamPop'); if (!cp || !pk.cam) return;
+  clearTimeout(pk.popT);
+  cp.className = 'pk-pop item';
+  cp.innerHTML = '<div class="pkb-k">' + (boxesJustDone ? '&#9989; Boxes done &middot; ' : '') + 'Item without a box</div>' +
+    '<div class="pp-name">' + esc(it.name) + '</div>' +
+    '<div class="pkb-row need"><div class="pkb-q"><b>' + it.left + '</b><span>Pick up ' + it.left + ' ' + pkProdWord(it.left) + (it.size ? '<i>' + (/free/i.test(it.size) ? 'Free Size' : 'Size <b class="pp-size">' + esc(it.size) + '</b>') + '</i>' : '') + '</span></div>' +
+    '<button type="button" class="btn pri big" data-pk="pick" data-k="' + esc(it.k) + '">&#10003; Picked</button>' +
+    '<button type="button" class="btn" data-pk="later" data-k="' + esc(it.k) + '">Later</button></div>';
+  cp.hidden = false;
+}
 function pkAnnounceItem(boxesJustDone) {
-  var it = pkCurItem(pkTasks()); if (!it) return;
+  var it = pkCurItem(pkTasks()); if (!it) return false;
   var en = pkShortName(it.name) + (it.size ? ', size ' + it.size : '') + ': pick up ' + it.left + ' ' + pkProdWord(it.left) + '.';
   var hi = pkShortName(it.name) + (it.size ? ', \u0938\u093E\u0907\u091C\u093C ' + it.size : '') + ': ' + it.left + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964';
   if (boxesJustDone) { en = 'All box items are picked. Now items without a box. ' + en; hi = '\u092C\u0949\u0915\u094D\u0938 \u0935\u093E\u0932\u0947 \u0938\u093E\u0930\u0947 \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0939\u094B \u0917\u090F\u0964 \u0905\u092C \u092C\u093F\u0928\u093E \u092C\u0949\u0915\u094D\u0938 \u0935\u093E\u0932\u0947\u0964 ' + hi; }
   cvSpeak(en, hi);
-  var c = $('#pkItem'); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (boxesJustDone && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  var c = $('#pkItem'); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (boxesJustDone && !pk.cam && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  pkItemPop(it, boxesJustDone);
+  return true;
 }
 function pkCelebrate() {
   pkBeep('done');
@@ -5304,19 +5333,23 @@ function pkRender() {
   var units = 0; T.boxes.forEach(function (t) { units += t.qty; }); T.items.forEach(function (t) { units += t.qty; });
   $('#pkSum').innerHTML = '<b>' + pk.labels.length + '</b> label' + (pk.labels.length > 1 ? 's' : '') + ' &middot; <b>' + units + '</b> products &middot; ' + esc(pk.fileNames.join(', ')) +
     (pk.files.length < pk.fileNames.length ? ' <span class="w">(PDFs need to be uploaded again to send them to Audit)</span>' : '');
-  /* boxes grid: every box, in order */
-  var html = '';
+  /* boxes grid: only the boxes today's labels need, and only their marketplaces with orders */
+  var html = '', shown = 0;
   CV_BOXES.forEach(function (B) {
-    var cells = '', need = false, any = false;
+    var cells = '', need = false;
     pkBoxMks(B).forEach(function (m) {
       var t = T.boxes.filter(function (x) { return x.k === 'b' + B.box + '-' + m; })[0];
-      if (!t) { cells += '<span class="pkc none">' + PK_MK[m].en + ' <b>&ndash;</b></span>'; return; }
-      any = true; if (!t.done) need = true;
+      if (!t) return;
+      if (!t.done) need = true;
       cells += '<span class="pkc ' + (t.done ? 'done' : 'need') + '">' + PK_MK[m].en + ' <b>' + (t.done ? '&#10003; ' + t.qty : t.left) + '</b></span>';
     });
-    html += '<button type="button" class="pk-bx ' + (!any ? 'none' : need ? 'need' : 'done') + '" data-pk="show" data-b="' + B.box + '"><span class="pkx-n"><small>BOX</small>' + pkPad(B.box) + '</span><span class="pkx-t">' + esc(B.short) + '</span><span class="pkx-c">' + cells + '</span></button>';
+    if (!cells) return;
+    shown++;
+    html += '<button type="button" class="pk-bx ' + (need ? 'need' : 'done') + '" data-pk="show" data-b="' + B.box + '"><span class="pkx-n"><small>BOX</small>' + pkPad(B.box) + '</span><span class="pkx-t">' + esc(B.short) + '</span><span class="pkx-c">' + cells + '</span></button>';
   });
   $('#pkBoxes').innerHTML = html;
+  $('#pkBoxesWrap').hidden = !shown;
+  $('#pkBoxesH').textContent = shown ? 'Boxes needed today \u00b7 ' + shown : 'Boxes';
   /* items without a box */
   var wrap = $('#pkItemsWrap'); wrap.hidden = !T.items.length;
   if (T.items.length) {
@@ -5386,7 +5419,10 @@ function pkCamLoop(cam) {
         var vals = await auDecode(vid, { mode: 'all', rots: [(cam.n++ % 2) ? 90 : 0], video: true, firstOnly: true, maxSide: 1280 });
         if (pk.cam === cam && vals.length) {
           var raw = vals[0].raw, now = Date.now();
-          if (!pk.seen[raw] || now - pk.seen[raw] > 3500) { pk.seen[raw] = now; pkOnCode(raw, 'camera'); }
+          /* same rule as Audit: a code is read once; it counts again only 10 s later and after it left the view (3 s unseen). Other codes are read at once. */
+          var e = pk.seen[raw];
+          if (!e || (now - e.at > 10000 && now - e.last > 3000)) { pk.seen[raw] = { at: now, last: now }; pkOnCode(raw, 'camera'); }
+          else e.last = now;
         }
       } catch (e) { console.warn(e); }
       cam.busy = false;
