@@ -1168,6 +1168,7 @@ html,body{overflow-x:clip}
 .legal h4{margin:14px 0 4px;font-size:15px}.legal h4:first-child{margin-top:0}
 .legal p,.legal li{font-size:14px;line-height:1.5;margin:0 0 4px}.legal ul{margin:4px 0 6px;padding-left:20px}
 .legal-c{opacity:.7;margin-top:10px!important;font-size:12.5px!important}
+.pk-idle{font-size:12.5px;color:var(--mute);font-weight:600}
 .pk-h{font-size:17px;margin:4px 0 10px}
 .pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
 .pk-item.pop{animation:pkpop .35s ease-out}
@@ -5023,6 +5024,7 @@ var CV_BOXES = [
 function pkBoxMks(B) { var o = []; if (B.fk.length) o.push('fk'); if (B.ms.length) o.push('ms'); return o; }
 var PK_MK = { fk: { en: 'Flipkart', hi: '\u092B\u094D\u0932\u093F\u092A\u0915\u093E\u0930\u094D\u091F', c: '#2563eb' }, ms: { en: 'Meesho', hi: '\u092E\u0940\u0936\u094B', c: '#c026d3' } };
 var PK_KEY = 'cvlc.pick.v1';
+var PK_IDLE = 15 * 60 * 1000; /* the picking list clears itself after 15 minutes with no use */
 function pkNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
 function pkPad(n) { return (n < 10 ? '0' : '') + n; }
 function pkBoxById(n) { for (var i = 0; i < CV_BOXES.length; i++) if (CV_BOXES[i].box === n) return CV_BOXES[i]; return null; }
@@ -5076,7 +5078,7 @@ var pk = { labels: [], picked: {}, later: {}, hist: [], tab: 1, files: [], fileN
 function pkSave() {
   try {
     if (!pk.labels.length) { localStorage.removeItem(PK_KEY); return; }
-    localStorage.setItem(PK_KEY, JSON.stringify({ v: 1, date: pk.date, labels: pk.labels, picked: pk.picked, later: pk.later, hist: pk.hist.slice(-40), fileNames: pk.fileNames, allDone: pk.allDone }));
+    localStorage.setItem(PK_KEY, JSON.stringify({ v: 1, date: pk.date, labels: pk.labels, picked: pk.picked, later: pk.later, hist: pk.hist.slice(-40), fileNames: pk.fileNames, allDone: pk.allDone, lastUsed: pk.lastUsed || Date.now() }));
   } catch (e) { /* storage full or blocked: picking still works for this visit */ }
 }
 function pkLoad() {
@@ -5084,9 +5086,21 @@ function pkLoad() {
     var d = JSON.parse(localStorage.getItem(PK_KEY) || 'null');
     if (!d || d.v !== 1 || !d.labels || !d.labels.length) return false;
     pk.labels = d.labels; pk.picked = d.picked || {}; pk.later = d.later || {}; pk.hist = d.hist || []; 
-    pk.fileNames = d.fileNames || []; pk.allDone = !!d.allDone; pk.date = d.date || '';
+    pk.fileNames = d.fileNames || []; pk.allDone = !!d.allDone; pk.date = d.date || ''; pk.lastUsed = d.lastUsed || Date.now();
     return true;
   } catch (e) { return false; }
+}
+/* any use of Box Picking keeps the list alive; 15 minutes with no use clears it */
+function pkTouch() {
+  var now = Date.now(); pk.lastUsed = now;
+  if (pk.labels.length && now - (pk.savedAt || 0) > 15000) { pk.savedAt = now; pkSave(); }
+}
+function pkIdleCheck() {
+  if (!pk.labels.length || pk.busy) return;
+  if (Date.now() - (pk.lastUsed || Date.now()) > PK_IDLE) {
+    pkWipe(true);
+    toast('Box Picking list cleared after 15 minutes with no use. Upload the PDFs again to start.');
+  }
 }
 /* tasks: one per box + marketplace, then one per item without a box */
 /* the same product twice on one label counts as one line with its quantities added */
@@ -5153,13 +5167,14 @@ async function pkAddFiles(list) {
   if (pk.busy || au.busy || state.busy) { toast('Please wait for the current scan to finish.'); return; }
   var pdfs = Array.prototype.filter.call(list, function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
   if (!pdfs.length) { toast('Please choose PDF files.', 'err'); return; }
+  pkIdleCheck();
   if (pk.labels.length && pk.date && pk.date !== localDate()) { pkWipe(true); }
   if (pk.labels.length && pdfs.some(function (f) { return pk.fileNames.indexOf(f.name) < 0; })) {
     var keep = window.confirm('Today\u2019s picking list already has ' + pk.labels.length + ' label(s) from: ' + pk.fileNames.join(', ') +
       '.\n\nOK = ADD these PDFs to the same list.\nCancel = CLEAR the old list and use only these PDFs.');
     if (!keep) pkWipe(true);
   }
-  pk.busy = true; cvBusy(true);
+  pk.busy = true; cvBusy(true); pkTouch();
   var prog = $('#pkProg'), bar = $('#pkProgBar'), txt = $('#pkProgT');
   prog.hidden = false; bar.style.width = '0%'; txt.textContent = 'Reading files...';
   var keys = {}, added = 0, dups = 0, skipped = 0, total = 0, loaded = [];
@@ -5201,6 +5216,7 @@ async function pkAddFiles(list) {
     }
   } finally { prog.hidden = true; pk.busy = false; cvBusy(false); }
   if (!pk.date) pk.date = localDate();
+  pk.lastUsed = Date.now();
   if (added) pk.allDone = false;
   pkSave(); pkRender();
   var extra = (skipped ? ' ' + skipped + ' invoice page(s) skipped.' : '') + (dups ? ' ' + dups + ' repeated label(s) counted once.' : '');
@@ -5223,6 +5239,7 @@ function pkParseBox(raw) {
 /* one scanner for everything: a box QR (or a typed box number) shows what to pick, any other code is looked up as a label */
 function pkOnCode(raw, src) {
   raw = String(raw || '').trim(); if (!raw) return;
+  pkTouch();
   var b = pkParseBox(raw);
   if (b) { pkShowBox(b.box, b.mk, true); return; }
   pkShowLabel(raw);
@@ -5412,7 +5429,8 @@ function pkRender() {
   });
   $('#pkSum').innerHTML = '<b>' + pk.labels.length + '</b> label' + (pk.labels.length > 1 ? 's' : '') + ' (' + Object.keys(byMk).map(function (k) { return esc(k) + ' ' + byMk[k]; }).join(', ') + ') &middot; <b>' + units + '</b> products<br>' +
     'Files: ' + fOrder.map(function (f) { return esc(f) + ' (' + byFile[f] + ')'; }).join(', ') +
-    (pk.files.length < pk.fileNames.length ? ' <span class="w">(PDFs need to be uploaded again to send them to Audit)</span>' : '');
+    (pk.files.length < pk.fileNames.length ? ' <span class="w">(PDFs need to be uploaded again to send them to Audit)</span>' : '') +
+    '<br><span class="pk-idle">&#9201; Clears itself after 15 minutes with no use.</span>';
   /* boxes grid: only the boxes today's labels need, and only their marketplaces with orders */
   var html = '', shown = 0;
   CV_BOXES.forEach(function (B) {
@@ -5653,8 +5671,12 @@ async function pkToAudit() {
   var av = $('#auVoice'); if (av) av.addEventListener('change', function () { vs.value = av.value; });
   document.addEventListener('visibilitychange', function () { if (document.hidden) pkCamStop(); });
   if (window.IntersectionObserver) new IntersectionObserver(function (en) { document.body.classList.toggle('in-pick', en[0].isIntersecting); }, { threshold: 0.05 }).observe($('#pick'));
+  ['click', 'keydown', 'input', 'change', 'drop', 'touchstart'].forEach(function (ev) { $('#pick').addEventListener(ev, function () { if (pk.labels.length) pkTouch(); }, { capture: true, passive: true }); });
+  setInterval(pkIdleCheck, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pkIdleCheck(); });
   if (pkLoad()) {
     if (pk.date && pk.date !== localDate()) pkWipe(true);
+    else if (Date.now() - pk.lastUsed > PK_IDLE) { pkWipe(true); setTimeout(function () { toast('Box Picking list cleared after 15 minutes with no use. Upload the PDFs again to start.'); }, 800); }
     else pkRender();
   }
 })();
