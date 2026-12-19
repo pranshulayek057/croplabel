@@ -1164,6 +1164,10 @@ html,body{overflow-x:clip}
 .pk-multi li:first-child{border-top:0}
 .pk-multi li span{flex:1;min-width:140px;color:var(--ink2)}
 .pk-multi li em{font-style:normal;font-weight:900;color:var(--warnfg);background:var(--warnbg);border:1.5px solid var(--warn);border-radius:8px;padding:2px 8px}
+.legal-link{margin-top:8px;background:none;border:0;padding:4px 2px;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
+.legal h4{margin:14px 0 4px;font-size:15px}.legal h4:first-child{margin-top:0}
+.legal p,.legal li{font-size:14px;line-height:1.5;margin:0 0 4px}.legal ul{margin:4px 0 6px;padding-left:20px}
+.legal-c{opacity:.7;margin-top:10px!important;font-size:12.5px!important}
 .pk-h{font-size:17px;margin:4px 0 10px}
 .pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
 .pk-item.pop{animation:pkpop .35s ease-out}
@@ -1568,7 +1572,8 @@ html,body{overflow-x:clip}
 <footer class="foot">
   <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">9.3</span><br>
   Runs fully on your device &middot; no uploads, no accounts, no watermark.<br>
-  <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span>
+  <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span><br>
+  <button type="button" id="btnLegal" class="legal-link">&#9878;&#65039; Privacy, terms &amp; licences</button>
   <div class="thanks"><span class="ty-heart" aria-hidden="true">&#10084;&#65039;</span><span class="ty-txt">Special thanks to <b>Pranshu Layek</b> for making this possible</span></div>
 </footer>
 
@@ -1798,6 +1803,18 @@ function cvWhatsNew() {
   cvModal('&#10024; What&rsquo;s new in version ' + APP_VERSION, '<ul class="wn-list">' + CV_WHATS_NEW.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>', 'Got it', null);
 }
 setTimeout(cvWhatsNew, 1200);
+function cvLegal() {
+  cvModal('&#9878;&#65039; Privacy, terms &amp; licences',
+    '<div class="legal">' +
+    '<h4>Your data stays on this device</h4><p>Label PDFs are read only inside this browser. Nothing is uploaded to any server and there are no accounts. The app keeps your settings, today&rsquo;s picking list and an unfinished audit in this browser&rsquo;s storage so they survive a reload. Remove them with the <b>Clear All</b> buttons or by clearing this site&rsquo;s data.</p>' +
+    '<h4>Customer details on labels</h4><p>Shipping labels carry your customers&rsquo; names, phone numbers and addresses. Keep printed and downloaded labels safe, share them only with your courier, and delete files you no longer need.</p>' +
+    '<h4>No warranty</h4><p>This app is provided &ldquo;as is&rdquo;, without any warranty. Always check the label, the product and the quantity before dispatch. The makers of this app are not responsible for losses from wrong, missing or late shipments.</p>' +
+    '<h4>Trademarks</h4><p>Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra are trademarks of their owners. This is an independent tool, not affiliated with, endorsed or sponsored by any of them. Their names are used only to say which labels the app can read.</p>' +
+    '<h4>Open-source licences</h4><ul><li>pdf.js &mdash; Mozilla Foundation, Apache License 2.0</li><li>pdf-lib &mdash; Andrew Dillon, MIT License</li><li>ZXing for JavaScript &mdash; ZXing authors, Apache License 2.0</li><li>Fonts: Bricolage Grotesque, Instrument Sans, IBM Plex Mono &mdash; SIL Open Font License 1.1</li></ul>' +
+    '<p><a href="THIRD-PARTY-LICENSES.txt" target="_blank" rel="noopener">Read the full licence texts</a></p>' +
+    '<p class="legal-c">&copy; ' + new Date().getFullYear() + ' Clothing Vision. Label Cropper &amp; Dispatch Scanner v' + APP_VERSION + '.</p></div>', 'Close', null);
+}
+(function () { var b = document.getElementById('btnLegal'); if (b) b.addEventListener('click', cvLegal); })();
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;

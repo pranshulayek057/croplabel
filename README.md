@@ -52,3 +52,9 @@ Change only the text inside the quotes '...' and keep the commas.
 1. Open the link in Chrome and wait for "Ready to work offline".
 2. Tap Install App -> Install. Look in the app drawer; long-press -> Add to home screen.
 3. Icon not added? Settings > Apps > Chrome > Permissions > "Home screen shortcuts" -> Allow, then install again.
+
+## Legal
+
+- Privacy, terms and licences: open the app and tap **Privacy, terms & licences** at the bottom.
+- Full open-source licence texts: `THIRD-PARTY-LICENSES.txt` (keep this file in the folder).
+- Independent tool, not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.
