@@ -1083,6 +1083,110 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
   .au-one .btn{width:100%}
   .au-re{padding:12px}
 }
+/* ---------- Box Picking ---------- */
+.au.pk>.card,.au.pk>#pkMain{max-width:1100px;margin-left:auto;margin-right:auto}
+body.in-pick #mobbar{display:none!important}
+html,body{overflow-x:clip}
+.pk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.pk-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink2);font-weight:750;font-size:15px;cursor:pointer;text-align:left;line-height:1.2}
+.pk-tabs button b{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:99px;background:var(--surf2);color:var(--ink);font-size:14px}
+.pk-tabs button.on{background:var(--pri);border-color:var(--pri-tx);color:#fff}
+.pk-tabs button.on b{background:#fff;color:var(--pri-tx)}
+.pk-sum{font-size:13.5px;color:var(--ink2);margin:0 0 12px;word-break:break-word}
+.pk-sum .w{color:var(--warn);font-weight:700}
+.pk-hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--surf3);border:1px solid var(--line)}
+.pk-hud b{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.pk-hud span{color:var(--mute);font-weight:650}
+.pk-hud .au-pbar{flex:1 1 160px;margin:0}
+.pk-big{margin-top:12px;padding:16px;border-radius:18px;border:3px solid var(--line);background:var(--surf);text-align:center}
+.pk-big.pop{animation:pkpop .35s ease-out}
+@keyframes pkpop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.pk-big.need{border-color:var(--pri)}
+.pk-big.done{border-color:var(--ok);background:var(--okbg)}
+.pk-big.none{border-color:var(--dash2);background:var(--surf3)}
+.pk-big.warn{border-color:var(--warnbd);background:var(--warnbg);color:var(--warnfg)}
+.pk-big.bad{border-color:var(--errbd2);background:var(--errbg);color:var(--errfg)}
+.pk-big.item{border-color:var(--warn)}
+.pkb-t{font-size:clamp(20px,3vw,26px);font-weight:800;line-height:1.2}
+.pkb-l{margin-top:6px;font-weight:650;font-size:15px;word-break:break-word}
+.pkb-box{display:inline-flex;flex-direction:column;align-items:center;line-height:.9;font-weight:900;font-size:clamp(54px,11vw,84px);letter-spacing:-.03em;color:var(--ink)}
+.pkb-box small{font-size:.24em;letter-spacing:.2em;font-weight:800;color:var(--mute)}
+.pkb-box.sm{font-size:34px;min-width:64px;flex:none}
+.pkb-box.nb{font-size:20px;color:var(--warn)}
+.pkb-name{font-weight:750;font-size:16px;margin:8px 0 10px;color:var(--ink2)}
+.pkb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;text-align:left;padding:12px;border-radius:14px;background:var(--surf3);border:1px solid var(--line);margin-top:8px}
+.pkb-row.need{background:var(--tint2);border-color:var(--dash)}
+.pkb-row.done{background:var(--okbg);border-color:var(--okbd)}
+.pkb-row.item{background:var(--warnbg);border-color:var(--warnbd)}
+.pkb-q{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0}
+.pkb-q b{font-size:clamp(44px,8vw,64px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--pri-tx)}
+.pkb-row.done .pkb-q b{color:var(--ok)}.pkb-row.none .pkb-q b{color:var(--mute)}
+.pkb-q span{font-weight:800;font-size:clamp(17px,2.6vw,22px);line-height:1.2;color:var(--ink);word-break:break-word}
+.pkb-q i{display:block;font-style:normal;font-weight:600;font-size:14px;color:var(--ink2);margin-top:3px}
+.pkb-row .btn.big{min-width:150px}
+.pk-mk{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--c);color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px;white-space:nowrap}
+.pk-boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:0 0 16px}
+.pk-bx{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:4px 10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;font:inherit}
+.pk-bx.need{border-color:var(--pri)}
+.pk-bx.done{border-color:var(--okbd);background:var(--okbg)}
+.pk-bx.none{opacity:.62}
+.pkx-n{grid-row:1/3;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:30px;line-height:.9;letter-spacing:-.02em}
+.pkx-n small{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--mute)}
+.pkx-t{font-weight:750;font-size:14px;line-height:1.2}
+.pkx-c{display:flex;gap:6px;flex-wrap:wrap}
+.pkc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surf2);color:var(--ink2);white-space:nowrap}
+.pkc.need{background:var(--tint3);color:var(--tinttx)}.pkc.done{background:var(--okbg2);color:var(--okfg)}
+.pk-h{font-size:17px;margin:4px 0 10px}
+.pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
+.pk-item.pop{animation:pkpop .35s ease-out}
+.pk-item.done{border-color:var(--ok);background:var(--okbg)}
+.pki-name{font-weight:850;font-size:clamp(22px,3.6vw,32px);line-height:1.18;letter-spacing:-.01em;word-break:break-word}
+.pki-meta{display:flex;gap:10px 18px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pki-size{font-size:18px;font-weight:700;padding:6px 14px;border-radius:12px;background:var(--surf2)}
+.pki-size b{font-size:28px;font-weight:900;margin-left:4px}
+.pki-q{font-size:20px;font-weight:800}
+.pki-q b{font-size:46px;font-weight:900;color:var(--pri-tx);vertical-align:-6px;margin:0 2px}
+.pki-sub{margin-top:8px;color:var(--mute);font-weight:600;font-size:13.5px}
+.pki-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pki-btns .btn.pri{min-width:170px}
+.pk-ilist{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf)}
+.pk-ilist li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}
+.pk-ilist li:first-child{border-top:0}
+.pk-ilist li.cur{background:var(--warnbg)}
+.pk-ilist li.done{color:var(--mute)}
+.pk-ilist li.done .pkl-n{text-decoration:line-through}
+.pkl-n{flex:1;min-width:0;font-weight:650;word-break:break-word}
+.pkl-s{font-weight:800;min-width:40px;text-align:center}
+.pkl-q{font-weight:800;min-width:52px;text-align:right;white-space:nowrap}
+.pk-done{padding:18px;text-align:center;border:3px solid var(--ok);background:var(--okbg);margin-bottom:12px}
+.pk-done h3{margin:0 0 6px;font-size:22px}
+.pk-stk{margin-top:16px;padding:0}
+.pk-stk>summary{cursor:pointer;padding:14px 16px;font-weight:750;font-size:16px}
+.pk-stk>div{padding:0 16px 16px}
+.pk-stk table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 12px}
+.pk-stk th,.pk-stk td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top;word-break:break-word}
+.pk-stk th{font-size:12px;color:var(--mute)}
+.pk-stkb{display:flex;gap:8px;flex-wrap:wrap}
+.gc-body{display:flex;gap:10px;align-items:stretch}
+.gc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.gc-box{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;padding:6px 8px;border-radius:12px;border:2.5px solid var(--ink);line-height:.9;font-weight:900;font-size:36px;letter-spacing:-.03em;color:var(--ink)}
+.gc-box.multi{font-size:22px}
+.gc-box small{font-size:10px;letter-spacing:.2em;font-weight:800}
+.gc-box i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:0;margin-top:3px;color:var(--mute)}
+.top .help-q{width:40px;height:40px;padding:0;font-weight:800;font-size:17px}
+.wn-list{margin:6px 0 14px;padding-left:20px;line-height:1.55}
+.wn-list li{margin:4px 0}
+@media(max-width:560px){
+  .pk-tabs button{font-size:13.5px;min-height:56px;padding:8px}
+  .pkb-row{justify-content:flex-start}
+  .pkb-row .btn.big{width:100%}
+  .pki-btns .btn{flex:1 1 40%}
+  .pk-boxes{grid-template-columns:1fr 1fr}
+  .pk-bx{grid-template-columns:1fr;grid-template-rows:auto;text-align:center;justify-items:center;padding:10px 6px}
+  .pkx-n{grid-row:auto}
+  .pkx-c{justify-content:center}
+  .gc-box{min-width:62px;font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -1092,8 +1196,9 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 <header class="top">
   <a class="brand" href="#home"><div class="logo" aria-hidden="true"><svg viewBox="0 0 512 512"><defs><linearGradient id="gLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".55" stop-color="#4f46e5"/><stop offset="1" stop-color="#3730a3"/></linearGradient><radialGradient id="hLg" cx=".25" cy=".15" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#gLg)"/><rect width="512" height="512" rx="112" fill="url(#hLg)"/><g transform="translate(256 256) scale(1) translate(-256 -256)"><path d="M92 148V100a8 8 0 0 1 8-8h48M364 92h48a8 8 0 0 1 8 8v48M420 364v48a8 8 0 0 1-8 8h-48M148 420h-48a8 8 0 0 1-8-8v-48" fill="none" stroke="#c7d2fe" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><rect x="140" y="124" width="232" height="268" rx="24" fill="#fff"/><rect x="164" y="150" width="104" height="16" rx="8" fill="#c7d2fe"/><rect x="312" y="146" width="36" height="36" rx="7" fill="#0f172a"/><rect x="319" y="153" width="10" height="10" rx="2" fill="#fff"/><rect x="331" y="165" width="10" height="10" rx="2" fill="#fff"/><rect x="164" y="204" width="6" height="92" fill="#0f172a"/><rect x="178" y="204" width="12" height="92" fill="#0f172a"/><rect x="198" y="204" width="6" height="92" fill="#0f172a"/><rect x="210" y="204" width="6" height="92" fill="#0f172a"/><rect x="226" y="204" width="12" height="92" fill="#0f172a"/><rect x="244" y="204" width="6" height="92" fill="#0f172a"/><rect x="258" y="204" width="6" height="92" fill="#0f172a"/><rect x="270" y="204" width="12" height="92" fill="#0f172a"/><rect x="290" y="204" width="6" height="92" fill="#0f172a"/><rect x="302" y="204" width="6" height="92" fill="#0f172a"/><rect x="316" y="204" width="12" height="92" fill="#0f172a"/><rect x="334" y="204" width="6" height="92" fill="#0f172a"/><rect x="164" y="320" width="184" height="12" rx="6" fill="#c7d2fe"/><rect x="164" y="344" width="112" height="12" rx="6" fill="#e0e7ff"/><circle cx="376" cy="376" r="60" fill="#22c55e" stroke="#fff" stroke-width="10"/><path d="M350 377l19 19 36-40" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div><h1>Clothing Vision</h1><p>Label Cropper &amp; Dispatch Scanner</p></div></a>
   <span id="modeTag" class="mode on">WEB APP</span>
-  <nav class="nav" aria-label="Sections"><a href="#tool">Crop</a><a href="#audit">Audit &amp; Scan</a><a href="#help">Help</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="#tool">Crop</a><a href="#pick">Box Picking</a><a href="#audit">Audit &amp; Scan</a></nav>
   <div class="top-r">
+    <a class="btn ico help-q" href="#help" aria-label="Help" title="Help">?</a>
     <button id="btnTheme" class="btn ico" type="button" aria-label="Look and feel" title="Look &amp; feel">&#127763;</button>
     <button id="btnInstall" class="btn inst" type="button">&#128242; Install<span class="il"> App</span></button>
   </div>
@@ -1114,6 +1219,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
     <div class="mks" aria-hidden="true"><span class="mk" style="--c:#c026d3">Meesho</span><span class="mk" style="--c:#2563eb">Flipkart</span><span class="mk" style="--c:#7c3aed">Shopsy</span><span class="mk" style="--c:#d97706">Amazon</span><span class="mk" style="--c:#e11d48">Myntra</span><span class="mk" style="--c:#0f766e">Valmo</span></div>
     <div class="cta">
       <a class="btn pri big" href="#tool">Start cropping labels &rarr;</a>
+      <a class="btn big" href="#pick">&#128230; Box Picking</a>
       <a class="btn big" href="#audit">&#128269; Audit &amp; Scan</a>
       <button id="ctaInstall" class="btn inst big" type="button">&#128242; Install<span class="il"> App</span></button>
     </div>
@@ -1209,6 +1315,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
           <option value="brand">Marketplace brand</option>
           <option value="courier">Courier partner</option>
           <option value="sku">SKU name (A-Z)</option>
+          <option value="box">Box number (socks boxes first)</option>
         </select>
       </label>
       <label class="f">Order &amp; SKU summary page (A4)
@@ -1229,6 +1336,75 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
     </div>
   </aside>
 </main>
+
+<section class="au pk" id="pick">
+  <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><h2>Box picking</h2><p class="sec-sub">Upload today&rsquo;s label PDFs. Scan the QR sticker on a socks box and the app says how many products to pick from it. Shirts, kurtas and other items are then shown one by one by name and size.</p></div>
+  <div class="card au-card">
+    <div id="pkDrop" class="drop" tabindex="0" role="button" aria-label="Upload today's label PDFs for box picking">
+      <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="75" cy="96" rx="58" ry="6"/><path class="pap" d="M30 40l45-18 45 18v44l-45 14-45-14z"/><path class="ln" d="M30 40l45 16 45-16M75 56v42"/><rect class="pap" x="86" y="62" width="22" height="22" rx="2"/><path class="ln" d="M90 66h6v6h-6zM100 76h4M90 80h4M100 66h4"/></svg></div>
+      <h2>Drop today&rsquo;s label PDFs here, or tap to browse</h2>
+      <p>Flipkart, Shopsy and Meesho labels are matched to your socks boxes. Every other item is listed by name and size.</p>
+    </div>
+    <input id="pkFile" type="file" accept="application/pdf,.pdf" multiple hidden>
+    <div id="pkProg" hidden data-reset-hidden style="padding-top:12px"><div id="pkProgT" style="font-weight:650">Reading...</div><div class="bar"><i id="pkProgBar"></i></div></div>
+  </div>
+  <div id="pkMain" hidden data-reset-hidden>
+    <p id="pkSum" class="pk-sum" data-dynamic></p>
+    <div class="pk-tabs" role="tablist" aria-label="Box picking steps">
+      <button type="button" role="tab" id="pkTab1" class="on" aria-selected="true"><b>1</b>Pick products</button>
+      <button type="button" role="tab" id="pkTab2" aria-selected="false"><b>2</b>Which box is this label?</button>
+    </div>
+    <div id="pkScan" class="card au-scan">
+      <div class="au-scan-h"><h3 id="pkScanH">Scan a box sticker</h3><div class="au-opts"><label class="au-snd"><input type="checkbox" id="pkSound" checked> Sound</label><label class="au-snd au-voice">&#128483;&#65039; Voice <select id="pkVoice" aria-label="Spoken instructions"><option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="off">Off</option></select></label></div></div>
+      <div class="pk-hud" role="status" aria-live="polite"><b id="pkKv">0 / 0</b><span id="pkKl">picks done</span><div class="au-pbar"><i id="pkPbar"></i></div></div>
+      <div class="au-camrow">
+        <button id="pkCamStart" class="btn pri big" type="button">&#127909; Start Camera</button>
+        <button id="pkPhotoBtn" class="btn big" type="button">&#128248; Snap &amp; Scan</button>
+        <button id="pkCamStop" class="btn" type="button" hidden>&#9209; Stop Camera</button>
+        <input id="pkPhoto" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div id="pkCamBox" class="au-cam" data-m="all" hidden data-reset-hidden>
+        <video id="pkVideo" playsinline autoplay muted></video>
+        <div class="au-guide"></div><div class="au-laser"></div>
+        <div id="pkCamBanner" class="au-cambanner" hidden data-reset-hidden data-dynamic></div>
+      </div>
+      <input id="pkInput" class="au-input" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Box number (e.g. 3, 3F, 3M) or scan the box sticker, then Enter" aria-label="Box number, box sticker or label code">
+      <div id="pkBig" class="pk-big" hidden data-reset-hidden data-dynamic aria-live="polite"></div>
+    </div>
+    <div id="pkP1">
+      <h3 class="pk-h">Boxes</h3>
+      <div id="pkBoxes" class="pk-boxes" data-dynamic></div>
+      <div id="pkItemsWrap" hidden data-reset-hidden>
+        <h3 id="pkItemsH" class="pk-h">Items without a box</h3>
+        <div id="pkItem" class="pk-item card" aria-live="polite" data-dynamic></div>
+        <ul id="pkItems" class="pk-ilist" data-dynamic></ul>
+      </div>
+      <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
+        <h3>&#127881; All products are picked</h3>
+        <p>Now stick the labels. Not sure which box a label is for? Scan it in step 2.</p>
+        <button id="pkGo2" class="btn pri big" type="button">Go to step 2 &mdash; stick labels</button>
+      </div>
+    </div>
+    <div id="pkP2" hidden>
+      <p id="pkLabSum" class="pk-sum" data-dynamic></p>
+      <div class="au-actions">
+        <button id="pkToAudit" class="btn pri big" type="button">&#9989; Labels stuck &mdash; go to Audit &amp; Scan</button>
+      </div>
+      <p class="hint">The same PDFs are opened in Audit &amp; Scan for you, so you do not upload them again.</p>
+    </div>
+    <div class="au-actions"><button id="pkNew" class="btn" type="button">Start new picking list</button></div>
+  </div>
+  <details class="card pk-stk">
+    <summary>&#127991;&#65039; Box QR stickers &mdash; print and stick one Flipkart and one Meesho sticker on each box</summary>
+    <div>
+      <table><thead><tr><th>Box</th><th>Product</th><th>Flipkart SKU</th><th>Meesho SKU</th></tr></thead><tbody id="pkStkList"></tbody></table>
+      <div class="pk-stkb">
+        <button id="pkStkBw" class="btn pri" type="button">&#128424;&#65039; Print 4&times;6 stickers (thermal, black &amp; white)</button>
+        <button id="pkStkCol" class="btn" type="button">&#128424;&#65039; Print on A4 (colour, 4 per page)</button>
+      </div>
+    </div>
+  </details>
+</section>
 
 <section class="au" id="audit">
   <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg></span><h2>Dispatch audit &amp; scan</h2><p class="sec-sub">Upload the original, uncropped dispatch PDF, then verify every parcel with the live camera, a photo, a USB scanner, or by typing the order number (the last 6&ndash;7 digits are enough). Repeated labels are flagged instantly, any label that was never scanned becomes a ready-to-print cropped PDF, and any single label can be printed again with one tap.</p><div class="sec-act"><button id="auClearHdr" class="btn warnb" type="button">&#128465;&#65039; Clear All / Reset Audit</button></div></div>
@@ -1357,7 +1533,8 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
   <details class="faq"><summary>Installed, but I cannot see the icon on my home screen.</summary><p>The app is installed even if the icon is not on the home screen yet. Open your <b>app drawer</b>, search <b>LabelCropper</b>, press and hold it and choose <b>Add to home screen</b>. If your phone refuses, allow <b>Home screen shortcuts</b> for Chrome: <b>Settings &rarr; Apps &rarr; Chrome &rarr; Permissions</b> (the name differs by brand, for example <i>Create shortcuts</i>), then install again. Tap <b>Install App</b> for step-by-step help.</p></details>
   <details class="faq"><summary>I lost or spoilt one label. How do I print only that one?</summary><p>In <b>Dispatch audit &amp; scan</b>, type the order no. or AWB (the last 6&ndash;7 digits are enough) in the scan box. The matching parcel appears below the box &mdash; tap <b>&#128424;&#65039; Print label</b> (or <b>&#11015; PDF</b> to save it). Only that label is cropped and the print window opens by itself, so you can pick the printer and paper size. Every card in the list has the same buttons, and after <b>Audit complete</b> there is a <b>Print it again</b> box. If the page was reloaded, re-attach the original PDF first.</p></details>
   <details class="faq"><summary>Direct print came out 2&times;2 or very small. Why?</summary><p>Every print button (<b>Open &amp; print</b>, <b>Open &amp; Print Missing Labels</b>, <b>Print label</b>) now puts <b>one label on each page</b> &mdash; 4&times;6 or 3&times;5 for thermal, or one label in the middle of an A4 page if you chose A4. The A4 grid (2 or 4 per sheet) is only used for <b>Download</b>. If it still comes out 2&times;2, the print window itself is set to it: open <b>More settings</b> and set <b>Pages per sheet = 1</b>, and check the same in your printer&rsquo;s own <b>Printing preferences</b>.</p></details>
-  <details class="faq"><summary>How do I get updates?</summary><p>Open the app while online. When a new version is ready you will see a &ldquo;Reload&rdquo; message &mdash; tap it.</p></details>
+  <details class="faq"><summary>How do I get updates?</summary><p>Open the app while online. When a new version is ready a &ldquo;new update is available&rdquo; box appears &mdash; tap <b>Update now</b>. After the update a short &ldquo;What&rsquo;s new&rdquo; note is shown once.</p></details>
+  <details class="faq"><summary>How does Box Picking work?</summary><p>Stick one Flipkart and one Meesho QR sticker on each socks box (print them from <b>Box Picking &rarr; Box QR stickers</b>). Each morning upload the label PDFs in Box Picking, scan a box sticker and pick the number of products shown, then tap <b>Picked</b>. A Flipkart sticker only counts Flipkart orders and a Meesho sticker only Meesho orders. Shirts, kurtas and other items without a box are shown next, one by one. When everything is picked, step 2 tells you which box any label belongs to, and one tap sends the same PDFs to Audit &amp; Scan.</p></details>
   </div>
 </section>
 
@@ -1441,8 +1618,8 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 </div>
 <nav id="bnav" aria-label="Main sections">
   <a href="#tool" data-s="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>Crop</span></a>
+  <a href="#pick" data-s="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Box Picking</span></a>
   <a href="#audit" data-s="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Audit &amp; Scan</span></a>
-  <a href="#help" data-s="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4M12 17h.01"/></svg><span>Help</span></a>
 </nav>
 <div id="mobbar"><div class="mc"><b id="mbCount">No labels yet</b><span id="mbSub">Upload PDFs to begin</span></div><button id="mbGen" class="btn pri" type="button" disabled>Download PDF</button></div>
 <div id="toasts" data-dynamic></div>
@@ -1459,7 +1636,7 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.6';
+var APP_VERSION = '9.7';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1565,12 +1742,40 @@ function checkOfflineReady() {
     if (!ok && ++offTries < 20) setTimeout(checkOfflineReady, 3000);
   }).catch(function () { /* cache API unavailable */ });
 }
+var CV_SEEN_KEY = 'cvlc.seenVersion';
+var CV_WHATS_NEW = [
+  '&#128230; <b>Box Picking</b> (new section): upload today&rsquo;s labels, scan the QR sticker on a socks box and the app says how many products to pick &mdash; on screen and by voice.',
+  '&#128085; Shirts, kurtas and other items without a box are shown one by one, by name and size, with a <b>Picked</b> button.',
+  '&#127991;&#65039; Not sure which box a label is for? Scan it in <b>Box Picking &rarr; step 2</b>.',
+  '&#9986;&#65039; Crop: socks product cards show their <b>BOX number</b>, and labels can be sorted by box.'
+];
+function cvModal(title, html, btn, fn) {
+  $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
+  $('#instModal').hidden = false;
+  var b = $('#cvModalBtn'); if (b) { b.addEventListener('click', function () { closeInstallGuide(); if (fn) fn(); }); b.focus(); }
+}
+function cvUpdatePrompt() {
+  cvModal('&#127881; A new update is available', '<p>A newer version of the app is ready. Tap <b>Update now</b> to load it. Nothing you are working on is lost: picking lists and audits are saved.</p>', 'Update now', function () { location.reload(); });
+}
+/* read at start-up, before this visit saves any setting: only people who used an older version see "What's new" */
+var CV_WN = (function () {
+  try {
+    var seen = localStorage.getItem(CV_SEEN_KEY), known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
+    localStorage.setItem(CV_SEEN_KEY, APP_VERSION);
+    return seen !== APP_VERSION && (seen || known);
+  } catch (e) { return false; }
+})();
+function cvWhatsNew() {
+  if (!CV_WN || !$('#instModal').hidden) return;
+  cvModal('&#10024; What&rsquo;s new in version ' + APP_VERSION, '<ul class="wn-list">' + CV_WHATS_NEW.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>', 'Got it', null);
+}
+setTimeout(cvWhatsNew, 1200);
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   var hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (hadCtrl) toastAction('A new version of the app is ready.', 'Reload', function () { location.reload(); });
+    if (hadCtrl) cvUpdatePrompt();
     hadCtrl = true; offTries = 0; checkOfflineReady();
   });
   window.addEventListener('load', function () {
@@ -1927,7 +2132,7 @@ syncInstallUi();
   /* while you work (reading files, labels in Crop, parcels in Audit) decorations stand still: a cheap check instead of CSS :has() */
   var gp = document.getElementById('progress'), ap = document.getElementById('auProg');
   function still() {
-    var w = (gp && !gp.hidden) || (ap && !ap.hidden) || !!document.querySelector('#grid .lc') || !!document.querySelector('#auList .au-o');
+    var w = (gp && !gp.hidden) || (ap && !ap.hidden) || !!document.querySelector('#grid .lc') || !!document.querySelector('#auList .au-o') || !!document.querySelector('#pkMain:not([hidden])');
     if (de.classList.contains('cv-still') !== w) de.classList.toggle('cv-still', w);
   }
   document.addEventListener('change', function () { still(); setTimeout(still, 60); }, true);
@@ -1938,7 +2143,7 @@ syncInstallUi();
 })();
 /* ---------- bottom navigation highlight + brand scroll ---------- */
 (function () {
-  var links = [].slice.call(document.querySelectorAll('#bnav a, .top .nav a')), ids = ['tool', 'audit', 'help'];
+  var links = [].slice.call(document.querySelectorAll('#bnav a, .top .nav a')), ids = ['tool', 'pick', 'audit', 'help'];
   function spy() {
     var cur = 'tool', y = window.innerHeight * 0.35;
     ids.forEach(function (id) { var e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= y) cur = id; });
@@ -2163,6 +2368,7 @@ function extractProduct(items, lines) {
     var t2 = qtyTok.reduce(function (a, b) { return a + b; }, 0);
     out.qty = t2 > 0 && t2 < 1000 ? t2 : parsed.length;
   }
+  out.items = parsed.map(function (r) { return { sku: r.sku, name: r.name.slice(0, 160), qty: parsed.length === 1 ? (out.qty || 1) : (r.qty || 1) }; });
   out.name = out.name.slice(0, 160);
   return out;
 }
@@ -2202,7 +2408,35 @@ function extractMeta(items, text, norm, lines) {
   meta.size = (meta.size || '').slice(0, 20);
   meta.color = (meta.color || '').slice(0, 24);
   if (!meta.product) meta.product = meta.sku;
+  var rows = rec ? parseTableRows(items) : null;
+  meta.items = pr.items && pr.items.length ? pr.items : rows && rows.length ? rows : [{ sku: meta.sku, name: meta.product, size: meta.size, qty: meta.qty }];
   return meta;
+}
+/* every product row of a SKU | Size | Qty table (Meesho combo orders); null when there is only one row */
+function parseTableRows(items) {
+  var hdr = null, i;
+  for (i = 0; i < items.length; i++) { if (/^sku(\s*id)?$/i.test(items[i].s.trim())) { hdr = items[i]; break; } }
+  if (!hdr) return null;
+  var cells = items.filter(function (c) { return Math.abs(c.yb - hdr.yb) <= 3 && c.x >= hdr.x - 2; }).sort(function (a, b) { return a.x - b.x; });
+  var cols = [];
+  cells.forEach(function (c) {
+    var last = cols[cols.length - 1];
+    if (last && c.x - (last.x + last.w) < 7) { last.s += ' ' + c.s.trim(); last.w = c.x + c.w - last.x; }
+    else cols.push({ s: c.s.trim(), x: c.x, w: c.w });
+  });
+  var qi = -1, si = -1, zi = -1;
+  cols.forEach(function (c, k) { var n = c.s.toLowerCase(); if (/qty|quantity/.test(n)) qi = k; else if (/^sku/.test(n)) si = k; else if (/size/.test(n)) zi = k; });
+  if (qi < 0 || si < 0) return null;
+  function colOf(it) { var c = 0; for (var k = 0; k < cols.length; k++) if (cols[k].x <= it.x + 4) c = k; return c; }
+  var data = items.filter(function (c) { return c.yb > hdr.yb + 3 && c.yb <= hdr.yb + 160 && c.x >= cols[0].x - 3; }).sort(function (a, b) { return a.yb - b.yb || a.x - b.x; });
+  var anchors = [];
+  data.forEach(function (c) { if (colOf(c) === qi && /^\d{1,3}$/.test(c.s.trim()) && (!anchors.length || c.yb - anchors[anchors.length - 1].yb < 40)) anchors.push(c); });
+  if (anchors.length < 2) return null;
+  return anchors.map(function (a, k) {
+    var top = a.yb - 3, bot = k + 1 < anchors.length ? anchors[k + 1].yb - 3 : a.yb + 14, v = cols.map(function () { return []; });
+    data.forEach(function (it) { if (it.yb >= top && it.yb < bot) v[colOf(it)].push(it.s.trim()); });
+    return { sku: v[si].join(' ').trim().slice(0, 60), name: v[si].join(' ').trim().slice(0, 60), size: zi >= 0 ? v[zi].join(' ').trim().slice(0, 20) : '', qty: parseInt(a.s, 10) || 1 };
+  }).filter(function (r) { return r.sku; });
 }
 
 /* ---------- pixel engine ---------- */
@@ -2700,7 +2934,8 @@ function orderedSelected() {
   var key = {
     brand: function (p) { return BRAND_ORDER.indexOf(p.brand); },
     courier: function (p) { return (p.meta.courier || '~').toLowerCase(); },
-    sku: function (p) { return (p.meta.sku || '~').toLowerCase(); }
+    sku: function (p) { return (p.meta.sku || '~').toLowerCase(); },
+    box: function (p) { var b = pkPageBox(p); return b ? '0' + pkPad(b) : '1'; }
   };
   arr.sort(function (a, b) {
     if (mode !== 'upload') { var ka = key[mode](a), kb = key[mode](b); if (ka < kb) return -1; if (ka > kb) return 1; }
@@ -3060,6 +3295,12 @@ function computeGroups(selIn) {
     g.unknown = g.keys.length === 1 && g.keys[0] === '__unknown';
   });
   groups.sort(function (a, b) { return (a.unknown - b.unknown) || (b.pages.length - a.pages.length) || (a.name < b.name ? -1 : 1); });
+  groups.forEach(function (g) {
+    var bs = [], none = false;
+    g.pages.forEach(function (p) { var l = pkPageBoxes(p); if (!l.length) none = true; l.forEach(function (x) { if (bs.indexOf(x) < 0) bs.push(x); }); });
+    bs.sort(function (a, b) { return a - b; }); g.boxes = none ? [] : bs; g.box = g.boxes.length ? g.boxes[0] : 0;
+  });
+  groups.sort(function (a, b) { return ((a.box ? 0 : 1) - (b.box ? 0 : 1)) || ((a.box || 0) - (b.box || 0)); });
   var sug = [];
   for (i = 0; i < groups.length && sug.length < 5; i++) for (j = i + 1; j < groups.length && sug.length < 5; j++) {
     var A = groups[i], B = groups[j];
@@ -3106,9 +3347,10 @@ function renderGroups() {
     var vv = Object.keys(uniq);
     html += '<div class="gcard' + (g.unknown ? ' unk' : '') + '" data-g="' + i + '">' +
       '<div class="gc-top"><input class="gp-name" data-key="' + esc(g.keys[0]) + '" maxlength="40" value="' + esc(g.name) + '" aria-label="Product name"><span class="gc-count"><b>' + g.pages.length + '</b> label' + (g.pages.length > 1 ? 's' : '') + '</span></div>' +
-      '<div class="gc-brands">' + brandBadges(g) + '</div>' +
+      '<div class="gc-body"><div class="gc-info"><div class="gc-brands">' + brandBadges(g) + '</div>' +
       '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' +
-      '<div class="gc-file">' + esc(names[i]) + '</div>' +
+      '<div class="gc-file">' + esc(names[i]) + '</div></div>' +
+      (g.box ? '<div class="gc-box' + (g.boxes.length > 1 ? ' multi' : '') + '" title="Socks box ' + g.boxes.join(' + ') + '"><small>BOX</small>' + g.boxes.map(pkPad).join('+') + '<i>' + g.pages.length + ' label' + (g.pages.length > 1 ? 's' : '') + '</i></div>' : '') + '</div>' +
       (vv.length > 1 ? '<details class="gc-var"><summary>Matched ' + vv.length + ' name versions</summary><ul>' + vv.map(function (v) { return '<li>' + esc(v.slice(0, 90)) + '</li>'; }).join('') + '</ul></details>'
         : (g.unknown ? '<div class="gc-var">No product name could be read on these labels.</div>' : '')) +
       '<div class="gc-btns"><button type="button" class="btn sm pri" data-act="gdl" data-g="' + i + '">&#11015; Download</button><button type="button" class="btn sm" data-act="gopen" data-g="' + i + '">Open &amp; print</button></div></div>';
@@ -3336,6 +3578,17 @@ function setupGroups() {
 /* ---------- dispatch audit & scan ---------- */
 var AU_KEY = 'cvlc.audit.v1';
 var AU_TTL = 30 * 60 * 1000;
+var AU_DONE_VOICE = [
+  ['All parcels are ready for dispatch. Have a good day!', '\u0938\u093E\u0930\u0947 \u092A\u093E\u0930\u094D\u0938\u0932 \u0921\u093F\u0938\u094D\u092A\u0948\u091A \u0915\u0947 \u0932\u093F\u090F \u0924\u0948\u092F\u093E\u0930 \u0939\u0948\u0902\u0964 \u0906\u092A\u0915\u093E \u0926\u093F\u0928 \u0936\u0941\u092D \u0939\u094B!'],
+  ['Dispatch complete. Great work today, enjoy your day!', '\u0921\u093F\u0938\u094D\u092A\u0948\u091A \u092A\u0942\u0930\u093E \u0939\u0941\u0906\u0964 \u0906\u091C \u092C\u0939\u0941\u0924 \u0905\u091A\u094D\u091B\u093E \u0915\u093E\u092E \u0915\u093F\u092F\u093E!'],
+  ['Every parcel is checked. Your customers will get exactly what they ordered. Have a great day!', '\u0939\u0930 \u092A\u093E\u0930\u094D\u0938\u0932 \u091A\u0947\u0915 \u0939\u094B \u0917\u092F\u093E\u0964 \u0906\u092A\u0915\u093E \u0926\u093F\u0928 \u092E\u0902\u0917\u0932\u092E\u092F \u0939\u094B!'],
+  ['Zero missing, zero mix-ups. Well done, and have a good day!', '\u0915\u094B\u0908 \u092A\u093E\u0930\u094D\u0938\u0932 \u0928\u0939\u0940\u0902 \u091B\u0942\u091F\u093E\u0964 \u0936\u093E\u092C\u093E\u0936, \u0906\u092A\u0915\u093E \u0926\u093F\u0928 \u0905\u091A\u094D\u091B\u093E \u0939\u094B!']
+];
+function auDoneVoice() {
+  var m = auVoiceMode(); if (m === 'off') return;
+  var v = AU_DONE_VOICE[Math.floor(Math.random() * AU_DONE_VOICE.length)];
+  setTimeout(function () { cvSpeak(v[0], v[1], m); }, 900);
+}
 var AU_DONE_MSGS = [
   '\uD83C\uDF89 All parcels verified, sticked, and ready for courier handover! Everything is sorted \u2014 have a happy and productive day!',
   '\u2705 Every parcel is accounted for. Great discipline \u2014 your customers are going to get exactly what they ordered!',
@@ -3393,8 +3646,8 @@ function auLoad() {
 function auPage(o) { return au.pages[o.id] || null; }
 
 /* sounds: synthesised with Web Audio, no files */
-function auBeep(kind) {
-  var snd = $('#auSound'); if (snd && !snd.checked) return;
+function auBeep(kind, force) {
+  var snd = $('#auSound'); if (!force && snd && !snd.checked) return;
   try {
     if (!au.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; au.ctx = new C(); }
     if (au.ctx.state === 'suspended') au.ctx.resume();
@@ -3858,12 +4111,12 @@ function auDupClose() {
 function auCheckComplete() {
   if (au.phase !== 'missing') return;
   var miss = au.orders.filter(function (o) { return !o.scanned; });
-  if (!miss.length || miss.every(function (o) { return o.missingSticked; })) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); }
+  if (!miss.length || miss.every(function (o) { return o.missingSticked; })) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); auDoneVoice(); }
 }
 function auFinish() {
   auTouch(); auCamStop();
   var miss = au.orders.filter(function (o) { return !o.scanned; });
-  if (!miss.length) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); }
+  if (!miss.length) { au.phase = 'done'; au.msgIdx = Math.floor(Math.random() * AU_DONE_MSGS.length); auDoneVoice(); }
   else au.phase = 'missing';
   auSave(); auRender();
   var t = au.phase === 'missing' ? $('#auMissing') : $('#auDoneCard');
@@ -4649,6 +4902,619 @@ $('#btnCsv').addEventListener('click', exportCsv);
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable - fine */ }
   }
   ids.concat(cks).forEach(function (i) { $('#' + i).addEventListener('change', save); });
+})();
+
+/* ---------- Box Picking ----------
+   One entry per physical box. Flipkart and Meesho share the same box number, so the two stickers of a box
+   can never disagree: both QR codes (CV-BOX-NN-FK / CV-BOX-NN-MS) are made from this one entry.
+   fk: Flipkart / Shopsy SKU IDs (exact match, spaces and symbols ignored). fkName: Flipkart title (backup match).
+   ms: Meesho SKU (the start of it is enough). msCat: Meesho catalog ID (for your reference). */
+var CV_BOXES = [
+  /* Flipkart + Meesho (same product on both) */
+  { box: 1, name: 'YokweeSocks Men Printed Calf Length', short: 'Yokwee Printed Calf',
+    fk: ['pack-of-4 new -socks- new'], fkName: 'YokweeSocks Men Printed Calf Length', fsn: 'SOCHZ5Z5BFC5UQBS',
+    ms: ['Cotton Spandex Crew S'], msCat: '619459227' },
+  { box: 2, name: 'Elvyra Men & Women Solid Ankle Length', short: 'Elvyra Solid Ankle',
+    fk: ['pack of 5 socks'], fkName: 'Elvyra Men & Women Solid Ankle Length', fsn: 'SOCHJU5KXZDEMSEX',
+    ms: ['LIGHTNING-PRINT-CRE'], msCat: '619525695' },
+  /* Flipkart only */
+  { box: 3, name: 'RENEY Men & Women Striped Mid-Calf/Crew', short: 'RENEY Striped Crew',
+    fk: ['pack of 8 socks'], fkName: 'RENEY Men & Women Striped Mid-Calf/Crew', fsn: 'SOCHPQ26VGHS2DBF', ms: [], msCat: '' },
+  { box: 4, name: 'zuxe fashion Men Graphic Print Ankle Length', short: 'zuxe Graphic Ankle',
+    fk: ['pac of 4 socks'], fkName: 'zuxe fashion Men Graphic Print Ankle Length', fsn: 'SOCHJYHCGU2NGGZY', ms: [], msCat: '' },
+  { box: 5, name: 'YokweeSocks Unisex Self Design Calf Length', short: 'Yokwee Unisex Calf',
+    fk: ['Unisex Self Design socks'], fkName: 'YokweeSocks Unisex Self Design Calf Length', fsn: 'SOCHJX3QHHZQNW6F', ms: [], msCat: '' },
+  /* Meesho only */
+  { box: 6, name: 'ProGrip Anti-Slip Football Socks (Pack of 4)', short: 'ProGrip Football',
+    fk: [], fkName: '', fsn: '', ms: ['PROGRIP-FOOTBAL'], msCat: '619459190' },
+  { box: 7, name: 'Sporty Stripe Cotton Blend Crew Socks (Pack of 6)', short: 'Sporty Stripe Crew',
+    fk: [], fkName: '', fsn: '', ms: ['Sporty Stripe Crew Soc'], msCat: '619459207' },
+  { box: 8, name: 'Flame Print Cotton Blend Crew Socks (Pack of 3)', short: 'Flame Print Crew',
+    fk: [], fkName: '', fsn: '', ms: ['fire-PRINT-CREW-SOC'], msCat: '619459260' },
+  { box: 9, name: 'Men Stylish Printed Ankle Socks (Pack of 5)', short: 'Printed Ankle',
+    fk: [], fkName: '', fsn: '', ms: ['MEN-SPORT-PRINT-AN'], msCat: '619459282' },
+  { box: 10, name: 'Multicolor Speckle Printed Crew Socks (Pack of 6)', short: 'Multicolor Speckle Crew',
+    fk: [], fkName: '', fsn: '', ms: ['MULTI-SPECKLE-CREW'], msCat: '619459302' }
+];
+function pkBoxMks(B) { var o = []; if (B.fk.length) o.push('fk'); if (B.ms.length) o.push('ms'); return o; }
+var PK_MK = { fk: { en: 'Flipkart', hi: '\u092B\u094D\u0932\u093F\u092A\u0915\u093E\u0930\u094D\u091F', c: '#2563eb' }, ms: { en: 'Meesho', hi: '\u092E\u0940\u0936\u094B', c: '#c026d3' } };
+var PK_KEY = 'cvlc.pick.v1';
+function pkNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function pkPad(n) { return (n < 10 ? '0' : '') + n; }
+function pkBoxById(n) { for (var i = 0; i < CV_BOXES.length; i++) if (CV_BOXES[i].box === n) return CV_BOXES[i]; return null; }
+function pkMkOf(brand) { return brand === 'flipkart' || brand === 'shopsy' ? 'fk' : brand === 'meesho' ? 'ms' : ''; }
+/* which box a label line belongs to (0 = no box) */
+function pkBoxFor(mk, sku, name) {
+  var s = pkNorm(sku), n = pkNorm(name), i, j, b;
+  if (mk === 'fk') {
+    for (i = 0; i < CV_BOXES.length; i++) { b = CV_BOXES[i]; for (j = 0; j < b.fk.length; j++) if (s && s === pkNorm(b.fk[j])) return b.box; }
+    for (i = 0; i < CV_BOXES.length; i++) { b = CV_BOXES[i]; var t = pkNorm(b.fkName); if (t && n && (n.indexOf(t) === 0 || (n.length >= 24 && t.indexOf(n) === 0))) return b.box; }
+  } else if (mk === 'ms' && s) {
+    for (i = 0; i < CV_BOXES.length; i++) {
+      b = CV_BOXES[i];
+      for (j = 0; j < b.ms.length; j++) { var p = pkNorm(b.ms[j]); if (p && (s.indexOf(p) === 0 || (s.length >= 10 && p.indexOf(s) === 0))) return b.box; }
+    }
+  }
+  return 0;
+}
+var PK_SIZE = /^(xxs|xs|s|m|l|xl|xxl|xxxl|[2-6]xl|free\s*size)$/i;
+function pkSize(name, sku) {
+  var src = [String(name || ''), String(sku || '')], i, m;
+  for (i = 0; i < src.length; i++) {
+    m = src[i].match(/\bsize\s*[:\-]?\s*(free\s*size|[0-9]{2,3}|[2-6]?x{0,3}[sml]\b)/i); if (m) return m[1].toUpperCase();
+    m = src[i].match(/\(\s*(xxs|xs|s|m|l|xl|xxl|xxxl|[2-6]xl|free\s*size)\s*\)\s*$/i); if (m) return m[1].toUpperCase();
+    m = src[i].match(/(?:\||-|_|\s)\s*(xxs|xs|s|m|l|xl|xxl|xxxl|[2-6]xl|free\s*size)\s*$/i); if (m && PK_SIZE.test(m[1])) return m[1].toUpperCase();
+  }
+  return '';
+}
+/* the label's product lines, each with its box (or none) */
+function pkLines(p) {
+  var mk = pkMkOf(p.brand), m = p.meta || {}, src = m.items && m.items.length ? m.items : [{ sku: m.sku, name: m.product, size: m.size, qty: m.qty }];
+  return src.map(function (r) {
+    var nm = String(r.name || r.sku || '').trim(), size = String(r.size || '').trim() || pkSize(r.name, r.sku);
+    return { box: pkBoxFor(mk, r.sku, r.name), name: nm || 'Unknown product', sku: String(r.sku || ''), size: size, qty: r.qty > 0 ? r.qty : 1 };
+  });
+}
+/* all box numbers on a label, smallest first (crop section badge) */
+function pkPageBoxes(p) {
+  var out = [];
+  try { pkLines(p).forEach(function (l) { if (l.box && out.indexOf(l.box) < 0) out.push(l.box); }); } catch (e) { out = []; }
+  return out.sort(function (a, b) { return a - b; });
+}
+/* smallest box number on a label (for the crop section: badge and sort) */
+function pkPageBox(p) {
+  var b = 0;
+  try { pkLines(p).forEach(function (l) { if (l.box && (!b || l.box < b)) b = l.box; }); } catch (e) { b = 0; }
+  return b;
+}
+
+var pk = { labels: [], picked: {}, later: {}, hist: [], tab: 1, files: [], fileNames: [], busy: false, cam: null, seen: {}, cur: '', allDone: false, date: '' };
+function pkSave() {
+  try {
+    if (!pk.labels.length) { localStorage.removeItem(PK_KEY); return; }
+    localStorage.setItem(PK_KEY, JSON.stringify({ v: 1, date: pk.date, labels: pk.labels, picked: pk.picked, later: pk.later, hist: pk.hist.slice(-40), tab: pk.tab, fileNames: pk.fileNames, allDone: pk.allDone }));
+  } catch (e) { /* storage full or blocked: picking still works for this visit */ }
+}
+function pkLoad() {
+  try {
+    var d = JSON.parse(localStorage.getItem(PK_KEY) || 'null');
+    if (!d || d.v !== 1 || !d.labels || !d.labels.length) return false;
+    pk.labels = d.labels; pk.picked = d.picked || {}; pk.later = d.later || {}; pk.hist = d.hist || []; pk.tab = d.tab === 2 ? 2 : 1;
+    pk.fileNames = d.fileNames || []; pk.allDone = !!d.allDone; pk.date = d.date || '';
+    return true;
+  } catch (e) { return false; }
+}
+/* tasks: one per box + marketplace, then one per item without a box */
+function pkTasks() {
+  var boxes = {}, items = {}, order = [];
+  pk.labels.forEach(function (L) {
+    L.lines.forEach(function (l) {
+      if (l.box && L.mk) {
+        var k = 'b' + l.box + '-' + L.mk;
+        if (!boxes[k]) boxes[k] = { k: k, box: l.box, mk: L.mk, qty: 0, orders: 0 };
+        boxes[k].qty += l.qty; boxes[k].orders++;
+      } else {
+        var ik = 'i|' + normName(l.name) + '|' + l.size.toUpperCase();
+        if (!items[ik]) { items[ik] = { k: ik, name: l.name, size: l.size, qty: 0, orders: 0, mks: {} }; order.push(ik); }
+        items[ik].qty += l.qty; items[ik].orders++; items[ik].mks[L.brand] = 1;
+      }
+    });
+  });
+  var bl = Object.keys(boxes).map(function (k) { return boxes[k]; }).sort(function (a, b) { return a.box - b.box || (a.mk < b.mk ? -1 : 1); });
+  var il = order.map(function (k) { return items[k]; }).sort(function (a, b) { var x = a.name.toLowerCase(), y = b.name.toLowerCase(); return x < y ? -1 : x > y ? 1 : (a.size < b.size ? -1 : a.size > b.size ? 1 : 0); });
+  [bl, il].forEach(function (L) { L.forEach(function (t) { t.got = Math.min(pk.picked[t.k] || 0, t.qty); t.left = t.qty - t.got; t.done = t.left <= 0; }); });
+  return { boxes: bl, items: il };
+}
+function pkCounts(T) {
+  var all = T.boxes.concat(T.items), d = all.filter(function (t) { return t.done; }).length;
+  return { total: all.length, done: d, boxesLeft: T.boxes.filter(function (t) { return !t.done; }).length, itemsLeft: T.items.filter(function (t) { return !t.done; }).length };
+}
+/* the item now on screen: first not-picked item, "later" ones at the end */
+function pkCurItem(T) {
+  var open = T.items.filter(function (t) { return !t.done; });
+  var now = open.filter(function (t) { return !pk.later[t.k]; });
+  return now[0] || open[0] || null;
+}
+
+/* ---------- voice & sound ---------- */
+function pkVoice() { var v = $('#pkVoice'); return v ? v.value : 'en'; }
+function cvSpeak(en, hi, mode) {
+  var m = mode || pkVoice();
+  if (m === 'off' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+  try {
+    var ss = window.speechSynthesis; ss.cancel();
+    var isHi = m === 'hi', u = new SpeechSynthesisUtterance(isHi ? hi : en); u.lang = isHi ? 'hi-IN' : 'en-IN'; u.rate = 1;
+    var vs = ss.getVoices ? ss.getVoices() : [], want = isHi ? /^hi/i : /^en[-_]IN/i;
+    var v = vs.filter(function (x) { return want.test(x.lang); })[0] || (isHi ? null : vs.filter(function (x) { return /^en/i.test(x.lang); })[0]);
+    if (v) u.voice = v;
+    ss.speak(u);
+  } catch (e) { /* voice is optional */ }
+}
+function pkBeep(kind) { var s = $('#pkSound'); if (s && !s.checked) return; auBeep(kind); if (navigator.vibrate) { try { navigator.vibrate(kind === 'ok' ? 60 : kind === 'done' ? [80, 60, 80, 60, 260] : 30); } catch (e) { /* optional */ } } }
+function pkShortName(s) { s = String(s || ''); if (s.length <= 60) return s; var c = s.slice(0, 60); var sp = c.lastIndexOf(' '); return (sp > 30 ? c.slice(0, sp) : c); }
+function pkProdWord(n, hi) { return hi ? '\u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F' : (n === 1 ? 'product' : 'products'); }
+
+/* ---------- reading the PDFs ---------- */
+async function pkAddFiles(list) {
+  if (pk.busy || au.busy || state.busy) { toast('Please wait for the current scan to finish.'); return; }
+  var pdfs = Array.prototype.filter.call(list, function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
+  if (!pdfs.length) { toast('Please choose PDF files.', 'err'); return; }
+  if (pk.labels.length && pk.date && pk.date !== localDate()) { pkWipe(true); }
+  pk.busy = true; cvBusy(true);
+  var prog = $('#pkProg'), bar = $('#pkProgBar'), txt = $('#pkProgT');
+  prog.hidden = false; bar.style.width = '0%'; txt.textContent = 'Reading files...';
+  var keys = {}, added = 0, dups = 0, skipped = 0, total = 0, loaded = [];
+  pk.labels.forEach(function (L) { var k = auKeyOf(L.awb, L.orderId, ''); if (k) keys[k] = 1; });
+  try {
+    await workerReady;
+    for (var i = 0; i < pdfs.length; i++) {
+      try {
+        var buf = await pdfs[i].arrayBuffer();
+        var doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), verbosity: 0 }).promise;
+        loaded.push({ name: pdfs[i].name, doc: doc, idx: 9000 + i, pages: doc.numPages, file: pdfs[i] });
+      } catch (e) { console.error(e); toast('Could not read ' + pdfs[i].name, 'err'); }
+    }
+    total = loaded.reduce(function (a, f) { return a + f.pages; }, 0);
+    var done = 0;
+    for (var k = 0; k < loaded.length; k++) {
+      var f = loaded[k];
+      for (var n = 1; n <= f.pages; n++) {
+        txt.textContent = 'Reading page ' + (done + 1) + ' of ' + total + ' - ' + f.name;
+        try {
+          var p = await analyzePage(f, n), m = p.meta;
+          if (p.invoice || (p.brand === 'custom' && !m.awb && !m.orderId && !m.sku)) skipped++;
+          else {
+            var key = auKeyOf(m.awb, m.orderId, '');
+            if (key && keys[key]) dups++;
+            else {
+              if (key) keys[key] = 1;
+              pk.labels.push({ awb: m.awb || '', orderId: m.orderId || '', codes: (m.codes || []).slice(0, 12), mk: pkMkOf(p.brand), brand: p.brand, lines: pkLines(p) });
+              added++;
+            }
+          }
+        } catch (e) { console.error(e); }
+        done++; bar.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
+        await tick();
+      }
+      try { f.doc.destroy(); } catch (e) { /* ignore */ }
+      if (pk.fileNames.indexOf(f.name) < 0) pk.fileNames.push(f.name);
+      if (!pk.files.some(function (x) { return x.name === f.name; })) pk.files.push(f.file);
+    }
+  } finally { prog.hidden = true; pk.busy = false; cvBusy(false); }
+  if (!pk.date) pk.date = localDate();
+  if (added) pk.allDone = false;
+  pkSave(); pkRender();
+  var extra = (skipped ? ' ' + skipped + ' invoice page(s) skipped.' : '') + (dups ? ' ' + dups + ' repeated label(s) counted once.' : '');
+  if (added) {
+    var T = pkTasks();
+    toast(added + ' label(s) read: ' + T.boxes.length + ' box pick(s) and ' + T.items.length + ' other item(s).' + extra);
+    pkTab(1); pkFocus();
+  } else if (dups) toast('PDFs attached. All these labels are already in today\u2019s picking list.');
+  else toast('No labels were found in these files.', 'err');
+}
+
+/* ---------- scanning ---------- */
+function pkParseBox(raw) {
+  var s = String(raw || '').trim().toUpperCase(), m = s.match(/^CV-BOX-(\d{1,3})(?:-(FK|MS))?$/);
+  if (m) return { box: parseInt(m[1], 10), mk: m[2] ? m[2].toLowerCase() : '' };
+  m = s.match(/^(?:BOX\s*)?(\d{1,3})\s*(F|FK|FLIPKART|M|MS|MEESHO)?$/);
+  if (m) return { box: parseInt(m[1], 10), mk: m[2] ? (m[2][0] === 'F' ? 'fk' : 'ms') : '', typed: true };
+  return null;
+}
+function pkOnCode(raw, src) {
+  raw = String(raw || '').trim(); if (!raw) return;
+  if (pk.tab === 1) {
+    var b = pkParseBox(raw);
+    if (!b) {
+      if (pkFindLabels(raw).length) { pkShowMsg('warn', 'This is a shipping label', 'Labels are checked in step 2. Scan the QR sticker on the box here.'); pkBeep('bad'); return; }
+      pkShowMsg('bad', 'Sticker not recognised', 'Scan the QR sticker on the box, or type the box number.'); pkBeep('bad');
+      cvSpeak('This sticker is not recognised.', '\u092F\u0939 \u0938\u094D\u091F\u093F\u0915\u0930 \u092A\u0939\u091A\u093E\u0928\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E\u0964');
+      return;
+    }
+    pkShowBox(b.box, b.mk, true);
+  } else {
+    if (/^CV-BOX-/i.test(raw)) { pkShowMsg('warn', 'This is a box sticker', 'Scan the barcode on the shipping label here.'); pkBeep('bad'); return; }
+    pkShowLabel(raw);
+  }
+}
+function pkFindLabels(raw) {
+  var r = matchScannedCode(raw, pk.labels);
+  if (r.list.length) return r.list;
+  var q = auNorm(raw); if (q.length < 5) return [];
+  return pk.labels.filter(function (L) { return [auNorm(L.awb), auNorm(L.orderId)].some(function (k) { return k && k.indexOf(q) >= 0; }); });
+}
+
+/* ---------- the big result card ---------- */
+function pkBig(kind, html) {
+  var el = $('#pkBig'); el.hidden = !html; el.className = 'pk-big ' + (kind || ''); el.innerHTML = html || '';
+  if (html) { void el.offsetWidth; el.classList.add('pop'); }
+}
+function pkShowMsg(kind, title, line) { pk.cur = ''; pkBig(kind, '<div class="pkb-t">' + esc(title) + '</div>' + (line ? '<div class="pkb-l">' + esc(line) + '</div>' : '')); }
+function pkMkPill(mk) { var M = PK_MK[mk]; return M ? '<span class="pk-mk" style="--c:' + M.c + '">' + M.en + '</span>' : ''; }
+function pkShowBox(n, mk, speak) {
+  var B = pkBoxById(n), T = pkTasks(), hi = pkVoice() === 'hi';
+  if (!B) {
+    pkShowMsg('bad', 'Box ' + pkPad(n) + ' does not exist', 'Boxes are numbered 01 to ' + pkPad(CV_BOXES[CV_BOXES.length - 1].box) + '.'); pkBeep('bad');
+    if (speak) cvSpeak('There is no box ' + n + '.', '\u092C\u0949\u0915\u094D\u0938 ' + n + ' \u0928\u0939\u0940\u0902 \u0939\u0948\u0964');
+    return;
+  }
+  if (mk && pkBoxMks(B).indexOf(mk) < 0) {
+    var only = pkBoxMks(B).map(function (x) { return PK_MK[x].en; }).join(' and ');
+    pkShowMsg('bad', 'Box ' + pkPad(n) + ' is ' + only + ' only', 'There is no ' + PK_MK[mk].en + ' sticker for this box. Check the sticker.'); pkBeep('bad');
+    if (speak) cvSpeak('Box ' + n + ' is ' + only + ' only.', '\u092C\u0949\u0915\u094D\u0938 ' + n + ' \u0938\u093F\u0930\u094D\u092B ' + pkBoxMks(B).map(function (x) { return PK_MK[x].hi; }).join(' \u0914\u0930 ') + ' \u0915\u093E \u0939\u0948\u0964');
+    return;
+  }
+  var mks = mk ? [mk] : pkBoxMks(B), rows = '', sayEn = [], sayHi = [], anyNeed = false, allNone = true;
+  mks.forEach(function (m) {
+    var t = T.boxes.filter(function (x) { return x.k === 'b' + n + '-' + m; })[0], M = PK_MK[m];
+    if (!t) {
+      rows += '<div class="pkb-row none">' + pkMkPill(m) + '<div class="pkb-q"><b>0</b><span>No ' + M.en + ' orders for this box today</span></div></div>';
+      sayEn.push('No ' + M.en + ' orders for box ' + n + ' today.');
+      sayHi.push('\u0906\u091C ' + M.hi + ' \u0938\u0947 \u092C\u0949\u0915\u094D\u0938 ' + n + ' \u0915\u093E \u0915\u094B\u0908 \u0911\u0930\u094D\u0921\u0930 \u0928\u0939\u0940\u0902\u0964');
+      return;
+    }
+    allNone = false;
+    if (t.done) {
+      rows += '<div class="pkb-row done">' + pkMkPill(m) + '<div class="pkb-q"><b>' + t.qty + '</b><span>&#10003; Already picked (' + t.qty + ' ' + pkProdWord(t.qty) + ')</span></div>' +
+        '<button type="button" class="btn sm" data-pk="undo" data-k="' + t.k + '">Undo</button></div>';
+      sayEn.push('Box ' + n + ', ' + M.en + ' is already picked.');
+      sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ' \u092A\u0939\u0932\u0947 \u0939\u0940 \u092A\u093F\u0915 \u0939\u094B \u091A\u0941\u0915\u093E \u0939\u0948\u0964');
+      return;
+    }
+    anyNeed = true;
+    var more = t.got > 0;
+    rows += '<div class="pkb-row need">' + pkMkPill(m) + '<div class="pkb-q"><b>' + t.left + '</b><span>Pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) +
+      '<i>' + (hi ? '\u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F' : 'for ' + t.orders + ' order' + (t.orders > 1 ? 's' : '')) + '</i></span></div>' +
+      '<button type="button" class="btn pri big" data-pk="pick" data-k="' + t.k + '">&#10003; Picked</button></div>';
+    sayEn.push('Box ' + n + ', ' + M.en + ': pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) + '.');
+    sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ': \u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964');
+  });
+  pk.cur = 'b' + n + '|' + (mk || '');
+  pkBig(anyNeed ? 'need' : (allNone ? 'none' : 'done'), '<div class="pkb-box"><small>BOX</small><b>' + pkPad(n) + '</b></div><div class="pkb-name">' + esc(B.name) + '</div>' + rows);
+  if (speak) { pkBeep(anyNeed ? 'ok' : 'bad'); cvSpeak(sayEn.join(' '), sayHi.join(' ')); }
+}
+function pkShowLabel(raw) {
+  var list = pkFindLabels(raw);
+  if (!list.length) {
+    pkShowMsg('bad', 'Not in today\u2019s list', 'This label is not in the PDFs uploaded for picking. Check the parcel.'); pkBeep('bad');
+    cvSpeak('This label is not in today\u2019s list.', '\u092F\u0939 \u0932\u0947\u092C\u0932 \u0906\u091C \u0915\u0940 \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964');
+    return;
+  }
+  if (list.length > 1) { pkShowMsg('warn', list.length + ' labels match', 'Type more digits of the AWB or order number.'); pkBeep('bad'); return; }
+  var L = list[0], boxes = [], html = '', en = [], hi = [];
+  L.lines.forEach(function (l) {
+    if (l.box && L.mk) {
+      if (boxes.indexOf(l.box) < 0) boxes.push(l.box);
+      html += '<div class="pkb-row need"><div class="pkb-box sm"><small>BOX</small><b>' + pkPad(l.box) + '</b></div><div class="pkb-q"><span>' + esc(pkBoxById(l.box).name) + '<i>Qty ' + l.qty + '</i></span></div></div>';
+    } else {
+      html += '<div class="pkb-row item"><div class="pkb-box sm nb"><small>NO</small><b>BOX</b></div><div class="pkb-q"><span>' + esc(l.name) + '<i>' + (l.size ? 'Size ' + esc(l.size) + ' &middot; ' : '') + 'Qty ' + l.qty + '</i></span></div></div>';
+      en.push('No box. ' + pkShortName(l.name) + (l.size ? ', size ' + l.size : '') + '.');
+      hi.push('\u092C\u093F\u0928\u093E \u092C\u0949\u0915\u094D\u0938\u0964 ' + pkShortName(l.name) + (l.size ? ', \u0938\u093E\u0907\u091C\u093C ' + l.size : '') + '\u0964');
+    }
+  });
+  if (boxes.length) {
+    en.unshift('Box ' + boxes.join(' and box ') + '.');
+    hi.unshift('\u092C\u0949\u0915\u094D\u0938 ' + boxes.join(' \u0914\u0930 \u092C\u0949\u0915\u094D\u0938 ') + '\u0964');
+  }
+  var head = boxes.length > 1 || (boxes.length && L.lines.length > 1) ? '<div class="pkb-t">Combo order &middot; ' + L.lines.length + ' items</div>' : '';
+  pk.cur = '';
+  pkBig(boxes.length ? 'need' : 'item', head + '<div class="pkb-l">' + pkMkPill(L.mk) + ' ' + esc(L.awb || L.orderId) + '</div>' + html);
+  pkBeep('ok'); cvSpeak(en.join(' '), hi.join(' '));
+}
+
+/* ---------- actions ---------- */
+function pkPick(k) {
+  var T = pkTasks(), t = T.boxes.concat(T.items).filter(function (x) { return x.k === k; })[0];
+  if (!t) return;
+  pk.picked[k] = t.qty; delete pk.later[k]; pk.hist.push(k);
+  pkBeep('ok'); pkSave();
+  var before = pk.allDone; pkRender();
+  if (/^b/.test(k)) {
+    var m = k.match(/^b(\d+)-(fk|ms)$/); if (m && pk.cur.indexOf('b' + m[1] + '|') === 0) pkShowBox(parseInt(m[1], 10), pk.cur.split('|')[1], false);
+    var T2 = pkTasks(), c2 = pkCounts(T2);
+    if (!c2.boxesLeft && c2.itemsLeft && T.boxes.filter(function (x) { return !x.done; }).length) { setTimeout(function () { pkAnnounceItem(true); }, 700); }
+  } else pkAnnounceItem(false);
+  if (!before && pk.allDone) pkCelebrate();
+}
+function pkUndo(k) {
+  if (!k) k = pk.hist.pop(); else { var i = pk.hist.lastIndexOf(k); if (i >= 0) pk.hist.splice(i, 1); }
+  if (!k) { toast('Nothing to undo.'); return; }
+  delete pk.picked[k]; pk.allDone = false; pkSave(); pkRender();
+  var m = k.match(/^b(\d+)-(fk|ms)$/);
+  if (m && pk.cur.indexOf('b' + m[1] + '|') === 0) pkShowBox(parseInt(m[1], 10), pk.cur.split('|')[1], false);
+  toast('Undone.');
+}
+function pkLater(k) { pk.later[k] = 1; pkSave(); pkRender(); pkAnnounceItem(false); }
+function pkAnnounceItem(boxesJustDone) {
+  var it = pkCurItem(pkTasks()); if (!it) return;
+  var en = pkShortName(it.name) + (it.size ? ', size ' + it.size : '') + ': pick up ' + it.left + ' ' + pkProdWord(it.left) + '.';
+  var hi = pkShortName(it.name) + (it.size ? ', \u0938\u093E\u0907\u091C\u093C ' + it.size : '') + ': ' + it.left + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964';
+  if (boxesJustDone) { en = 'All box items are picked. Now items without a box. ' + en; hi = '\u092C\u0949\u0915\u094D\u0938 \u0935\u093E\u0932\u0947 \u0938\u093E\u0930\u0947 \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0939\u094B \u0917\u090F\u0964 \u0905\u092C \u092C\u093F\u0928\u093E \u092C\u0949\u0915\u094D\u0938 \u0935\u093E\u0932\u0947\u0964 ' + hi; }
+  cvSpeak(en, hi);
+  var c = $('#pkItem'); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (boxesJustDone && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+function pkCelebrate() {
+  pkBeep('done');
+  cvSpeak('All products are picked. Now stick the labels.', '\u0938\u093E\u0930\u0947 \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u092A\u093F\u0915 \u0939\u094B \u0917\u090F\u0964 \u0905\u092C \u0932\u0947\u092C\u0932 \u091A\u093F\u092A\u0915\u093E\u0907\u090F\u0964');
+  pkBig('done', '<div class="pkb-t">&#127881; All products are picked</div><div class="pkb-l">Now stick the labels. Step 2 opens in a moment.</div>');
+  clearTimeout(pk.goT); pk.goT = setTimeout(function () { if (pk.allDone && pk.tab === 1) pkTab(2); }, 3200);
+}
+function pkTab(n) {
+  pk.tab = n === 2 ? 2 : 1; pkSave();
+  $('#pkTab1').classList.toggle('on', pk.tab === 1); $('#pkTab1').setAttribute('aria-selected', pk.tab === 1);
+  $('#pkTab2').classList.toggle('on', pk.tab === 2); $('#pkTab2').setAttribute('aria-selected', pk.tab === 2);
+  $('#pkP1').hidden = pk.tab !== 1; $('#pkP2').hidden = pk.tab !== 2;
+  $('#pkScanH').textContent = pk.tab === 1 ? 'Scan a box sticker' : 'Scan a shipping label';
+  var inp = $('#pkInput'); inp.value = '';
+  var sm = window.matchMedia('(max-width: 560px)').matches;
+  inp.placeholder = sm ? (pk.tab === 1 ? 'Box no. or scan sticker, then Enter' : 'AWB / order no., then Enter') : pk.tab === 1 ? 'Box number (e.g. 3, 3F, 3M) or scan the box sticker, then Enter' : 'AWB / order no. (last 6\u20137 digits are enough) or scan the label, then Enter';
+  pkBig('', ''); pk.cur = '';
+}
+function pkFocus() { var i = $('#pkInput'); if (i && window.matchMedia('(pointer:fine)').matches) { try { i.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
+function pkWipe(silent) {
+  pkCamStop();
+  pk.labels = []; pk.picked = {}; pk.later = {}; pk.hist = []; pk.files = []; pk.fileNames = []; pk.tab = 1; pk.allDone = false; pk.date = ''; pk.cur = '';
+  pkSave(); pkBig('', ''); pkRender();
+  if (!silent) toast('Picking list cleared.');
+}
+
+/* ---------- rendering ---------- */
+function pkRender() {
+  var has = pk.labels.length > 0;
+  $('#pkMain').hidden = !has;
+  if (!has) return;
+  var T = pkTasks(), c = pkCounts(T);
+  pk.allDone = c.total > 0 && c.done === c.total;
+  $('#pkKv').textContent = c.done + ' / ' + c.total;
+  $('#pkKl').textContent = c.total ? (pk.allDone ? 'all picks done' : (c.total - c.done) + ' pick' + (c.total - c.done > 1 ? 's' : '') + ' left') : 'nothing to pick';
+  $('#pkPbar').style.width = (c.total ? Math.round(c.done / c.total * 100) : 0) + '%';
+  var units = 0; T.boxes.forEach(function (t) { units += t.qty; }); T.items.forEach(function (t) { units += t.qty; });
+  $('#pkSum').innerHTML = '<b>' + pk.labels.length + '</b> label' + (pk.labels.length > 1 ? 's' : '') + ' &middot; <b>' + units + '</b> products &middot; ' + esc(pk.fileNames.join(', ')) +
+    (pk.files.length < pk.fileNames.length ? ' <span class="w">(PDFs need to be uploaded again to send them to Audit)</span>' : '');
+  /* boxes grid: every box, in order */
+  var html = '';
+  CV_BOXES.forEach(function (B) {
+    var cells = '', need = false, any = false;
+    pkBoxMks(B).forEach(function (m) {
+      var t = T.boxes.filter(function (x) { return x.k === 'b' + B.box + '-' + m; })[0];
+      if (!t) { cells += '<span class="pkc none">' + PK_MK[m].en + ' <b>&ndash;</b></span>'; return; }
+      any = true; if (!t.done) need = true;
+      cells += '<span class="pkc ' + (t.done ? 'done' : 'need') + '">' + PK_MK[m].en + ' <b>' + (t.done ? '&#10003; ' + t.qty : t.left) + '</b></span>';
+    });
+    html += '<button type="button" class="pk-bx ' + (!any ? 'none' : need ? 'need' : 'done') + '" data-pk="show" data-b="' + B.box + '"><span class="pkx-n"><small>BOX</small>' + pkPad(B.box) + '</span><span class="pkx-t">' + esc(B.short) + '</span><span class="pkx-c">' + cells + '</span></button>';
+  });
+  $('#pkBoxes').innerHTML = html;
+  /* items without a box */
+  var wrap = $('#pkItemsWrap'); wrap.hidden = !T.items.length;
+  if (T.items.length) {
+    var it = pkCurItem(T), left = T.items.filter(function (t) { return !t.done; }).length;
+    $('#pkItemsH').textContent = 'Items without a box \u00b7 ' + (T.items.length - left) + ' of ' + T.items.length + ' picked';
+    $('#pkItem').innerHTML = it ? '<div class="pki-name">' + esc(it.name) + '</div>' +
+      '<div class="pki-meta">' + (it.size ? '<span class="pki-size">' + (/free/i.test(it.size) ? '<b>Free Size</b>' : 'Size <b>' + esc(it.size) + '</b>') + '</span>' : '') + '<span class="pki-q">Pick up <b>' + it.left + '</b> ' + pkProdWord(it.left) + '</span></div>' +
+      '<div class="pki-sub">' + Object.keys(it.mks).map(function (b) { return BRANDS[b] ? BRANDS[b].label : b; }).join(' + ') + ' &middot; ' + it.orders + ' order' + (it.orders > 1 ? 's' : '') + (pk.later[it.k] ? ' &middot; marked for later' : '') + '</div>' +
+      '<div class="pki-btns"><button type="button" class="btn pri big" data-pk="pick" data-k="' + esc(it.k) + '">&#10003; Picked</button>' +
+      (left > 1 ? '<button type="button" class="btn big" data-pk="later" data-k="' + esc(it.k) + '">Later</button>' : '') +
+      '<button type="button" class="btn big" data-pk="say">&#128266; Repeat</button>' +
+      (pk.hist.some(function (k) { return k.indexOf('i|') === 0; }) ? '<button type="button" class="btn" data-pk="undoi">Undo last</button>' : '') + '</div>'
+      : '<div class="pki-name">&#10003; All items without a box are picked</div>';
+    $('#pkItem').className = 'pk-item card' + (it ? '' : ' done');
+    $('#pkItems').innerHTML = T.items.map(function (t) {
+      return '<li class="' + (t.done ? 'done' : it && t.k === it.k ? 'cur' : '') + '"><span class="pkl-n">' + esc(t.name) + '</span><span class="pkl-s">' + (t.size ? esc(t.size) : '&ndash;') + '</span><span class="pkl-q">' + (t.done ? '&#10003; ' + t.qty : '&times; ' + t.left) + '</span>' +
+        (t.done ? '<button type="button" class="btn sm" data-pk="undo" data-k="' + esc(t.k) + '">Undo</button>' : '') + '</li>';
+    }).join('');
+  }
+  $('#pkDone').hidden = !pk.allDone;
+  /* step 2 summary */
+  $('#pkLabSum').innerHTML = pk.labels.length + ' labels in today\u2019s list. Scan or type a label to see its box.';
+  $('#pkToAudit').disabled = !pk.files.length;
+}
+
+/* ---------- camera (same reader as Audit & Scan) ---------- */
+function pkCamUi(on) { $('#pkCamStart').hidden = on; $('#pkCamStop').hidden = !on; }
+function pkCamBanner(t) { var b = $('#pkCamBanner'); $('#pkCamBox').hidden = false; $('#pkCamBox').classList.add('nocam'); b.hidden = false; b.textContent = t; }
+function pkCamStop() {
+  var cam = pk.cam; pk.cam = null;
+  if (cam) { cam.dead = true; clearTimeout(cam.timer); if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ignore */ } }); }
+  var v = $('#pkVideo'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; }
+  var box = $('#pkCamBox'); if (box) { box.hidden = true; box.classList.remove('nocam'); }
+  var b = $('#pkCamBanner'); if (b) { b.hidden = true; b.textContent = ''; }
+  if ($('#pkCamStart')) pkCamUi(false);
+}
+function pkCamStart() {
+  var md = navigator.mediaDevices;
+  if (pk.cam) return;
+  if (au.cam) auCamStop();
+  if (!window.isSecureContext || !md || !md.getUserMedia) { pkCamBanner(IS_FILE ? AU_FILE_MSG : '\uD83D\uDD12 The live camera needs the https:// app. Use \u201C\uD83D\uDCF8 Snap & Scan\u201D instead.'); return; }
+  var saved = ''; try { saved = localStorage.getItem(AU_CAMDEV_KEY) || ''; } catch (e) { /* ignore */ }
+  var tiers = auCamTiers(saved), ti = 0, first;
+  try { first = md.getUserMedia(tiers[0]); } catch (e) { first = Promise.reject(e); }
+  var cam = pk.cam = { stream: null, timer: 0, busy: false, dead: false, n: 0 }, vid = $('#pkVideo');
+  $('#pkCamBanner').hidden = true; $('#pkCamBox').classList.remove('nocam'); $('#pkCamBox').hidden = false; pkCamUi(true);
+  function retry(e) { var n = e && e.name; if (cam.dead || n === 'NotAllowedError' || n === 'SecurityError' || ++ti >= tiers.length) throw e; return md.getUserMedia(tiers[ti]).catch(retry); }
+  first.catch(retry).then(function (st) {
+    if (cam.dead || pk.cam !== cam) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    cam.stream = st; vid.muted = true; vid.playsInline = true; vid.srcObject = st;
+    return Promise.resolve(vid.play()).catch(function () { /* autoplay */ }).then(function () { pkCamLoop(cam); });
+  }).catch(function (e) {
+    cam.dead = true; if (pk.cam === cam) pk.cam = null;
+    var n = e && e.name;
+    pkCamBanner(n === 'NotAllowedError' || n === 'SecurityError' ? '\uD83D\uDEAB Camera permission is blocked. Allow the camera for this site, then tap Start Camera again.' : '\uD83D\uDCF7 The camera could not start' + (n ? ' (' + n + ')' : '') + '. Tap \u201C\uD83D\uDCF8 Snap & Scan\u201D instead.');
+    pkCamUi(false);
+  });
+}
+function pkCamLoop(cam) {
+  async function go() {
+    if (pk.cam !== cam) return;
+    var vid = $('#pkVideo');
+    if (!document.hidden && vid.readyState >= 2 && vid.videoWidth && !cam.busy && !pk.busy) {
+      cam.busy = true;
+      try {
+        var vals = await auDecode(vid, { mode: 'all', rots: [(cam.n++ % 2) ? 90 : 0], video: true, firstOnly: true, maxSide: 1280 });
+        if (pk.cam === cam && vals.length) {
+          var raw = vals[0].raw, now = Date.now();
+          if (!pk.seen[raw] || now - pk.seen[raw] > 3500) { pk.seen[raw] = now; pkOnCode(raw, 'camera'); }
+        }
+      } catch (e) { console.warn(e); }
+      cam.busy = false;
+    }
+    if (pk.cam === cam) cam.timer = setTimeout(go, 110);
+  }
+  cam.timer = setTimeout(go, 250);
+}
+async function pkPhoto(file) {
+  if (!file) return;
+  pkShowMsg('', 'Reading photo\u2026', '');
+  var img = null, vals = [];
+  try { img = await auLoadImg(file); vals = await auDecode(img.src, { mode: 'all', rots: [0, 90, 180, 270], maxSide: 2000 }); } catch (e) { vals = []; }
+  if (img) img.free();
+  if (!vals.length) { pkShowMsg('warn', 'No code found in that photo', 'Hold the phone 15\u201320 cm away, keep it flat and well lit, and try again.'); pkBeep('bad'); return; }
+  var box = vals.filter(function (v) { return /^CV-BOX-/i.test(v.raw); })[0];
+  pkOnCode((pk.tab === 1 && box ? box : vals[0]).raw, 'photo');
+}
+
+/* ---------- box QR stickers (print from the app) ---------- */
+function pkQrSvg(text) {
+  var Z = window.ZXing; if (!Z || !Z.QRCodeWriter) return '';
+  var h = new Map(); h.set(Z.EncodeHintType.MARGIN, 0);
+  if (Z.QRCodeDecoderErrorCorrectionLevel) h.set(Z.EncodeHintType.ERROR_CORRECTION, Z.QRCodeDecoderErrorCorrectionLevel.H);
+  var m = new Z.QRCodeWriter().encode(text, Z.BarcodeFormat.QR_CODE, 1, 1, h), w = m.getWidth(), d = '', x, y;
+  for (y = 0; y < w; y++) for (x = 0; x < w; x++) if (m.get(x, y)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+  /* 2-module white border inside the SVG; the sticker's own white padding adds the rest of the quiet zone */
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (w + 4) + ' ' + (w + 4) + '" shape-rendering="crispEdges"><rect x="-2" y="-2" width="' + (w + 4) + '" height="' + (w + 4) + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
+/* one sticker per box and marketplace: 4x6 thermal (one per page) or A4 colour (4 per page with cut lines) */
+function pkStickerHtml(colour) {
+  var cards = [];
+  CV_BOXES.forEach(function (B) {
+    pkBoxMks(B).forEach(function (m) {
+      var code = 'CV-BOX-' + pkPad(B.box) + '-' + m.toUpperCase();
+      var det = m === 'fk' ? 'SKU: ' + esc(B.fk[0]) + '<br>FSN: ' + esc(B.fsn) : 'SKU: ' + esc(B.ms[0]) + '&hellip;<br>Catalog ID: ' + esc(B.msCat);
+      cards.push('<div class="st ' + m + '"><div class="hd"><div class="bx"><small>BOX</small>' + pkPad(B.box) + '</div><div class="mk">' + PK_MK[m].en.toUpperCase() + '<small>orders only</small></div></div>' +
+        '<div class="qr">' + pkQrSvg(code) + '</div><div class="pn">' + esc(B.name) + '</div><div class="dt">' + det + '</div>' +
+        '<div class="cd">' + code + ' &middot; scan in Box Picking</div></div>');
+    });
+  });
+  var A = colour, cw = A ? 100 : 101.6, ch = A ? 144 : 152.4, qr = A ? 80 : 88;
+  var css = '@page{size:' + (A ? 'A4' : '4in 6in') + ';margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{position:relative;overflow:hidden;page-break-after:always;break-after:page;' + (A ? 'width:210mm;height:297mm' : 'width:4in;height:6in') + '}.pg:last-child{page-break-after:auto;break-after:auto}' +
+    '.st{position:absolute;width:' + cw + 'mm;height:' + ch + 'mm;padding:' + (A ? '5mm 6mm 4mm' : '6mm 6mm 5mm') + ';display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;background:#fff}' +
+    '.hd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:3mm}' +
+    '.bx{font-weight:900;font-size:' + (A ? 44 : 50) + 'pt;line-height:.86;letter-spacing:-1.5pt;text-align:left}.bx small{display:block;font-size:12pt;letter-spacing:3pt;font-weight:800;margin-bottom:1mm}' +
+    '.mk{font-weight:900;font-size:' + (A ? 15 : 16) + 'pt;letter-spacing:1.5pt;padding:2mm 4.5mm 1.6mm;border-radius:4mm;border:0.9mm solid #000;line-height:1}.mk small{display:block;font-size:7.5pt;letter-spacing:.5pt;font-weight:700;margin-top:1mm}' +
+    '.qr{width:' + qr + 'mm;height:' + qr + 'mm;margin:' + (A ? 4 : 5) + 'mm 0 3mm}.qr svg{width:100%;height:100%;display:block}' +
+    '.pn{font-weight:800;font-size:' + (A ? 12.5 : 13.5) + 'pt;line-height:1.2;max-height:2.45em;overflow:hidden}.dt{font-size:9pt;line-height:1.3;margin-top:1.5mm;color:#222}.cd{margin-top:auto;font-size:8.5pt;letter-spacing:.6pt;font-weight:700}' +
+    (A ? '.st.fk .mk{background:#2563eb;border-color:#2563eb;color:#fff}.st.ms .mk{background:#c026d3;border-color:#c026d3;color:#fff}.st .bx{color:#111}' +
+      '.cut{position:absolute;border:0 dashed #6b7280}.cut.v{top:0;bottom:0;border-left-width:0.35mm}.cut.h{left:0;right:0;border-top-width:0.35mm}' +
+      '.sc{position:absolute;width:7mm;height:7mm;background:#fff}.sc svg{width:100%;height:100%;display:block}'
+      : '.st.ms .mk{background:#000;color:#fff}');
+  var SC = '<svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg>';
+  var per = A ? 4 : 1, pages = '', L = (210 - 2 * cw) / 2, T = (297 - 2 * ch) / 2;
+  for (var i = 0; i < cards.length; i += per) {
+    var grp = cards.slice(i, i + per), inner = '';
+    grp.forEach(function (c, k) {
+      var pos = A ? 'left:' + (L + (k % 2) * cw) + 'mm;top:' + (T + Math.floor(k / 2) * ch) + 'mm' : 'left:0;top:0';
+      inner += c.replace('<div class="st ', '<div style="' + pos + '" class="st ');
+    });
+    if (A) {
+      [L, L + cw, L + 2 * cw].forEach(function (x) { inner += '<i class="cut v" style="left:' + x + 'mm"></i>'; });
+      [T, T + ch, T + 2 * ch].forEach(function (y) { inner += '<i class="cut h" style="top:' + y + 'mm"></i>'; });
+      inner += '<i class="sc" style="left:' + (L + cw - 3.5) + 'mm;top:' + (T + 12) + 'mm;transform:rotate(90deg)">' + SC + '</i>';
+      inner += '<i class="sc" style="left:' + (L + 12) + 'mm;top:' + (T + ch - 3.5) + 'mm">' + SC + '</i>';
+    }
+    pages += '<div class="pg">' + inner + '</div>';
+  }
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Box QR stickers' + (A ? ' (A4 colour)' : ' (4x6)') + '</title><style>' + css + '</style></head><body>' + pages + '</body></html>';
+}
+function pkPrintStickers(colour) {
+  if (!window.ZXing || !window.ZXing.QRCodeWriter) { toast('The QR tool has not loaded. Open the app once with internet, then try again.', 'err'); return; }
+  var w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups for this site to print the stickers.', 'err'); return; }
+  w.document.open(); w.document.write(pkStickerHtml(colour)); w.document.close();
+  setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* user can print from the menu */ } }, 400);
+}
+function pkStickerList() {
+  return CV_BOXES.map(function (B) {
+    return '<tr><td><b>BOX ' + pkPad(B.box) + '</b></td><td>' + esc(B.name) + '</td><td>' + esc(B.fk.join(', ') || '\u2013') + '</td><td>' + esc(B.ms.length ? B.ms.join(', ') + '\u2026' : '\u2013') + '</td></tr>';
+  }).join('');
+}
+
+/* ---------- send the same PDFs to Audit & Scan ---------- */
+async function pkToAudit() {
+  if (!pk.files.length) { toast('Upload the PDFs again here (they are not kept after a reload), or upload them in Audit & Scan.', 'err'); return; }
+  if (au.orders.length && au.phase !== 'done') {
+    if (!window.confirm('An audit is already in progress. Replace it with today\u2019s picking PDFs?')) { location.hash = '#audit'; return; }
+  }
+  pkCamStop();
+  if (au.orders.length || au.files.length) auWipe();
+  var a = $('#audit'); if (a && a.scrollIntoView) a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  await auAddFiles(pk.files.slice());
+}
+
+/* ---------- wiring ---------- */
+(function () {
+  var drop = $('#pkDrop'), fin = $('#pkFile');
+  drop.addEventListener('click', function () { if (!pk.busy) fin.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fin.click(); } });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) pkAddFiles(e.dataTransfer.files); });
+  fin.addEventListener('change', function () { if (fin.files.length) pkAddFiles(fin.files); fin.value = ''; });
+  $('#pkTab1').addEventListener('click', function () { pkTab(1); pkFocus(); });
+  $('#pkTab2').addEventListener('click', function () { pkTab(2); pkFocus(); });
+  $('#pkGo2').addEventListener('click', function () { pkTab(2); var s = $('#pkScan'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#pkCamStart').addEventListener('click', pkCamStart);
+  $('#pkCamStop').addEventListener('click', pkCamStop);
+  $('#pkPhotoBtn').addEventListener('click', function () { $('#pkPhoto').click(); });
+  $('#pkPhoto').addEventListener('change', function () { var f = this.files[0]; this.value = ''; pkPhoto(f); });
+  $('#pkInput').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); var v = this.value.trim(); this.value = ''; if (v) pkOnCode(v, 'typed');
+  });
+  $('#pkNew').addEventListener('click', function () { if (window.confirm('Clear today\u2019s picking list?')) pkWipe(false); });
+  $('#pkToAudit').addEventListener('click', pkToAudit);
+  $('#pkStkBw').addEventListener('click', function () { pkPrintStickers(false); });
+  $('#pkStkCol').addEventListener('click', function () { pkPrintStickers(true); });
+  $('#pkStkList').innerHTML = pkStickerList();
+  $('#pick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pk]'); if (!b) return;
+    var a = b.getAttribute('data-pk'), k = b.getAttribute('data-k');
+    if (a === 'pick') pkPick(k);
+    else if (a === 'undo') pkUndo(k);
+    else if (a === 'undoi') { for (var i = pk.hist.length - 1; i >= 0; i--) if (pk.hist[i].indexOf('i|') === 0) { pkUndo(pk.hist[i]); break; } pkAnnounceItem(false); }
+    else if (a === 'later') pkLater(k);
+    else if (a === 'say') pkAnnounceItem(false);
+    else if (a === 'show') { if (pk.tab !== 1) pkTab(1); pkShowBox(parseInt(b.getAttribute('data-b'), 10), '', true); var s = $('#pkScan'); if (s && s.scrollIntoView && window.innerWidth < 900) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  var vs = $('#pkVoice');
+  try { var sv = localStorage.getItem(AU_VOICE_KEY); if (sv === 'en' || sv === 'hi' || sv === 'off') vs.value = sv; } catch (e) { /* ignore */ }
+  vs.addEventListener('change', function () { try { localStorage.setItem(AU_VOICE_KEY, vs.value); } catch (e) { /* ignore */ } var a = $('#auVoice'); if (a) a.value = vs.value; });
+  var av = $('#auVoice'); if (av) av.addEventListener('change', function () { vs.value = av.value; });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pkCamStop(); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (en) { document.body.classList.toggle('in-pick', en[0].isIntersecting); }, { threshold: 0.05 }).observe($('#pick'));
+  if (pkLoad()) {
+    if (pk.date && pk.date !== localDate()) pkWipe(true);
+    else { pkRender(); pkTab(pk.tab); }
+  }
 })();
 
 setupModal();
