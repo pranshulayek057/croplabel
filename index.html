@@ -1349,7 +1349,7 @@ html,body{overflow-x:clip}
 </main>
 
 <section class="au pk" id="pick">
-  <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><h2>Box picking</h2><p class="sec-sub">Upload today&rsquo;s label PDFs. Scan the QR sticker on a socks box and the app says how many products to pick from it. Shirts, kurtas and other items are then shown one by one by name and size.</p></div>
+  <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><h2>Box picking</h2><p class="sec-sub">Upload today&rsquo;s label PDFs. Scan the QR sticker on a socks box and the app says how many products to pick from it. Shirts, kurtas and other items are then shown one by one by name and size.</p><div class="sec-act"><button id="pkClearHdr" class="btn warnb" type="button">&#128465;&#65039; Clear All / Reset Picking</button></div></div>
   <div class="card au-card">
     <div id="pkDrop" class="drop" tabindex="0" role="button" aria-label="Upload today's label PDFs for box picking">
       <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="75" cy="96" rx="58" ry="6"/><path class="pap" d="M30 40l45-18 45 18v44l-45 14-45-14z"/><path class="ln" d="M30 40l45 16 45-16M75 56v42"/><rect class="pap" x="86" y="62" width="22" height="22" rx="2"/><path class="ln" d="M90 66h6v6h-6zM100 76h4M90 80h4M100 66h4"/></svg></div>
@@ -1399,7 +1399,7 @@ html,body{overflow-x:clip}
       <button id="pkToAudit" class="btn pri big" type="button">&#9989; Labels stuck &mdash; go to Audit &amp; Scan</button>
     </div>
     <p class="hint pk-act-h">The same PDFs open in Audit &amp; Scan, so you do not upload them again.</p>
-    <div class="au-actions"><button id="pkNew" class="btn" type="button">Start new picking list</button></div>
+    <div class="au-actions"><button id="pkNew" class="btn" type="button">&#128465;&#65039; Clear All / Reset Picking</button></div>
   </div>
   <details class="card pk-stk">
     <summary>&#127991;&#65039; Box QR stickers &mdash; print and stick one Flipkart and one Meesho sticker on each box</summary>
@@ -5492,7 +5492,14 @@ async function pkToAudit() {
     if (e.key !== 'Enter') return;
     e.preventDefault(); var v = this.value.trim(); this.value = ''; if (v) pkOnCode(v, 'typed');
   });
-  $('#pkNew').addEventListener('click', function () { if (window.confirm('Clear today\u2019s picking list?')) pkWipe(false); });
+  function pkReset() {
+    if (pk.busy) { toast('Please wait for the current scan to finish.'); return; }
+    if (!pk.labels.length) { toast('Nothing to clear \u2014 the picking list is already empty.'); return; }
+    if (!window.confirm('Clear today\u2019s picking list and all picked marks?')) return;
+    pkWipe(false);
+    var d = $('#pkDrop'); if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  ['#pkNew', '#pkClearHdr'].forEach(function (s) { $(s).addEventListener('click', pkReset); });
   $('#pkToAudit').addEventListener('click', pkToAudit);
   $('#pkStkBw').addEventListener('click', function () { pkPrintStickers(false); });
   $('#pkStkCol').addEventListener('click', function () { pkPrintStickers(true); });
