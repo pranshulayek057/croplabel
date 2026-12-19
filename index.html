@@ -1087,11 +1087,6 @@ details.faq p{margin:10px 0 2px;line-height:1.6}
 .au.pk>.card,.au.pk>#pkMain{max-width:1100px;margin-left:auto;margin-right:auto}
 body.in-pick #mobbar{display:none!important}
 html,body{overflow-x:clip}
-.pk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.pk-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink2);font-weight:750;font-size:15px;cursor:pointer;text-align:left;line-height:1.2}
-.pk-tabs button b{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:99px;background:var(--surf2);color:var(--ink);font-size:14px}
-.pk-tabs button.on{background:var(--pri);border-color:var(--pri-tx);color:#fff}
-.pk-tabs button.on b{background:#fff;color:var(--pri-tx)}
 .pk-sum{font-size:13.5px;color:var(--ink2);margin:0 0 12px;word-break:break-word}
 .pk-sum .w{color:var(--warn);font-weight:700}
 .pk-hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--surf3);border:1px solid var(--line)}
@@ -1136,6 +1131,23 @@ html,body{overflow-x:clip}
 .pkx-c{display:flex;gap:6px;flex-wrap:wrap}
 .pkc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surf2);color:var(--ink2);white-space:nowrap}
 .pkc.need{background:var(--tint3);color:var(--tinttx)}.pkc.done{background:var(--okbg2);color:var(--okfg)}
+.pk-how{margin:-2px 0 10px;font-size:14px;color:var(--ink2)}
+.pk-flow{display:flex;flex-direction:column}
+.pk-flow.items-first .pk-sec-items{order:-1}
+.pk-act{margin-top:6px}.pk-act-h{margin:6px 0 0}
+.pkb-k{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-weight:750;font-size:15px;margin-bottom:6px;word-break:break-all}
+.pkb-k span{font-weight:650;color:var(--ink2)}
+.pk-pop{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 16px);overflow:auto;z-index:4;background:var(--surf);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);animation:pkpop .3s ease-out}
+.pk-pop.need{border-color:var(--pri)}.pk-pop.done{border-color:var(--ok)}.pk-pop.bad{border-color:var(--err);background:var(--errbg);color:var(--errfg)}.pk-pop.warn{border-color:var(--warn);background:var(--warnbg);color:var(--warnfg)}.pk-pop.item{border-color:var(--warn)}
+.pk-pop .pkb-t{font-size:19px}.pk-pop .pkb-l{font-size:13.5px;margin-top:3px}
+.pk-pop .pkb-row{margin-top:6px;padding:8px;gap:8px}
+.pk-pop .pkb-q b{font-size:40px}.pk-pop .pkb-q span{font-size:16px}
+.pk-pop .pkb-row .btn.big{min-width:0;width:100%;padding:11px}
+.pk-pop .pkb-box.sm{font-size:28px;min-width:50px}
+.pp-h{display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1}
+.pp-h span{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--mute)}
+.pp-h b{font-size:42px;font-weight:900;letter-spacing:-.03em}
+.pp-h i{font-style:normal;font-weight:700;font-size:14px;color:var(--ink2)}
 .pk-h{font-size:17px;margin:4px 0 10px}
 .pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
 .pk-item.pop{animation:pkpop .35s ease-out}
@@ -1177,7 +1189,6 @@ html,body{overflow-x:clip}
 .wn-list{margin:6px 0 14px;padding-left:20px;line-height:1.55}
 .wn-list li{margin:4px 0}
 @media(max-width:560px){
-  .pk-tabs button{font-size:13.5px;min-height:56px;padding:8px}
   .pkb-row{justify-content:flex-start}
   .pkb-row .btn.big{width:100%}
   .pki-btns .btn{flex:1 1 40%}
@@ -1350,12 +1361,9 @@ html,body{overflow-x:clip}
   </div>
   <div id="pkMain" hidden data-reset-hidden>
     <p id="pkSum" class="pk-sum" data-dynamic></p>
-    <div class="pk-tabs" role="tablist" aria-label="Box picking steps">
-      <button type="button" role="tab" id="pkTab1" class="on" aria-selected="true"><b>1</b>Pick products</button>
-      <button type="button" role="tab" id="pkTab2" aria-selected="false"><b>2</b>Which box is this label?</button>
-    </div>
     <div id="pkScan" class="card au-scan">
-      <div class="au-scan-h"><h3 id="pkScanH">Scan a box sticker</h3><div class="au-opts"><label class="au-snd"><input type="checkbox" id="pkSound" checked> Sound</label><label class="au-snd au-voice">&#128483;&#65039; Voice <select id="pkVoice" aria-label="Spoken instructions"><option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="off">Off</option></select></label></div></div>
+      <div class="au-scan-h"><h3>Scan a box QR or a shipping label</h3><div class="au-opts"><label class="au-snd"><input type="checkbox" id="pkSound" checked> Sound</label><label class="au-snd au-voice">&#128483;&#65039; Voice <select id="pkVoice" aria-label="Spoken instructions"><option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="off">Off</option></select></label></div></div>
+      <p class="pk-how"><b>Box QR</b> &rarr; how many products to pick. <b>Label</b> &rarr; which box (or which item) it is for.</p>
       <div class="pk-hud" role="status" aria-live="polite"><b id="pkKv">0 / 0</b><span id="pkKl">picks done</span><div class="au-pbar"><i id="pkPbar"></i></div></div>
       <div class="au-camrow">
         <button id="pkCamStart" class="btn pri big" type="button">&#127909; Start Camera</button>
@@ -1366,32 +1374,31 @@ html,body{overflow-x:clip}
       <div id="pkCamBox" class="au-cam" data-m="all" hidden data-reset-hidden>
         <video id="pkVideo" playsinline autoplay muted></video>
         <div class="au-guide"></div><div class="au-laser"></div>
+        <div id="pkCamPop" class="pk-pop" hidden data-reset-hidden data-dynamic aria-live="polite"></div>
         <div id="pkCamBanner" class="au-cambanner" hidden data-reset-hidden data-dynamic></div>
       </div>
-      <input id="pkInput" class="au-input" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Box number (e.g. 3, 3F, 3M) or scan the box sticker, then Enter" aria-label="Box number, box sticker or label code">
+      <input id="pkInput" class="au-input" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Box number (3, 3F, 3M) or a label's AWB / order no., then Enter" aria-label="Box number, box QR or label code">
       <div id="pkBig" class="pk-big" hidden data-reset-hidden data-dynamic aria-live="polite"></div>
     </div>
-    <div id="pkP1">
-      <h3 class="pk-h">Boxes</h3>
-      <div id="pkBoxes" class="pk-boxes" data-dynamic></div>
-      <div id="pkItemsWrap" hidden data-reset-hidden>
+    <div id="pkP1" class="pk-flow">
+      <div class="pk-sec-boxes">
+        <h3 class="pk-h">Boxes</h3>
+        <div id="pkBoxes" class="pk-boxes" data-dynamic></div>
+      </div>
+      <div id="pkItemsWrap" class="pk-sec-items" hidden data-reset-hidden>
         <h3 id="pkItemsH" class="pk-h">Items without a box</h3>
         <div id="pkItem" class="pk-item card" aria-live="polite" data-dynamic></div>
         <ul id="pkItems" class="pk-ilist" data-dynamic></ul>
       </div>
-      <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
-        <h3>&#127881; All products are picked</h3>
-        <p>Now stick the labels. Not sure which box a label is for? Scan it in step 2.</p>
-        <button id="pkGo2" class="btn pri big" type="button">Go to step 2 &mdash; stick labels</button>
-      </div>
     </div>
-    <div id="pkP2" hidden>
-      <p id="pkLabSum" class="pk-sum" data-dynamic></p>
-      <div class="au-actions">
-        <button id="pkToAudit" class="btn pri big" type="button">&#9989; Labels stuck &mdash; go to Audit &amp; Scan</button>
-      </div>
-      <p class="hint">The same PDFs are opened in Audit &amp; Scan for you, so you do not upload them again.</p>
+    <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
+      <h3>&#127881; All products are picked</h3>
+      <p>Now stick the labels. Not sure which product a label is for? Scan the label above.</p>
     </div>
+    <div class="au-actions pk-act">
+      <button id="pkToAudit" class="btn pri big" type="button">&#9989; Labels stuck &mdash; go to Audit &amp; Scan</button>
+    </div>
+    <p class="hint pk-act-h">The same PDFs open in Audit &amp; Scan, so you do not upload them again.</p>
     <div class="au-actions"><button id="pkNew" class="btn" type="button">Start new picking list</button></div>
   </div>
   <details class="card pk-stk">
@@ -1534,7 +1541,7 @@ html,body{overflow-x:clip}
   <details class="faq"><summary>I lost or spoilt one label. How do I print only that one?</summary><p>In <b>Dispatch audit &amp; scan</b>, type the order no. or AWB (the last 6&ndash;7 digits are enough) in the scan box. The matching parcel appears below the box &mdash; tap <b>&#128424;&#65039; Print label</b> (or <b>&#11015; PDF</b> to save it). Only that label is cropped and the print window opens by itself, so you can pick the printer and paper size. Every card in the list has the same buttons, and after <b>Audit complete</b> there is a <b>Print it again</b> box. If the page was reloaded, re-attach the original PDF first.</p></details>
   <details class="faq"><summary>Direct print came out 2&times;2 or very small. Why?</summary><p>Every print button (<b>Open &amp; print</b>, <b>Open &amp; Print Missing Labels</b>, <b>Print label</b>) now puts <b>one label on each page</b> &mdash; 4&times;6 or 3&times;5 for thermal, or one label in the middle of an A4 page if you chose A4. The A4 grid (2 or 4 per sheet) is only used for <b>Download</b>. If it still comes out 2&times;2, the print window itself is set to it: open <b>More settings</b> and set <b>Pages per sheet = 1</b>, and check the same in your printer&rsquo;s own <b>Printing preferences</b>.</p></details>
   <details class="faq"><summary>How do I get updates?</summary><p>Open the app while online. When a new version is ready a &ldquo;new update is available&rdquo; box appears &mdash; tap <b>Update now</b>. After the update a short &ldquo;What&rsquo;s new&rdquo; note is shown once.</p></details>
-  <details class="faq"><summary>How does Box Picking work?</summary><p>Stick one Flipkart and one Meesho QR sticker on each socks box (print them from <b>Box Picking &rarr; Box QR stickers</b>). Each morning upload the label PDFs in Box Picking, scan a box sticker and pick the number of products shown, then tap <b>Picked</b>. A Flipkart sticker only counts Flipkart orders and a Meesho sticker only Meesho orders. Shirts, kurtas and other items without a box are shown next, one by one. When everything is picked, step 2 tells you which box any label belongs to, and one tap sends the same PDFs to Audit &amp; Scan.</p></details>
+  <details class="faq"><summary>How does Box Picking work?</summary><p>Stick one Flipkart and one Meesho QR sticker on each socks box (print them from <b>Box Picking &rarr; Box QR stickers</b>). Each morning upload the label PDFs in Box Picking, scan a box sticker and pick the number of products shown, then tap <b>Picked</b>. A Flipkart sticker only counts Flipkart orders and a Meesho sticker only Meesho orders. Shirts, kurtas and other items without a box are shown next, one by one. The same scanner also reads shipping labels: scan any label to see which box (or which item) it belongs to. One tap then sends the same PDFs to Audit &amp; Scan.</p></details>
   </div>
 </section>
 
@@ -1746,7 +1753,7 @@ var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
   '&#128230; <b>Box Picking</b> (new section): upload today&rsquo;s labels, scan the QR sticker on a socks box and the app says how many products to pick &mdash; on screen and by voice.',
   '&#128085; Shirts, kurtas and other items without a box are shown one by one, by name and size, with a <b>Picked</b> button.',
-  '&#127991;&#65039; Not sure which box a label is for? Scan it in <b>Box Picking &rarr; step 2</b>.',
+  '&#127991;&#65039; One scanner for everything: scan a box QR to see what to pick, or scan any label to see which box or item it is for.',
   '&#9986;&#65039; Crop: socks product cards show their <b>BOX number</b>, and labels can be sorted by box.'
 ];
 function cvModal(title, html, btn, fn) {
@@ -4992,14 +4999,14 @@ var pk = { labels: [], picked: {}, later: {}, hist: [], tab: 1, files: [], fileN
 function pkSave() {
   try {
     if (!pk.labels.length) { localStorage.removeItem(PK_KEY); return; }
-    localStorage.setItem(PK_KEY, JSON.stringify({ v: 1, date: pk.date, labels: pk.labels, picked: pk.picked, later: pk.later, hist: pk.hist.slice(-40), tab: pk.tab, fileNames: pk.fileNames, allDone: pk.allDone }));
+    localStorage.setItem(PK_KEY, JSON.stringify({ v: 1, date: pk.date, labels: pk.labels, picked: pk.picked, later: pk.later, hist: pk.hist.slice(-40), fileNames: pk.fileNames, allDone: pk.allDone }));
   } catch (e) { /* storage full or blocked: picking still works for this visit */ }
 }
 function pkLoad() {
   try {
     var d = JSON.parse(localStorage.getItem(PK_KEY) || 'null');
     if (!d || d.v !== 1 || !d.labels || !d.labels.length) return false;
-    pk.labels = d.labels; pk.picked = d.picked || {}; pk.later = d.later || {}; pk.hist = d.hist || []; pk.tab = d.tab === 2 ? 2 : 1;
+    pk.labels = d.labels; pk.picked = d.picked || {}; pk.later = d.later || {}; pk.hist = d.hist || []; 
     pk.fileNames = d.fileNames || []; pk.allDone = !!d.allDone; pk.date = d.date || '';
     return true;
   } catch (e) { return false; }
@@ -5108,7 +5115,7 @@ async function pkAddFiles(list) {
   if (added) {
     var T = pkTasks();
     toast(added + ' label(s) read: ' + T.boxes.length + ' box pick(s) and ' + T.items.length + ' other item(s).' + extra);
-    pkTab(1); pkFocus();
+    pkFocus();
   } else if (dups) toast('PDFs attached. All these labels are already in today\u2019s picking list.');
   else toast('No labels were found in these files.', 'err');
 }
@@ -5117,25 +5124,16 @@ async function pkAddFiles(list) {
 function pkParseBox(raw) {
   var s = String(raw || '').trim().toUpperCase(), m = s.match(/^CV-BOX-(\d{1,3})(?:-(FK|MS))?$/);
   if (m) return { box: parseInt(m[1], 10), mk: m[2] ? m[2].toLowerCase() : '' };
-  m = s.match(/^(?:BOX\s*)?(\d{1,3})\s*(F|FK|FLIPKART|M|MS|MEESHO)?$/);
+  m = s.match(/^(?:BOX\s*)?(\d{1,2})\s*(F|FK|FLIPKART|M|MS|MEESHO)?$/);
   if (m) return { box: parseInt(m[1], 10), mk: m[2] ? (m[2][0] === 'F' ? 'fk' : 'ms') : '', typed: true };
   return null;
 }
+/* one scanner for everything: a box QR (or a typed box number) shows what to pick, any other code is looked up as a label */
 function pkOnCode(raw, src) {
   raw = String(raw || '').trim(); if (!raw) return;
-  if (pk.tab === 1) {
-    var b = pkParseBox(raw);
-    if (!b) {
-      if (pkFindLabels(raw).length) { pkShowMsg('warn', 'This is a shipping label', 'Labels are checked in step 2. Scan the QR sticker on the box here.'); pkBeep('bad'); return; }
-      pkShowMsg('bad', 'Sticker not recognised', 'Scan the QR sticker on the box, or type the box number.'); pkBeep('bad');
-      cvSpeak('This sticker is not recognised.', '\u092F\u0939 \u0938\u094D\u091F\u093F\u0915\u0930 \u092A\u0939\u091A\u093E\u0928\u093E \u0928\u0939\u0940\u0902 \u0917\u092F\u093E\u0964');
-      return;
-    }
-    pkShowBox(b.box, b.mk, true);
-  } else {
-    if (/^CV-BOX-/i.test(raw)) { pkShowMsg('warn', 'This is a box sticker', 'Scan the barcode on the shipping label here.'); pkBeep('bad'); return; }
-    pkShowLabel(raw);
-  }
+  var b = pkParseBox(raw);
+  if (b) { pkShowBox(b.box, b.mk, true); return; }
+  pkShowLabel(raw);
 }
 function pkFindLabels(raw) {
   var r = matchScannedCode(raw, pk.labels);
@@ -5145,9 +5143,19 @@ function pkFindLabels(raw) {
 }
 
 /* ---------- the big result card ---------- */
-function pkBig(kind, html) {
+function pkBig(kind, html, pop) {
   var el = $('#pkBig'); el.hidden = !html; el.className = 'pk-big ' + (kind || ''); el.innerHTML = html || '';
-  if (html) { void el.offsetWidth; el.classList.add('pop'); }
+  var cp = $('#pkCamPop');
+  if (cp) {
+    clearTimeout(pk.popT);
+    if (html && pk.cam) { cp.className = 'pk-pop ' + (kind || ''); cp.innerHTML = pop || html; cp.hidden = false; pk.popT = setTimeout(function () { cp.hidden = true; }, kind === 'need' && /data-pk="pick"/.test(pop || '') ? 15000 : 6000); }
+    else cp.hidden = true;
+  }
+  if (html) {
+    void el.offsetWidth; el.classList.add('pop');
+    /* no scrolling up and down: bring the answer into view when the camera popup is not showing it */
+    if (!pk.cam && el.getBoundingClientRect && el.scrollIntoView) { var r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight - 70) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
 }
 function pkShowMsg(kind, title, line) { pk.cur = ''; pkBig(kind, '<div class="pkb-t">' + esc(title) + '</div>' + (line ? '<div class="pkb-l">' + esc(line) + '</div>' : '')); }
 function pkMkPill(mk) { var M = PK_MK[mk]; return M ? '<span class="pk-mk" style="--c:' + M.c + '">' + M.en + '</span>' : ''; }
@@ -5190,14 +5198,15 @@ function pkShowBox(n, mk, speak) {
     sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ': \u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964');
   });
   pk.cur = 'b' + n + '|' + (mk || '');
-  pkBig(anyNeed ? 'need' : (allNone ? 'none' : 'done'), '<div class="pkb-box"><small>BOX</small><b>' + pkPad(n) + '</b></div><div class="pkb-name">' + esc(B.name) + '</div>' + rows);
+  pkBig(anyNeed ? 'need' : (allNone ? 'none' : 'done'), '<div class="pkb-box"><small>BOX</small><b>' + pkPad(n) + '</b></div><div class="pkb-name">' + esc(B.name) + '</div>' + rows,
+    '<div class="pp-h"><span>BOX</span><b>' + pkPad(n) + '</b><i>' + esc(B.short) + '</i></div>' + rows);
   if (speak) { pkBeep(anyNeed ? 'ok' : 'bad'); cvSpeak(sayEn.join(' '), sayHi.join(' ')); }
 }
 function pkShowLabel(raw) {
   var list = pkFindLabels(raw);
   if (!list.length) {
-    pkShowMsg('bad', 'Not in today\u2019s list', 'This label is not in the PDFs uploaded for picking. Check the parcel.'); pkBeep('bad');
-    cvSpeak('This label is not in today\u2019s list.', '\u092F\u0939 \u0932\u0947\u092C\u0932 \u0906\u091C \u0915\u0940 \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964');
+    pkShowMsg('bad', 'Not found', 'This is not a box QR and not a label in today\u2019s PDFs. Check the sticker or the parcel.'); pkBeep('bad');
+    cvSpeak('Not found in today\u2019s list.', '\u092F\u0939 \u0906\u091C \u0915\u0940 \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964');
     return;
   }
   if (list.length > 1) { pkShowMsg('warn', list.length + ' labels match', 'Type more digits of the AWB or order number.'); pkBeep('bad'); return; }
@@ -5218,7 +5227,8 @@ function pkShowLabel(raw) {
   }
   var head = boxes.length > 1 || (boxes.length && L.lines.length > 1) ? '<div class="pkb-t">Combo order &middot; ' + L.lines.length + ' items</div>' : '';
   pk.cur = '';
-  pkBig(boxes.length ? 'need' : 'item', head + '<div class="pkb-l">' + pkMkPill(L.mk) + ' ' + esc(L.awb || L.orderId) + '</div>' + html);
+  var top = '<div class="pkb-k">&#127991;&#65039; Shipping label ' + pkMkPill(L.mk) + ' <span>' + esc(L.awb || L.orderId) + '</span></div>';
+  pkBig(boxes.length ? 'need' : 'item', top + head + html, top + html);
   pkBeep('ok'); cvSpeak(en.join(' '), hi.join(' '));
 }
 
@@ -5234,6 +5244,7 @@ function pkPick(k) {
     var T2 = pkTasks(), c2 = pkCounts(T2);
     if (!c2.boxesLeft && c2.itemsLeft && T.boxes.filter(function (x) { return !x.done; }).length) { setTimeout(function () { pkAnnounceItem(true); }, 700); }
   } else pkAnnounceItem(false);
+  var cp = $('#pkCamPop'); if (cp && !cp.hidden) { clearTimeout(pk.popT); pk.popT = setTimeout(function () { cp.hidden = true; }, 1300); }
   if (!before && pk.allDone) pkCelebrate();
 }
 function pkUndo(k) {
@@ -5256,24 +5267,16 @@ function pkAnnounceItem(boxesJustDone) {
 function pkCelebrate() {
   pkBeep('done');
   cvSpeak('All products are picked. Now stick the labels.', '\u0938\u093E\u0930\u0947 \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u092A\u093F\u0915 \u0939\u094B \u0917\u090F\u0964 \u0905\u092C \u0932\u0947\u092C\u0932 \u091A\u093F\u092A\u0915\u093E\u0907\u090F\u0964');
-  pkBig('done', '<div class="pkb-t">&#127881; All products are picked</div><div class="pkb-l">Now stick the labels. Step 2 opens in a moment.</div>');
-  clearTimeout(pk.goT); pk.goT = setTimeout(function () { if (pk.allDone && pk.tab === 1) pkTab(2); }, 3200);
+  pkBig('done', '<div class="pkb-t">&#127881; All products are picked</div><div class="pkb-l">Now stick the labels. Not sure which product a label is for? Scan the label here.</div>');
 }
-function pkTab(n) {
-  pk.tab = n === 2 ? 2 : 1; pkSave();
-  $('#pkTab1').classList.toggle('on', pk.tab === 1); $('#pkTab1').setAttribute('aria-selected', pk.tab === 1);
-  $('#pkTab2').classList.toggle('on', pk.tab === 2); $('#pkTab2').setAttribute('aria-selected', pk.tab === 2);
-  $('#pkP1').hidden = pk.tab !== 1; $('#pkP2').hidden = pk.tab !== 2;
-  $('#pkScanH').textContent = pk.tab === 1 ? 'Scan a box sticker' : 'Scan a shipping label';
-  var inp = $('#pkInput'); inp.value = '';
-  var sm = window.matchMedia('(max-width: 560px)').matches;
-  inp.placeholder = sm ? (pk.tab === 1 ? 'Box no. or scan sticker, then Enter' : 'AWB / order no., then Enter') : pk.tab === 1 ? 'Box number (e.g. 3, 3F, 3M) or scan the box sticker, then Enter' : 'AWB / order no. (last 6\u20137 digits are enough) or scan the label, then Enter';
-  pkBig('', ''); pk.cur = '';
+function pkPlaceholder() {
+  var inp = $('#pkInput'); if (!inp) return;
+  inp.placeholder = window.matchMedia('(max-width: 560px)').matches ? 'Box no. or AWB / order no., then Enter' : 'Box number (3, 3F, 3M) or a label\u2019s AWB / order no. (last 6\u20137 digits), then Enter';
 }
 function pkFocus() { var i = $('#pkInput'); if (i && window.matchMedia('(pointer:fine)').matches) { try { i.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
 function pkWipe(silent) {
   pkCamStop();
-  pk.labels = []; pk.picked = {}; pk.later = {}; pk.hist = []; pk.files = []; pk.fileNames = []; pk.tab = 1; pk.allDone = false; pk.date = ''; pk.cur = '';
+  pk.labels = []; pk.picked = {}; pk.later = {}; pk.hist = []; pk.files = []; pk.fileNames = []; pk.allDone = false; pk.date = ''; pk.cur = '';
   pkSave(); pkBig('', ''); pkRender();
   if (!silent) toast('Picking list cleared.');
 }
@@ -5324,8 +5327,8 @@ function pkRender() {
     }).join('');
   }
   $('#pkDone').hidden = !pk.allDone;
-  /* step 2 summary */
-  $('#pkLabSum').innerHTML = pk.labels.length + ' labels in today\u2019s list. Scan or type a label to see its box.';
+  /* items move above the boxes once every box is picked */
+  var T1 = $('#pkP1'); if (T1) T1.classList.toggle('items-first', !c.boxesLeft && c.itemsLeft > 0);
   $('#pkToAudit').disabled = !pk.files.length;
 }
 
@@ -5354,6 +5357,7 @@ function pkCamStart() {
   first.catch(retry).then(function (st) {
     if (cam.dead || pk.cam !== cam) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
     cam.stream = st; vid.muted = true; vid.playsInline = true; vid.srcObject = st;
+    var bx = $('#pkCamBox'); if (bx && bx.scrollIntoView) bx.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return Promise.resolve(vid.play()).catch(function () { /* autoplay */ }).then(function () { pkCamLoop(cam); });
   }).catch(function (e) {
     cam.dead = true; if (pk.cam === cam) pk.cam = null;
@@ -5389,7 +5393,7 @@ async function pkPhoto(file) {
   if (img) img.free();
   if (!vals.length) { pkShowMsg('warn', 'No code found in that photo', 'Hold the phone 15\u201320 cm away, keep it flat and well lit, and try again.'); pkBeep('bad'); return; }
   var box = vals.filter(function (v) { return /^CV-BOX-/i.test(v.raw); })[0];
-  pkOnCode((pk.tab === 1 && box ? box : vals[0]).raw, 'photo');
+  pkOnCode((box || vals[0]).raw, 'photo');
 }
 
 /* ---------- box QR stickers (print from the app) ---------- */
@@ -5479,9 +5483,7 @@ async function pkToAudit() {
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
   drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) pkAddFiles(e.dataTransfer.files); });
   fin.addEventListener('change', function () { if (fin.files.length) pkAddFiles(fin.files); fin.value = ''; });
-  $('#pkTab1').addEventListener('click', function () { pkTab(1); pkFocus(); });
-  $('#pkTab2').addEventListener('click', function () { pkTab(2); pkFocus(); });
-  $('#pkGo2').addEventListener('click', function () { pkTab(2); var s = $('#pkScan'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  pkPlaceholder(); try { window.matchMedia('(max-width: 560px)').addEventListener('change', pkPlaceholder); } catch (e) { /* older browsers */ }
   $('#pkCamStart').addEventListener('click', pkCamStart);
   $('#pkCamStop').addEventListener('click', pkCamStop);
   $('#pkPhotoBtn').addEventListener('click', function () { $('#pkPhoto').click(); });
@@ -5503,7 +5505,7 @@ async function pkToAudit() {
     else if (a === 'undoi') { for (var i = pk.hist.length - 1; i >= 0; i--) if (pk.hist[i].indexOf('i|') === 0) { pkUndo(pk.hist[i]); break; } pkAnnounceItem(false); }
     else if (a === 'later') pkLater(k);
     else if (a === 'say') pkAnnounceItem(false);
-    else if (a === 'show') { if (pk.tab !== 1) pkTab(1); pkShowBox(parseInt(b.getAttribute('data-b'), 10), '', true); var s = $('#pkScan'); if (s && s.scrollIntoView && window.innerWidth < 900) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (a === 'show') { pkShowBox(parseInt(b.getAttribute('data-b'), 10), '', true); }
   });
   var vs = $('#pkVoice');
   try { var sv = localStorage.getItem(AU_VOICE_KEY); if (sv === 'en' || sv === 'hi' || sv === 'off') vs.value = sv; } catch (e) { /* ignore */ }
@@ -5513,7 +5515,7 @@ async function pkToAudit() {
   if (window.IntersectionObserver) new IntersectionObserver(function (en) { document.body.classList.toggle('in-pick', en[0].isIntersecting); }, { threshold: 0.05 }).observe($('#pick'));
   if (pkLoad()) {
     if (pk.date && pk.date !== localDate()) pkWipe(true);
-    else { pkRender(); pkTab(pk.tab); }
+    else pkRender();
   }
 })();
 
