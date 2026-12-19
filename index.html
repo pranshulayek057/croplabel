@@ -1129,8 +1129,10 @@ html,body{overflow-x:clip}
 .pkx-n small{font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--mute)}
 .pkx-t{font-weight:750;font-size:14px;line-height:1.2}
 .pkx-c{display:flex;gap:6px;flex-wrap:wrap}
-.pkc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surf2);color:var(--ink2);white-space:nowrap}
-.pkc.need{background:var(--tint3);color:var(--tinttx)}.pkc.done{background:var(--okbg2);color:var(--okfg)}
+.pkc{display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;border:1.5px solid var(--line);font-size:13px;font-weight:800;white-space:nowrap}
+.pkc i{font-style:normal;background:var(--c);color:#fff;padding:3px 8px}
+.pkc b{padding:3px 10px;background:var(--surf);color:var(--ink);font-size:14px;min-width:34px;text-align:center}
+.pkc.done b{background:var(--okbg2);color:var(--okfg)}
 .pk-how{margin:-2px 0 10px;font-size:14px;color:var(--ink2)}
 .pk-flow{display:flex;flex-direction:column}
 .pk-flow.items-first .pk-sec-items{order:-1}
@@ -1151,6 +1153,17 @@ html,body{overflow-x:clip}
 .pp-h span{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--mute)}
 .pp-h b{font-size:42px;font-weight:900;letter-spacing:-.03em}
 .pp-h i{font-style:normal;font-weight:700;font-size:14px;color:var(--ink2)}
+.cv-multi{margin-top:8px;padding:7px 12px;border-radius:10px;background:var(--warnbg);border:2px solid var(--warn);color:var(--warnfg);font-weight:800;font-size:14px;line-height:1.3;word-break:break-word;width:100%}
+.cv-multi.sm{font-size:12.5px;padding:5px 9px;margin-top:4px}
+.cv-multi.big{font-size:clamp(18px,3vw,22px);text-align:center;margin:4px 0 8px}
+.cam-pop.multi{background:rgba(217,119,6,.96)}
+.pk-multi{padding:14px 16px;margin-bottom:12px;border:2px solid var(--warn)}
+.pk-multi h3{margin:0 0 8px;font-size:17px;color:var(--warnfg)}
+.pk-multi ul{list-style:none;margin:0;padding:0}
+.pk-multi li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.pk-multi li:first-child{border-top:0}
+.pk-multi li span{flex:1;min-width:140px;color:var(--ink2)}
+.pk-multi li em{font-style:normal;font-weight:900;color:var(--warnfg);background:var(--warnbg);border:1.5px solid var(--warn);border-radius:8px;padding:2px 8px}
 .pk-h{font-size:17px;margin:4px 0 10px}
 .pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
 .pk-item.pop{animation:pkpop .35s ease-out}
@@ -1393,6 +1406,10 @@ html,body{overflow-x:clip}
         <div id="pkItem" class="pk-item card" aria-live="polite" data-dynamic></div>
         <ul id="pkItems" class="pk-ilist" data-dynamic></ul>
       </div>
+    </div>
+    <div id="pkMulti" class="card pk-multi" hidden data-reset-hidden>
+      <h3>&#9888;&#65039; Pack 2+ in these parcels</h3>
+      <ul id="pkMultiL" data-dynamic></ul>
     </div>
     <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
       <h3>&#127881; All products are picked</h3>
@@ -1757,7 +1774,8 @@ var CV_WHATS_NEW = [
   '&#128230; <b>Box Picking</b> (new section): upload today&rsquo;s labels, scan the QR sticker on a socks box and the app says how many products to pick &mdash; on screen and by voice.',
   '&#128085; Shirts, kurtas and other items without a box are shown one by one, by name and size, with a <b>Picked</b> button.',
   '&#127991;&#65039; One scanner for everything: scan a box QR to see what to pick, or scan any label to see which box or item it is for.',
-  '&#9986;&#65039; Crop: socks product cards show their <b>BOX number</b>, and labels can be sorted by box.'
+  '&#9986;&#65039; Crop: socks product cards show their <b>BOX number</b>, and labels can be sorted by box.',
+  '&#9888;&#65039; Orders with <b>2 or more</b> products are flagged everywhere (&ldquo;PACK 2 PRODUCTS in this parcel&rdquo;) &mdash; in Crop, Box Picking, Audit and the summary page.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -3024,7 +3042,7 @@ function fitText(s, font, size, maxW) {
   while (s.length > 1 && font.widthOfTextAtSize(s + '...', size) > maxW) s = s.slice(0, -1);
   return s + '...';
 }
-async function drawSummaryPages(out, rows, total) {
+async function drawSummaryPages(out, rows, total, multi) {
   var rgb = PDFLib.rgb;
   var font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
   var bold = await out.embedFont(PDFLib.StandardFonts.HelveticaBold);
@@ -3051,6 +3069,26 @@ async function drawSummaryPages(out, rows, total) {
   if (y < 60) newPage();
   pg.drawLine({ start: { x: 36, y: y + 8 }, end: { x: 559, y: y + 8 }, thickness: 0.8, color: rgb(0.5, 0.5, 0.6) });
   pg.drawText('Total: ' + total + ' orders, ' + tq + ' units', { x: 40, y: y - 8, size: 10, font: bold });
+  y -= 30;
+  if (multi && multi.length) {
+    if (y < 80) newPage();
+    pg.drawRectangle({ x: 36, y: y - 5, width: 523, height: 18, color: rgb(1, 0.95, 0.85) });
+    pg.drawText(safe('Multi-quantity orders: pack MORE than 1 in these ' + multi.length + ' parcel(s)'), { x: 40, y: y, size: 10, font: bold, color: rgb(0.57, 0.25, 0.05) });
+    y -= 20;
+    multi.forEach(function (m) {
+      if (y < 50) newPage();
+      pg.drawText(fitText(m.id, bold, 9.5, 170), { x: 40, y: y, size: 9.5, font: bold, color: rgb(0.1, 0.12, 0.2) });
+      pg.drawText('QTY ' + m.qty, { x: 215, y: y, size: 9.5, font: bold, color: rgb(0.57, 0.25, 0.05) });
+      pg.drawText(fitText(m.prod, font, 9, 290), { x: 266, y: y, size: 9, font: font, color: rgb(0.1, 0.12, 0.2) });
+      y -= 15;
+    });
+  }
+}
+/* labels whose order has 2 or more units: the packer must put that many products in the parcel */
+function multiOrders(pages) {
+  return pages.filter(function (p) { return (p.meta.qty || 1) > 1; }).map(function (p) {
+    return { id: p.meta.awb || p.meta.orderId || ('page ' + p.pageNum), qty: p.meta.qty, prod: String(p.meta.product || p.meta.sku || '') };
+  });
 }
 function placeLabel(pg, emb, vrot, cell, o) {
   var degrees = PDFLib.degrees;
@@ -3109,7 +3147,7 @@ async function buildPdf(sel, opts) {
   }
 
   var summaryRows = (sumMode !== 'none') ? buildSummary(sel) : null;
-  if (summaryRows && sumMode === 'first') await drawSummaryPages(out, summaryRows, sel.length);
+  if (summaryRows && sumMode === 'first') await drawSummaryPages(out, summaryRows, sel.length, multiOrders(sel));
   var labelPages = 0, labelArea = 0;
 
   if (mode === 'a4') {
@@ -3146,7 +3184,7 @@ async function buildPdf(sel, opts) {
       placeLabel(pg2, emb, p.rot, { x: 0, y: 0, w: pw, h: ph }, o);
     });
   }
-  if (summaryRows && sumMode === 'last') await drawSummaryPages(out, summaryRows, sel.length);
+  if (summaryRows && sumMode === 'last') await drawSummaryPages(out, summaryRows, sel.length, multiOrders(sel));
   out.setTitle(opts.title || 'Cropped Shipping Labels');
   out.setProducer('Clothing Vision Label Cropper');
   var bytes = await out.save();
@@ -3154,7 +3192,7 @@ async function buildPdf(sel, opts) {
 }
 async function buildSummaryPdf(sel) {
   var out = await PDFLib.PDFDocument.create();
-  await drawSummaryPages(out, buildSummary(sel), sel.length);
+  await drawSummaryPages(out, buildSummary(sel), sel.length, multiOrders(sel));
   out.setTitle('Order & SKU Pick-List Summary');
   out.setProducer('Clothing Vision Label Cropper');
   return out.save();
@@ -3301,6 +3339,7 @@ function computeGroups(selIn) {
   groups.forEach(function (g) {
     g.pages.sort(function (a, b) { return order[a.id] - order[b.id]; });
     g.units = 0; g.value = 0; g.valueN = 0;
+    g.multi = g.pages.filter(function (p) { return (p.meta.qty || 1) > 1; }).length;
     g.pages.forEach(function (p) { g.units += p.meta.qty || 1; if (typeof p.meta.value === 'number') { g.value += p.meta.value; g.valueN++; } });
     g.unknown = g.keys.length === 1 && g.keys[0] === '__unknown';
   });
@@ -3358,7 +3397,7 @@ function renderGroups() {
     html += '<div class="gcard' + (g.unknown ? ' unk' : '') + '" data-g="' + i + '">' +
       '<div class="gc-top"><input class="gp-name" data-key="' + esc(g.keys[0]) + '" maxlength="40" value="' + esc(g.name) + '" aria-label="Product name"><span class="gc-count"><b>' + g.pages.length + '</b> label' + (g.pages.length > 1 ? 's' : '') + '</span></div>' +
       '<div class="gc-body"><div class="gc-info"><div class="gc-brands">' + brandBadges(g) + '</div>' +
-      '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' +
+      '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' + (g.multi ? '<div class="cv-multi sm">&#9888;&#65039; Pack 2+ in: ' + g.pages.filter(function (p) { return (p.meta.qty || 1) > 1; }).slice(0, 4).map(function (p) { return esc(p.meta.awb || p.meta.orderId || 'page ' + p.pageNum) + ' &times;' + p.meta.qty; }).join(', ') + (g.multi > 4 ? ' +' + (g.multi - 4) + ' more' : '') + '</div>' : '') +
       '<div class="gc-file">' + esc(names[i]) + '</div></div>' +
       (g.box ? '<div class="gc-box' + (g.boxes.length > 1 ? ' multi' : '') + '" title="Socks box ' + g.boxes.join(' + ') + '"><small>BOX</small>' + g.boxes.map(pkPad).join('+') + '<i>' + g.pages.length + ' label' + (g.pages.length > 1 ? 's' : '') + '</i></div>' : '') + '</div>' +
       (vv.length > 1 ? '<details class="gc-var"><summary>Matched ' + vv.length + ' name versions</summary><ul>' + vv.map(function (v) { return '<li>' + esc(v.slice(0, 90)) + '</li>'; }).join('') + '</ul></details>'
@@ -3970,10 +4009,15 @@ function auVerify(o, manual, meta) {
   auTouch(); auCheckComplete(); auSave(); auRender(o.id);
   var c = auCounts(), cl = auCountLine(c);
   if (!c.rem && au.phase === 'scan') auCelebrate(c);
+  else if ((o.qty || 1) > 1) {
+    auBeep('ok'); auFeedback('ok');
+    cvSpeak('Verified. Check ' + o.qty + ' products inside this parcel.', '\u0920\u0940\u0915 \u0939\u0948\u0964 \u0907\u0938 \u092A\u093E\u0930\u094D\u0938\u0932 \u092E\u0947\u0902 ' + o.qty + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u091A\u0947\u0915 \u0915\u0930\u0947\u0902\u0964', auVoiceMode());
+    auPop('multi', '\u2713 Verified \u00b7 QTY ' + o.qty, auLabel(o), 'Check ' + o.qty + ' products inside');
+  }
   else { auBeep('ok'); auFeedback('ok'); auSay('ok', c); auPop('ok', '\u2713 Verified', auLabel(o), cl); }
   var kv = $('#auKv'); if (kv) { kv.classList.remove('bump'); void kv.offsetWidth; kv.classList.add('bump'); }
   auToast('\u2705 Verified: ' + auLabel(o), manual ? '' : 'Matched via ' + via, cl);
-  auStatus('ok', '\u2705 VERIFIED &amp; STICKED (1st Scan): <b>' + esc(auLabel(o)) + '</b>' + (o.product ? ' &middot; ' + esc(o.product.slice(0, 70)) : '') +
+  auStatus((o.qty || 1) > 1 ? 'warn' : 'ok', ((o.qty || 1) > 1 ? '\u26A0\uFE0F QTY ' + esc(o.qty) + ' \u2014 check ' + esc(o.qty) + ' products inside. ' : '') + '\u2705 VERIFIED &amp; STICKED (1st Scan): <b>' + esc(auLabel(o)) + '</b>' + (o.product ? ' &middot; ' + esc(o.product.slice(0, 70)) : '') +
     (o.sku ? ' &middot; SKU ' + esc(o.sku) : '') + (o.size ? ' &middot; Size ' + esc(o.size) : '') + (manual ? '' : ' <span class="au-via">Matched via ' + esc(via) + '</span>'));
 }
 function auRepeat(o, meta) {
@@ -4159,7 +4203,8 @@ function auCardHtml(o, missing) {
     '<small>page ' + esc(o.pageNum) + ' &middot; ' + esc(String(o.fileName).slice(0, 28)) + '</small></div>' +
     '<div class="au-p">' + esc((o.product || o.sku || 'Product not read').slice(0, 90)) + '</div>' +
     '<div class="au-c">Order: <b>' + esc(o.orderId || '-') + '</b> &middot; AWB: <b>' + esc(o.awb || '-') + '</b>' + (o.sku ? ' &middot; SKU: ' + esc(o.sku) : '') + '</div>' +
-    '<div class="au-c">' + det + '</div>';
+    '<div class="au-c">' + det + '</div>' +
+    ((o.qty || 1) > 1 ? '<div class="cv-multi">&#9888;&#65039; PACK ' + esc(o.qty) + ' PRODUCTS in this parcel</div>' : '');
   if (missing) {
     h += '<div class="au-b"><label><input type="checkbox" data-act="stick" data-id="' + esc(o.id) + '"' + (o.missingSticked ? ' checked' : '') + '> Yes, I have sticked this</label>' + auOneBtns(o) + '</div>';
   } else {
@@ -5043,8 +5088,8 @@ function pkTasks() {
     pkMergeLines(L).forEach(function (l) {
       if (l.box && L.mk) {
         var k = 'b' + l.box + '-' + L.mk;
-        if (!boxes[k]) boxes[k] = { k: k, box: l.box, mk: L.mk, qty: 0, orders: 0 };
-        boxes[k].qty += l.qty; boxes[k].orders++;
+        if (!boxes[k]) boxes[k] = { k: k, box: l.box, mk: L.mk, qty: 0, orders: 0, multi: 0, mids: [] };
+        boxes[k].qty += l.qty; boxes[k].orders++; if (l.qty > 1) { boxes[k].multi++; boxes[k].mids.push((L.awb || L.orderId) + ' \u00d7' + l.qty); }
       } else {
         var ik = 'i|' + normName(l.name) + '|' + l.size.toUpperCase();
         if (!items[ik]) { items[ik] = { k: ik, name: l.name, size: l.size, qty: 0, orders: 0, mks: {} }; order.push(ik); }
@@ -5092,6 +5137,11 @@ async function pkAddFiles(list) {
   var pdfs = Array.prototype.filter.call(list, function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
   if (!pdfs.length) { toast('Please choose PDF files.', 'err'); return; }
   if (pk.labels.length && pk.date && pk.date !== localDate()) { pkWipe(true); }
+  if (pk.labels.length && pdfs.some(function (f) { return pk.fileNames.indexOf(f.name) < 0; })) {
+    var keep = window.confirm('Today\u2019s picking list already has ' + pk.labels.length + ' label(s) from: ' + pk.fileNames.join(', ') +
+      '.\n\nOK = ADD these PDFs to the same list.\nCancel = CLEAR the old list and use only these PDFs.');
+    if (!keep) pkWipe(true);
+  }
   pk.busy = true; cvBusy(true);
   var prog = $('#pkProg'), bar = $('#pkProgBar'), txt = $('#pkProgT');
   prog.hidden = false; bar.style.width = '0%'; txt.textContent = 'Reading files...';
@@ -5120,7 +5170,7 @@ async function pkAddFiles(list) {
             if (key && keys[key]) dups++;
             else {
               if (key) keys[key] = 1;
-              pk.labels.push({ awb: m.awb || '', orderId: m.orderId || '', codes: (m.codes || []).slice(0, 12), mk: pkMkOf(p.brand), brand: p.brand, lines: pkLines(p) });
+              pk.labels.push({ awb: m.awb || '', orderId: m.orderId || '', codes: (m.codes || []).slice(0, 12), mk: pkMkOf(p.brand), brand: p.brand, file: f.name, lines: pkLines(p) });
               added++;
             }
           }
@@ -5218,6 +5268,7 @@ function pkShowBox(n, mk, speak) {
     var more = t.got > 0;
     rows += '<div class="pkb-row need">' + pkMkPill(m) + '<div class="pkb-q"><b>' + t.left + '</b><span>Pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) +
       '<i>' + (hi ? '\u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F' : 'for ' + t.orders + ' order' + (t.orders > 1 ? 's' : '')) + '</i></span></div>' +
+      (t.multi ? '<div class="cv-multi">&#9888;&#65039; ' + t.multi + ' parcel' + (t.multi > 1 ? 's need' : ' needs') + ' 2+: ' + esc(t.mids.slice(0, 3).join(', ')) + (t.multi > 3 ? ' +' + (t.multi - 3) + ' more' : '') + '</div>' : '') +
       '<button type="button" class="btn pri big" data-pk="pick" data-k="' + t.k + '">&#10003; Picked</button></div>';
     sayEn.push('Box ' + n + ', ' + M.en + ': pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) + '.');
     sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ': \u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964');
@@ -5251,9 +5302,15 @@ function pkShowLabel(raw) {
     hi.unshift('\u092C\u0949\u0915\u094D\u0938 ' + boxes.join(' \u0914\u0930 \u092C\u0949\u0915\u094D\u0938 ') + '\u0964');
   }
   var head = boxes.length > 1 || (boxes.length && lines.length > 1) ? '<div class="pkb-t">Combo order &middot; ' + lines.length + ' items</div>' : '';
+  var units = lines.reduce(function (a, l) { return a + l.qty; }, 0);
+  if (units > 1) {
+    head = '<div class="cv-multi big">&#9888;&#65039; PACK ' + units + ' PRODUCTS in this parcel</div>' + head;
+    en.push('Pack ' + units + ' products in this parcel.');
+    hi.push('\u0907\u0938 \u092A\u093E\u0930\u094D\u0938\u0932 \u092E\u0947\u0902 ' + units + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u092A\u0948\u0915 \u0915\u0930\u0947\u0902\u0964');
+  }
   pk.cur = '';
   var top = '<div class="pkb-k">&#127991;&#65039; Shipping label ' + pkMkPill(L.mk) + ' <span>' + esc(L.awb || L.orderId) + '</span></div>';
-  pkBig(boxes.length ? 'need' : 'item', top + head + html, top + html);
+  pkBig(boxes.length ? 'need' : 'item', top + head + html, top + head + html);
   pkBeep('ok'); cvSpeak(en.join(' '), hi.join(' '));
 }
 
@@ -5331,7 +5388,13 @@ function pkRender() {
   $('#pkKl').textContent = c.total ? (pk.allDone ? 'all picks done' : (c.total - c.done) + ' pick' + (c.total - c.done > 1 ? 's' : '') + ' left') : 'nothing to pick';
   $('#pkPbar').style.width = (c.total ? Math.round(c.done / c.total * 100) : 0) + '%';
   var units = 0; T.boxes.forEach(function (t) { units += t.qty; }); T.items.forEach(function (t) { units += t.qty; });
-  $('#pkSum').innerHTML = '<b>' + pk.labels.length + '</b> label' + (pk.labels.length > 1 ? 's' : '') + ' &middot; <b>' + units + '</b> products &middot; ' + esc(pk.fileNames.join(', ')) +
+  var byMk = {}, byFile = {}, fOrder = [];
+  pk.labels.forEach(function (L) {
+    var b = BRANDS[L.brand] ? BRANDS[L.brand].label : 'Other'; byMk[b] = (byMk[b] || 0) + 1;
+    var f = L.file || 'earlier upload'; if (!byFile[f]) { byFile[f] = 0; fOrder.push(f); } byFile[f]++;
+  });
+  $('#pkSum').innerHTML = '<b>' + pk.labels.length + '</b> label' + (pk.labels.length > 1 ? 's' : '') + ' (' + Object.keys(byMk).map(function (k) { return esc(k) + ' ' + byMk[k]; }).join(', ') + ') &middot; <b>' + units + '</b> products<br>' +
+    'Files: ' + fOrder.map(function (f) { return esc(f) + ' (' + byFile[f] + ')'; }).join(', ') +
     (pk.files.length < pk.fileNames.length ? ' <span class="w">(PDFs need to be uploaded again to send them to Audit)</span>' : '');
   /* boxes grid: only the boxes today's labels need, and only their marketplaces with orders */
   var html = '', shown = 0;
@@ -5341,7 +5404,7 @@ function pkRender() {
       var t = T.boxes.filter(function (x) { return x.k === 'b' + B.box + '-' + m; })[0];
       if (!t) return;
       if (!t.done) need = true;
-      cells += '<span class="pkc ' + (t.done ? 'done' : 'need') + '">' + PK_MK[m].en + ' <b>' + (t.done ? '&#10003; ' + t.qty : t.left) + '</b></span>';
+      cells += '<span class="pkc ' + (t.done ? 'done' : 'need') + '"><i style="--c:' + PK_MK[m].c + '">' + PK_MK[m].en + '</i><b>' + (t.done ? '&#10003; ' + t.qty : t.left) + '</b></span>';
     });
     if (!cells) return;
     shown++;
@@ -5369,6 +5432,13 @@ function pkRender() {
         (t.done ? '<button type="button" class="btn sm" data-pk="undo" data-k="' + esc(t.k) + '">Undo</button>' : '') + '</li>';
     }).join('');
   }
+  var mul = [];
+  pk.labels.forEach(function (L) {
+    var ls = pkMergeLines(L), u = ls.reduce(function (a, l) { return a + l.qty; }, 0);
+    if (u > 1) mul.push('<li><b>' + esc(L.awb || L.orderId) + '</b><span>' + ls.map(function (l) { return (l.box && L.mk ? 'BOX ' + pkPad(l.box) : esc(l.name) + (l.size ? ' (' + esc(l.size) + ')' : '')) + ' &times;' + l.qty; }).join(' + ') + '</span><em>PACK ' + u + '</em></li>');
+  });
+  $('#pkMulti').hidden = !mul.length;
+  $('#pkMultiL').innerHTML = mul.join('');
   $('#pkDone').hidden = !pk.allDone;
   /* items move above the boxes once every box is picked */
   var T1 = $('#pkP1'); if (T1) T1.classList.toggle('items-first', !c.boxesLeft && c.itemsLeft > 0);
