@@ -5012,10 +5012,20 @@ function pkLoad() {
   } catch (e) { return false; }
 }
 /* tasks: one per box + marketplace, then one per item without a box */
+/* the same product twice on one label counts as one line with its quantities added */
+function pkMergeLines(L) {
+  var by = {}, out = [];
+  L.lines.forEach(function (l) {
+    var k = l.box && L.mk ? 'b' + l.box : 'i' + normName(l.name) + '|' + String(l.size || '').toUpperCase();
+    if (by[k]) by[k].qty += l.qty;
+    else { by[k] = { box: l.box, name: l.name, sku: l.sku, size: l.size, qty: l.qty }; out.push(by[k]); }
+  });
+  return out;
+}
 function pkTasks() {
   var boxes = {}, items = {}, order = [];
   pk.labels.forEach(function (L) {
-    L.lines.forEach(function (l) {
+    pkMergeLines(L).forEach(function (l) {
       if (l.box && L.mk) {
         var k = 'b' + l.box + '-' + L.mk;
         if (!boxes[k]) boxes[k] = { k: k, box: l.box, mk: L.mk, qty: 0, orders: 0 };
@@ -5210,8 +5220,8 @@ function pkShowLabel(raw) {
     return;
   }
   if (list.length > 1) { pkShowMsg('warn', list.length + ' labels match', 'Type more digits of the AWB or order number.'); pkBeep('bad'); return; }
-  var L = list[0], boxes = [], html = '', en = [], hi = [];
-  L.lines.forEach(function (l) {
+  var L = list[0], boxes = [], html = '', en = [], hi = [], lines = pkMergeLines(L);
+  lines.forEach(function (l) {
     if (l.box && L.mk) {
       if (boxes.indexOf(l.box) < 0) boxes.push(l.box);
       html += '<div class="pkb-row need"><div class="pkb-box sm"><small>BOX</small><b>' + pkPad(l.box) + '</b></div><div class="pkb-q"><span>' + esc(pkBoxById(l.box).name) + '<i>Qty ' + l.qty + '</i></span></div></div>';
@@ -5225,7 +5235,7 @@ function pkShowLabel(raw) {
     en.unshift('Box ' + boxes.join(' and box ') + '.');
     hi.unshift('\u092C\u0949\u0915\u094D\u0938 ' + boxes.join(' \u0914\u0930 \u092C\u0949\u0915\u094D\u0938 ') + '\u0964');
   }
-  var head = boxes.length > 1 || (boxes.length && L.lines.length > 1) ? '<div class="pkb-t">Combo order &middot; ' + L.lines.length + ' items</div>' : '';
+  var head = boxes.length > 1 || (boxes.length && lines.length > 1) ? '<div class="pkb-t">Combo order &middot; ' + lines.length + ' items</div>' : '';
   pk.cur = '';
   var top = '<div class="pkb-k">&#127991;&#65039; Shipping label ' + pkMkPill(L.mk) + ' <span>' + esc(L.awb || L.orderId) + '</span></div>';
   pkBig(boxes.length ? 'need' : 'item', top + head + html, top + html);
