@@ -1169,6 +1169,7 @@ html,body{overflow-x:clip}
 .legal p,.legal li{font-size:14px;line-height:1.5;margin:0 0 4px}.legal ul{margin:4px 0 6px;padding-left:20px}
 .legal-c{opacity:.7;margin-top:10px!important;font-size:12.5px!important}
 .pk-idle{font-size:12.5px;color:var(--mute);font-weight:600}
+.pk-learn{margin:-6px 0 12px;font-size:13px;font-weight:650;color:var(--ink2)}
 .pk-h{font-size:17px;margin:4px 0 10px}
 .pk-item{padding:18px;text-align:center;border:3px solid var(--warn);margin-bottom:12px}
 .pk-item.pop{animation:pkpop .35s ease-out}
@@ -1382,6 +1383,7 @@ html,body{overflow-x:clip}
   </div>
   <div id="pkMain" hidden data-reset-hidden>
     <p id="pkSum" class="pk-sum" data-dynamic></p>
+    <p id="pkLearn" class="pk-learn" hidden data-reset-hidden data-dynamic></p>
     <div id="pkScan" class="card au-scan">
       <div class="au-scan-h"><h3>Scan a box QR or a shipping label</h3><div class="au-opts"><label class="au-snd"><input type="checkbox" id="pkSound" checked> Sound</label><label class="au-snd au-voice">&#128483;&#65039; Voice <select id="pkVoice" aria-label="Spoken instructions"><option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="off">Off</option></select></label></div></div>
       <p class="pk-how"><b>Box QR</b> &rarr; how many products to pick. <b>Label</b> &rarr; which box (or which item) it is for.</p>
@@ -1389,12 +1391,15 @@ html,body{overflow-x:clip}
       <div class="au-camrow">
         <button id="pkCamStart" class="btn pri big" type="button">&#127909; Start Camera</button>
         <button id="pkPhotoBtn" class="btn big" type="button">&#128248; Snap &amp; Scan</button>
+        <button id="pkCamSwitch" class="btn" type="button" hidden data-reset-hidden>&#128260; Switch Camera</button>
         <button id="pkCamStop" class="btn" type="button" hidden>&#9209; Stop Camera</button>
         <input id="pkPhoto" type="file" accept="image/*" capture="environment" hidden>
       </div>
       <div id="pkCamBox" class="au-cam" data-m="all" hidden data-reset-hidden>
         <video id="pkVideo" playsinline autoplay muted></video>
         <div class="au-guide"></div><div class="au-laser"></div>
+        <div id="pkCamInfo" class="cam-info" data-dynamic></div>
+        <div id="pkCamTools" class="cam-tools" hidden data-reset-hidden><button id="pkTorch" class="cam-btn" type="button" hidden data-reset-hidden>&#128294; Torch</button><div id="pkZoom" class="zoom-pills" data-dynamic></div></div>
         <div id="pkCamPop" class="pk-pop" hidden data-reset-hidden data-dynamic aria-live="polite"></div>
         <div id="pkCamBanner" class="au-cambanner" hidden data-reset-hidden data-dynamic></div>
       </div>
@@ -5177,7 +5182,7 @@ async function pkAddFiles(list) {
   pk.busy = true; cvBusy(true); pkTouch();
   var prog = $('#pkProg'), bar = $('#pkProgBar'), txt = $('#pkProgT');
   prog.hidden = false; bar.style.width = '0%'; txt.textContent = 'Reading files...';
-  var keys = {}, added = 0, dups = 0, skipped = 0, total = 0, loaded = [];
+  var keys = {}, added = 0, dups = 0, skipped = 0, total = 0, loaded = [], learn = [];
   pk.labels.forEach(function (L) { var k = auKeyOf(L.awb, L.orderId, ''); if (k) keys[k] = 1; });
   try {
     await workerReady;
@@ -5199,10 +5204,11 @@ async function pkAddFiles(list) {
           if (p.invoice || (p.brand === 'custom' && !m.awb && !m.orderId && !m.sku)) skipped++;
           else {
             var key = auKeyOf(m.awb, m.orderId, '');
-            if (key && keys[key]) dups++;
+            if (key && keys[key]) { dups++; var ex = pk.labels.filter(function (L) { return auKeyOf(L.awb, L.orderId, '') === key; })[0]; if (ex && !ex.lr) learn.push({ L: ex, f: f, p: p }); }
             else {
               if (key) keys[key] = 1;
-              pk.labels.push({ awb: m.awb || '', orderId: m.orderId || '', codes: (m.codes || []).slice(0, 12), mk: pkMkOf(p.brand), brand: p.brand, file: f.name, lines: pkLines(p) });
+              var Lb = { awb: m.awb || '', orderId: m.orderId || '', codes: (m.codes || []).slice(0, 12), bc: [], mk: pkMkOf(p.brand), brand: p.brand, file: f.name, lines: pkLines(p) };
+              pk.labels.push(Lb); learn.push({ L: Lb, f: f, p: p });
               added++;
             }
           }
@@ -5210,7 +5216,6 @@ async function pkAddFiles(list) {
         done++; bar.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
         await tick();
       }
-      try { f.doc.destroy(); } catch (e) { /* ignore */ }
       if (pk.fileNames.indexOf(f.name) < 0) pk.fileNames.push(f.name);
       if (!pk.files.some(function (x) { return x.name === f.name; })) pk.files.push(f.file);
     }
@@ -5219,6 +5224,7 @@ async function pkAddFiles(list) {
   pk.lastUsed = Date.now();
   if (added) pk.allDone = false;
   pkSave(); pkRender();
+  pkLearn(learn, loaded);
   var extra = (skipped ? ' ' + skipped + ' invoice page(s) skipped.' : '') + (dups ? ' ' + dups + ' repeated label(s) counted once.' : '');
   if (added) {
     var T = pkTasks();
@@ -5228,6 +5234,40 @@ async function pkAddFiles(list) {
   else toast('No labels were found in these files.', 'err');
 }
 
+
+/* Read the QR / barcodes printed on each label once (in the background), as Audit & Scan does.
+   A Flipkart label's big QR does not hold the AWB as plain text; after this, that QR is recognised too,
+   so labels can be scanned from farther away where only the big QR is readable. */
+async function pkReadLabel(f, p) {
+  var page = await f.doc.getPage(p.pageNum), b = finalBox(p), bw = Math.max(1, b.r - b.l), bh = Math.max(1, b.b - b.t);
+  var k = Math.min(6, Math.max(1.5, 1400 / bw)), vp = page.getViewport({ scale: k, rotation: p.rot });
+  var cv = document.createElement('canvas'); cv.width = Math.round(bw * k); cv.height = Math.round(bh * k);
+  var cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: cx, viewport: vp, transform: [1, 0, 0, 1, -b.l * k, -b.t * k], intent: 'print' }).promise;
+  try { page.cleanup(); } catch (e) { /* ignore */ }
+  var vals = await auDecode(cv, { mode: 'all', zxMode: '2d', rots: [0], windows: AU_WIN_LABEL, firstOnly: true, maxSide: 1800 });
+  cv.width = 1; cv.height = 1;
+  return vals;
+}
+async function pkLearn(todo, docs) {
+  var id = pk.learnId = (pk.learnId || 0) + 1, st = $('#pkLearn');
+  function free() { (docs || []).forEach(function (f) { try { f.doc.destroy(); } catch (e) { /* ignore */ } }); }
+  if (!todo.length) { free(); return; }
+  pk.learning = true;
+  for (var i = 0; i < todo.length; i++) {
+    if (pk.learnId !== id || pk.labels.indexOf(todo[i].L) < 0) { if (pk.learnId !== id) break; continue; }
+    if (st) { st.hidden = false; st.textContent = '\u23F3 Reading the QR codes on your labels (for scanning from a distance): ' + i + ' / ' + todo.length + ' \u2014 you can start picking.'; }
+    try { todo[i].L.bc = auLearnTokens(await pkReadLabel(todo[i].f, todo[i].p)); todo[i].L.lr = true; } catch (e) { console.warn(e); }
+    await tick();
+  }
+  free();
+  if (pk.learnId !== id) return;
+  var cnt = {};
+  pk.labels.forEach(function (L) { (L.bc || []).forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); });
+  pk.labels.forEach(function (L) { L.bc = (L.bc || []).filter(function (t) { return cnt[t] === 1; }); });
+  pk.learning = false; if (st) { st.hidden = true; st.textContent = ''; }
+  pkSave();
+}
 /* ---------- scanning ---------- */
 function pkParseBox(raw) {
   var s = String(raw || '').trim().toUpperCase(), m = s.match(/^CV-BOX-(\d{1,3})(?:-(FK|MS))?$/);
@@ -5241,8 +5281,8 @@ function pkOnCode(raw, src) {
   raw = String(raw || '').trim(); if (!raw) return;
   pkTouch();
   var b = pkParseBox(raw);
-  if (b) { pkShowBox(b.box, b.mk, true); return; }
-  pkShowLabel(raw);
+  if (b) { pk.lastHit = Date.now(); pkShowBox(b.box, b.mk, true); return; }
+  pkShowLabel(raw, src);
 }
 function pkFindLabels(raw) {
   var r = matchScannedCode(raw, pk.labels);
@@ -5268,7 +5308,7 @@ function pkBig(kind, html, pop) {
 }
 function pkShowMsg(kind, title, line) { pk.cur = ''; pkBig(kind, '<div class="pkb-t">' + esc(title) + '</div>' + (line ? '<div class="pkb-l">' + esc(line) + '</div>' : '')); }
 function pkMkPill(mk) { var M = PK_MK[mk]; return M ? '<span class="pk-mk" style="--c:' + M.c + '">' + M.en + '</span>' : ''; }
-function pkShowBox(n, mk, speak) {
+function pkShowBox(n, mk, speak, isNext) {
   var B = pkBoxById(n), T = pkTasks(), hi = pkVoice() === 'hi';
   if (!B) {
     pkShowMsg('bad', 'Box ' + pkPad(n) + ' does not exist', 'Boxes are numbered 01 to ' + pkPad(CV_BOXES[CV_BOXES.length - 1].box) + '.'); pkBeep('bad');
@@ -5308,18 +5348,30 @@ function pkShowBox(n, mk, speak) {
     sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ': \u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964');
   });
   pk.cur = 'b' + n + '|' + (mk || '');
-  pkBig(anyNeed ? 'need' : (allNone ? 'none' : 'done'), '<div class="pkb-box"><small>BOX</small><b>' + pkPad(n) + '</b></div><div class="pkb-name">' + esc(B.name) + '</div>' + rows,
-    '<div class="pp-h"><span>BOX</span><b>' + pkPad(n) + '</b><i>' + esc(B.short) + '</i></div>' + rows);
+  var nx = isNext && anyNeed ? '<div class="pkb-k">&#10145;&#65039; Next box <button type="button" class="btn sm" data-pk="undo">&#8630; Undo last Picked</button></div>' : '';
+  if (nx) { sayEn.unshift('Next.'); sayHi.unshift('\u0905\u0917\u0932\u093E\u0964'); }
+  pkBig(anyNeed ? 'need' : (allNone ? 'none' : 'done'), nx + '<div class="pkb-box"><small>BOX</small><b>' + pkPad(n) + '</b></div><div class="pkb-name">' + esc(B.name) + '</div>' + rows,
+    nx + '<div class="pp-h"><span>BOX</span><b>' + pkPad(n) + '</b><i>' + esc(B.short) + '</i></div>' + rows);
   if (speak) { pkBeep(anyNeed ? 'ok' : 'bad'); cvSpeak(sayEn.join(' '), sayHi.join(' ')); }
 }
-function pkShowLabel(raw) {
+function pkShowLabel(raw, src) {
   var list = pkFindLabels(raw);
+  if (!list.length && pk.learning) { pkShowMsg('warn', 'One moment\u2026', 'Still reading the QR codes on your labels. Scan again in a few seconds.'); return; }
+  if (!list.length && src === 'camera') {
+    /* camera only: a stray misread (tiny or blurred bars) must not raise "Not found". Stay quiet right after a good read,
+       and show it only when the same unknown code is read twice in a row */
+    var now = Date.now(); delete pk.seen[raw];
+    if (now - (pk.lastHit || 0) < 8000) return;
+    if (!pk.unk || pk.unk.raw !== raw || now - pk.unk.at > 6000) { pk.unk = { raw: raw, at: now }; return; }
+    pk.unk = null; pk.seen[raw] = { at: now, last: now };
+  }
   if (!list.length) {
     pkShowMsg('bad', 'Not found', 'This is not a box QR and not a label in today\u2019s PDFs. Check the sticker or the parcel.'); pkBeep('bad');
     cvSpeak('Not found in today\u2019s list.', '\u092F\u0939 \u0906\u091C \u0915\u0940 \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964');
     return;
   }
   if (list.length > 1) { pkShowMsg('warn', list.length + ' labels match', 'Type more digits of the AWB or order number.'); pkBeep('bad'); return; }
+  pk.lastHit = Date.now();
   var L = list[0], boxes = [], html = '', en = [], hi = [], lines = pkMergeLines(L);
   lines.forEach(function (l) {
     if (l.box && L.mk) {
@@ -5356,10 +5408,13 @@ function pkPick(k) {
   pkBeep('ok'); pkSave();
   var before = pk.allDone; pkRender();
   if (/^b/.test(k)) {
-    var m = k.match(/^b(\d+)-(fk|ms)$/); if (m && pk.cur.indexOf('b' + m[1] + '|') === 0) pkShowBox(parseInt(m[1], 10), pk.cur.split('|')[1], false);
-    var T2 = pkTasks(), c2 = pkCounts(T2);
-    if (!c2.boxesLeft && c2.itemsLeft && T.boxes.filter(function (x) { return !x.done; }).length) { setTimeout(function () { pkAnnounceItem(true); }, 700); }
-    var cp = $('#pkCamPop'); if (cp && !cp.hidden) { clearTimeout(pk.popT); pk.popT = setTimeout(function () { cp.hidden = true; }, 1300); }
+    /* move on by itself: the rest of this box (other marketplace) if any, else the next box, else the items without a box */
+    var m = k.match(/^b(\d+)-(fk|ms)$/), T2 = pkTasks(), c2 = pkCounts(T2), open = T2.boxes.filter(function (x) { return !x.done; });
+    var same = m && pk.cur.indexOf('b' + m[1] + '|') === 0 && !pk.cur.split('|')[1] ? open.filter(function (x) { return x.box === +m[1]; })[0] : null;
+    clearTimeout(pk.nextT);
+    if (same) pkShowBox(same.box, '', false);
+    else if (open.length) { pkBig('done', '<div class="pkb-t">&#10003; Picked</div>'); pk.nextT = setTimeout(function () { var n = pkTasks().boxes.filter(function (x) { return !x.done; })[0]; if (n) pkShowBox(n.box, n.mk, true, true); }, 650); }
+    else if (c2.itemsLeft) { pkBig('done', '<div class="pkb-t">&#10003; All boxes are picked</div><div class="pkb-l">Now the items without a box.</div>'); pk.nextT = setTimeout(function () { pkAnnounceItem(true); }, 650); }
   } else if (!pkAnnounceItem(false)) { var cq = $('#pkCamPop'); if (cq) { clearTimeout(pk.popT); cq.hidden = true; } }
   if (!before && pk.allDone) pkCelebrate();
 }
@@ -5368,7 +5423,7 @@ function pkUndo(k) {
   if (!k) { toast('Nothing to undo.'); return; }
   delete pk.picked[k]; pk.allDone = false; pkSave(); pkRender();
   var m = k.match(/^b(\d+)-(fk|ms)$/);
-  if (m && pk.cur.indexOf('b' + m[1] + '|') === 0) pkShowBox(parseInt(m[1], 10), pk.cur.split('|')[1], false);
+  if (m) { clearTimeout(pk.nextT); pkShowBox(parseInt(m[1], 10), m[2], false); }
   toast('Undone.');
 }
 function pkLater(k) { pk.later[k] = 1; pkSave(); pkRender(); pkAnnounceItem(false); }
@@ -5405,7 +5460,7 @@ function pkPlaceholder() {
 }
 function pkFocus() { var i = $('#pkInput'); if (i && window.matchMedia('(pointer:fine)').matches) { try { i.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
 function pkWipe(silent) {
-  pkCamStop();
+  pkCamStop(); pk.learnId = (pk.learnId || 0) + 1; pk.learning = false; var ls = $('#pkLearn'); if (ls) ls.hidden = true;
   pk.labels = []; pk.picked = {}; pk.later = {}; pk.hist = []; pk.files = []; pk.fileNames = []; pk.allDone = false; pk.date = ''; pk.cur = '';
   pkSave(); pkBig('', ''); pkRender();
   if (!silent) toast('Picking list cleared.');
@@ -5481,38 +5536,96 @@ function pkRender() {
 }
 
 /* ---------- camera (same reader as Audit & Scan) ---------- */
-function pkCamUi(on) { $('#pkCamStart').hidden = on; $('#pkCamStop').hidden = !on; }
+function pkCamUi(on) {
+  $('#pkCamStart').hidden = on; $('#pkCamStop').hidden = !on; $('#pkCamTools').hidden = !on;
+  $('#pkCamSwitch').hidden = !on || !(pk.camDevs && pk.camDevs.length > 1);
+}
 function pkCamBanner(t) { var b = $('#pkCamBanner'); $('#pkCamBox').hidden = false; $('#pkCamBox').classList.add('nocam'); b.hidden = false; b.textContent = t; }
 function pkCamStop() {
   var cam = pk.cam; pk.cam = null;
   if (cam) { cam.dead = true; clearTimeout(cam.timer); if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ignore */ } }); }
-  var v = $('#pkVideo'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; }
+  var v = $('#pkVideo'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; v.style.transform = ''; }
   var box = $('#pkCamBox'); if (box) { box.hidden = true; box.classList.remove('nocam'); }
   var b = $('#pkCamBanner'); if (b) { b.hidden = true; b.textContent = ''; }
+  var tb = $('#pkTorch'); if (tb) { tb.hidden = true; tb.classList.remove('on'); }
+  var ci = $('#pkCamInfo'); if (ci) ci.textContent = '';
   if ($('#pkCamStart')) pkCamUi(false);
 }
-function pkCamStart() {
+/* same camera as Audit & Scan: best lens, autofocus, fast native scanner, torch, zoom, switch camera */
+function pkCamStart(deviceId) {
   var md = navigator.mediaDevices;
   if (pk.cam) return;
   if (au.cam) auCamStop();
   if (!window.isSecureContext || !md || !md.getUserMedia) { pkCamBanner(IS_FILE ? AU_FILE_MSG : '\uD83D\uDD12 The live camera needs the https:// app. Use \u201C\uD83D\uDCF8 Snap & Scan\u201D instead.'); return; }
-  var saved = ''; try { saved = localStorage.getItem(AU_CAMDEV_KEY) || ''; } catch (e) { /* ignore */ }
-  var tiers = auCamTiers(saved), ti = 0, first;
+  if (deviceId === undefined) { try { deviceId = localStorage.getItem(AU_CAMDEV_KEY) || ''; } catch (e) { deviceId = ''; } }
+  var tiers = auCamTiers(deviceId), ti = 0, first;
   try { first = md.getUserMedia(tiers[0]); } catch (e) { first = Promise.reject(e); }
-  var cam = pk.cam = { stream: null, timer: 0, busy: false, dead: false, n: 0 }, vid = $('#pkVideo');
-  $('#pkCamBanner').hidden = true; $('#pkCamBox').classList.remove('nocam'); $('#pkCamBox').hidden = false; pkCamUi(true);
+  var cam = pk.cam = { stream: null, track: null, timer: 0, busy: false, dead: false, n: 0, torch: false, hasTorch: false, hwZoom: null, zoom: 1, native: false, deviceId: deviceId || '' }, vid = $('#pkVideo');
+  $('#pkCamBanner').hidden = true; $('#pkCamBox').classList.remove('nocam'); $('#pkCamBox').hidden = false; $('#pkCamInfo').textContent = 'Starting camera\u2026'; pkCamUi(true); $('#pkCamTools').hidden = true;
   function retry(e) { var n = e && e.name; if (cam.dead || n === 'NotAllowedError' || n === 'SecurityError' || ++ti >= tiers.length) throw e; return md.getUserMedia(tiers[ti]).catch(retry); }
   first.catch(retry).then(function (st) {
     if (cam.dead || pk.cam !== cam) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
-    cam.stream = st; vid.muted = true; vid.playsInline = true; vid.srcObject = st;
+    cam.stream = st; cam.track = st.getVideoTracks()[0]; vid.muted = true; vid.playsInline = true; vid.srcObject = st;
     var bx = $('#pkCamBox'); if (bx && bx.scrollIntoView) bx.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return Promise.resolve(vid.play()).catch(function () { /* autoplay */ }).then(function () { pkCamLoop(cam); });
+    return Promise.resolve(vid.play()).catch(function () { /* autoplay */ }).then(function () { return pkCamSetup(cam); });
   }).catch(function (e) {
-    cam.dead = true; if (pk.cam === cam) pk.cam = null;
+    cam.dead = true; if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (x) { /* ignore */ } });
+    if (pk.cam === cam) pk.cam = null;
     var n = e && e.name;
-    pkCamBanner(n === 'NotAllowedError' || n === 'SecurityError' ? '\uD83D\uDEAB Camera permission is blocked. Allow the camera for this site, then tap Start Camera again.' : '\uD83D\uDCF7 The camera could not start' + (n ? ' (' + n + ')' : '') + '. Tap \u201C\uD83D\uDCF8 Snap & Scan\u201D instead.');
+    pkCamBanner(n === 'NotAllowedError' || n === 'SecurityError' ? '\uD83D\uDEAB Camera permission is blocked. Allow the camera for this site, then tap Start Camera again.' :
+      n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError' ? '\uD83D\uDCF7 The camera is busy in another app. Close it and tap Start Camera again.' :
+      '\uD83D\uDCF7 The camera could not start' + (n ? ' (' + n + ')' : '') + '. Tap \u201C\uD83D\uDCF8 Snap & Scan\u201D instead.');
     pkCamUi(false);
   });
+}
+async function pkCamSetup(cam) {
+  if (pk.cam !== cam) return;
+  var track = cam.track, caps = {}, set = {};
+  try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { caps = {}; }
+  if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) { try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { /* optional */ } }
+  try { set = track.getSettings ? track.getSettings() : {}; } catch (e) { set = {}; }
+  cam.deviceId = set.deviceId || cam.deviceId;
+  if (cam.deviceId) { try { localStorage.setItem(AU_CAMDEV_KEY, cam.deviceId); } catch (e) { /* ignore */ } }
+  cam.hasTorch = !!caps.torch;
+  var tb = $('#pkTorch'); tb.hidden = !cam.hasTorch; tb.classList.remove('on'); tb.textContent = '\uD83D\uDD26 Torch';
+  cam.hwZoom = (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > (caps.zoom.min || 1)) ? caps.zoom : null;
+  cam.zoom = 1; $('#pkVideo').style.transform = '';
+  pkZoomPills(cam);
+  cam.native = !!(await auGetDet('all'));
+  try { var devs = await navigator.mediaDevices.enumerateDevices(); pk.camDevs = devs.filter(function (d) { return d.kind === 'videoinput'; }); } catch (e) { pk.camDevs = []; }
+  if (pk.cam !== cam) return;
+  pkCamUi(true); pkCamInfo(cam); pkCamLoop(cam);
+}
+function pkZoomPills(cam) {
+  var opts = [1, 1.5, 2]; if (cam.hwZoom && cam.hwZoom.max >= 3) opts.push(3);
+  $('#pkZoom').innerHTML = opts.map(function (z) { return '<button type="button" class="cam-btn' + (Math.abs(z - cam.zoom) < 0.01 ? ' on' : '') + '" data-z="' + z + '">' + z.toFixed(1) + 'x</button>'; }).join('');
+}
+async function pkSetZoom(z) {
+  var cam = pk.cam; if (!cam || !isFinite(z)) return;
+  cam.zoom = z; var vid = $('#pkVideo');
+  if (cam.hwZoom) { var v = Math.max(cam.hwZoom.min || 1, Math.min(cam.hwZoom.max, z)); try { await cam.track.applyConstraints({ advanced: [{ zoom: v }] }); vid.style.transform = ''; } catch (e) { cam.hwZoom = null; } }
+  if (!cam.hwZoom) vid.style.transform = z > 1 ? 'scale(' + z + ')' : '';
+  pkZoomPills(cam); pkCamInfo(cam);
+}
+function pkCamInfo(cam) {
+  var s = {}; try { s = cam.track.getSettings(); } catch (e) { s = {}; }
+  var lbl = ''; (pk.camDevs || []).forEach(function (d) { if (d.deviceId === s.deviceId) lbl = d.label || ''; });
+  lbl = lbl.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 30);
+  $('#pkCamInfo').textContent = [lbl, s.width && s.height ? s.width + '\u00d7' + s.height : '', cam.native ? 'Fast native scanner' : 'ZXing scanner', cam.zoom > 1 ? cam.zoom.toFixed(1) + 'x' + (cam.hwZoom ? '' : ' digital') : ''].filter(Boolean).join(' \u00b7 ');
+}
+async function pkToggleTorch() {
+  var cam = pk.cam; if (!cam || !cam.hasTorch) return;
+  var on = !cam.torch, b = $('#pkTorch');
+  try { await cam.track.applyConstraints({ advanced: [{ torch: on }] }); cam.torch = on; b.classList.toggle('on', on); b.textContent = on ? '\uD83D\uDD26 Torch ON' : '\uD83D\uDD26 Torch'; }
+  catch (e) { toast('This camera did not allow the torch.', 'err'); }
+}
+function pkCamSwitch() {
+  var devs = pk.camDevs || [], cur = pk.cam ? pk.cam.deviceId : '';
+  if (devs.length < 2) { toast('Only one camera was found on this device.'); return; }
+  var i = -1; devs.forEach(function (d, k) { if (d.deviceId === cur) i = k; });
+  var ni = (i + 1) % devs.length, next = devs[ni];
+  pkCamStop(); pkCamStart(next.deviceId);
+  toast('Camera: ' + (next.label || ('camera ' + (ni + 1))));
 }
 function pkCamLoop(cam) {
   async function go() {
@@ -5521,7 +5634,7 @@ function pkCamLoop(cam) {
     if (!document.hidden && vid.readyState >= 2 && vid.videoWidth && !cam.busy && !pk.busy) {
       cam.busy = true;
       try {
-        var vals = await auDecode(vid, { mode: 'all', rots: [(cam.n++ % 2) ? 90 : 0], video: true, firstOnly: true, maxSide: 1280 });
+        var vals = await auDecode(vid, { mode: 'all', rots: [(cam.n++ % 2) ? 90 : 0], video: true, firstOnly: true, maxSide: cam.native ? 1600 : 960, crop: auCamCrop(cam) });
         if (pk.cam === cam && vals.length) {
           var raw = vals[0].raw, now = Date.now();
           /* same rule as Audit: a code is read once; it counts again only 10 s later and after it left the view (3 s unseen). Other codes are read at once. */
@@ -5532,9 +5645,9 @@ function pkCamLoop(cam) {
       } catch (e) { console.warn(e); }
       cam.busy = false;
     }
-    if (pk.cam === cam) cam.timer = setTimeout(go, 110);
+    if (pk.cam === cam) cam.timer = setTimeout(go, cam.native ? 60 : 120);
   }
-  cam.timer = setTimeout(go, 250);
+  cam.timer = setTimeout(go, 200);
 }
 async function pkPhoto(file) {
   if (!file) return;
@@ -5635,7 +5748,10 @@ async function pkToAudit() {
   drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) pkAddFiles(e.dataTransfer.files); });
   fin.addEventListener('change', function () { if (fin.files.length) pkAddFiles(fin.files); fin.value = ''; });
   pkPlaceholder(); try { window.matchMedia('(max-width: 560px)').addEventListener('change', pkPlaceholder); } catch (e) { /* older browsers */ }
-  $('#pkCamStart').addEventListener('click', pkCamStart);
+  $('#pkCamStart').addEventListener('click', function () { pkCamStart(); });
+  $('#pkCamSwitch').addEventListener('click', pkCamSwitch);
+  $('#pkTorch').addEventListener('click', pkToggleTorch);
+  $('#pkZoom').addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (b) pkSetZoom(parseFloat(b.getAttribute('data-z'))); });
   $('#pkCamStop').addEventListener('click', pkCamStop);
   $('#pkPhotoBtn').addEventListener('click', function () { $('#pkPhoto').click(); });
   $('#pkPhoto').addEventListener('change', function () { var f = this.files[0]; this.value = ''; pkPhoto(f); });
