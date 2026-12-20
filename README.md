@@ -11,6 +11,10 @@ There are 22 files in ONE folder, with no sub-folders. Keep it that way.
 5. Open the site on your phone. A "New version ready - Reload" message will come; tap Reload.
 
 ## 2. What is new
+v9.8: Link devices. Link the PC and phones once (the link button at the top). Labels cropped on the PC then reach
+Box Picking and Audit & Scan on the phones by themselves. Dispatch done clears the list on all devices; otherwise it is
+removed 5 hours after it was sent. Audit list: newest scans on top. One-time cloud setup: see FIREBASE-LINK-SETUP.txt.
+
 v9.1: centred section headings with icons (Crop, Audit & scan, How it works, Questions), neater FAQ, tidier phone buttons and filters, PC settings panel scrolls on its own.
 
 v9:

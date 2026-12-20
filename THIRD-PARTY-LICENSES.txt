@@ -30,6 +30,10 @@ inside these files keep the notices printed at the top of each file.
    Copyright 2017 IBM Corp.
    Licence: SIL Open Font License 1.1 (text C)
 
+7. Firebase JavaScript SDK (loaded from www.gstatic.com only when Link devices is used)
+   Copyright Google LLC - https://github.com/firebase/firebase-js-sdk
+   Licence: Apache License 2.0 (text A)
+
 Trademarks: Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra are trademarks
 of their respective owners. This app is an independent tool and is not
 affiliated with, endorsed by or sponsored by any of them.

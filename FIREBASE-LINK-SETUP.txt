@@ -1,0 +1,49 @@
+LINK DEVICES - ONE-TIME CLOUD SETUP (about 3 minutes, free)
+============================================================
+"Link devices" uses the same free Firebase project as your HisaabKitaab app
+(khatabook-a6a11). You only add one rule. Nothing else changes for HisaabKitaab.
+
+1. On the PC open https://console.firebase.google.com and sign in with the same Google
+   account you used for HisaabKitaab.
+2. Open the project "khatabook-a6a11".
+3. Left menu > Build > Firestore Database > "Rules" tab.
+4. Select everything in the box, delete it, and paste ALL of the text below.
+   (The first part is the old HisaabKitaab rule. Keep it, or HisaabKitaab sync stops.)
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /cvlink/{room} {
+      allow get: if room.size() == 22 || room.size() == 23;
+      allow create, update: if (room.size() == 22 || room.size() == 23)
+        && request.resource.data.keys().hasOnly(['v', 'u', 'b', 's', 'dv', 'z']);
+    }
+  }
+}
+
+5. Click "Publish". Done.
+
+HOW TO USE (Hinglish)
+---------------------
+Pehli baar (har phone ke liye sirf ek baar):
+  - PC par app kholo > upar link button (zanjeer) > "This is the PC". Ek QR aayega.
+  - Phone par app kholo > link button > "This is a phone" > PC screen ka QR scan karo.
+Roz:
+  - PC par PDF upload karke crop karo, jaise roz karte ho. List apne aap phone par
+    Box Picking aur Audit & Scan me aa jaayegi.
+  - Audit ke baad "Dispatch done" dabao: sab devices se list hat jaayegi.
+    Dabana bhool gaye to list 5 ghante baad apne aap hat jaati hai.
+Dikkat ho to:
+  - Link button > "Get the list again", ya "Link again" (QR dobara scan karo).
+  - PDF ko haath se upload karna hamesha chalta rahega.
+  - Staff ka phone hatana ho: PC par link button > us phone ke saamne "Remove".
+    Poori safety ke liye uske baad "Reset link" dabao aur apne phones ka QR dobara scan karo.
+
+PRIVACY
+  Cloud par sirf order no., AWB, SKU, product, size aur quantity jaate hain - customer ka
+  naam, phone ya address kabhi nahi. Ye bhi ek taale (key) me band rehte hain jo sirf QR ke
+  andar hai, isliye Firebase/Google bhi inhe padh nahi sakta.
+  If the link button shows a red dot and "Cloud not set up", step 4-5 above was not done.
