@@ -1446,7 +1446,7 @@ html,body{overflow-x:clip}
       </div>
     </div>
     <div id="pkMulti" class="card pk-multi" hidden data-reset-hidden>
-      <h3>&#9888;&#65039; Pack 2+ in these parcels</h3>
+      <h3>&#9888;&#65039; Parcels with more than 1 product</h3>
       <ul id="pkMultiL" data-dynamic></ul>
     </div>
     <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
@@ -1608,9 +1608,10 @@ html,body{overflow-x:clip}
 
 <footer class="foot">
   <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">9.3</span><br>
-  Runs fully on your device &middot; no uploads, no accounts, no watermark.<br>
+  Label PDFs stay on your device &middot; no accounts, no watermark.<br>
   <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span><br>
-  <button type="button" id="btnLegal" class="legal-link">&#9878;&#65039; Privacy, terms &amp; licences</button>
+  <button type="button" id="btnLegal" class="legal-link">&#9878;&#65039; Privacy, terms &amp; licences</button><br>
+  <span class="foot-c">&copy; 2026 Pranshu Layek. All rights reserved.</span>
   <div class="thanks"><span class="ty-heart" aria-hidden="true">&#10084;&#65039;</span><span class="ty-txt">Special thanks to <b>Pranshu Layek</b> for making this possible</span></div>
 </footer>
 
@@ -1857,7 +1858,7 @@ function cvLegal() {
     '<h4>Trademarks</h4><p>Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra are trademarks of their owners. This is an independent tool, not affiliated with, endorsed or sponsored by any of them. Their names are used only to say which labels the app can read.</p>' +
     '<h4>Open-source licences</h4><ul><li>pdf.js &mdash; Mozilla Foundation, Apache License 2.0</li><li>pdf-lib &mdash; Andrew Dillon, MIT License</li><li>ZXing for JavaScript &mdash; ZXing authors, Apache License 2.0</li><li>Firebase JavaScript SDK (used only for Link devices) &mdash; Google LLC, Apache License 2.0</li><li>Fonts: Bricolage Grotesque, Instrument Sans, IBM Plex Mono &mdash; SIL Open Font License 1.1</li></ul>' +
     '<p><a href="THIRD-PARTY-LICENSES.txt" target="_blank" rel="noopener">Read the full licence texts</a></p>' +
-    '<p class="legal-c">&copy; ' + new Date().getFullYear() + ' Clothing Vision. Label Cropper &amp; Dispatch Scanner v' + APP_VERSION + '.</p></div>', 'Close', null);
+    '<p class="legal-c">&copy; ' + new Date().getFullYear() + ' Pranshu Layek. All rights reserved.<br>Clothing Vision Label Cropper &amp; Dispatch Scanner v' + APP_VERSION + '. See LICENSE.txt.</p></div>', 'Close', null);
 }
 (function () { var b = document.getElementById('btnLegal'); if (b) b.addEventListener('click', cvLegal); })();
 function registerSW() {
@@ -3359,6 +3360,17 @@ function computeGroups(selIn) {
     // a label that prints a cut-off product name still belongs with the full name
     if (keys[i].length >= 18 && keys[j].indexOf(keys[i]) === 0 && keys[j].length - keys[i].length <= 4) parent[find(keys[j])] = find(keys[i]);
   }
+  /* same socks box + same marketplace = same product, even if an older label prints the listing name a little differently */
+  var kbx = {};
+  keys.forEach(function (k) {
+    var b = '', ok = true;
+    info[k].pages.forEach(function (p) {
+      var L = []; try { L = pkLines(p); } catch (e) { L = []; }
+      var x = L.length && L.every(function (l) { return l.box && l.box === L[0].box; }) ? L[0].box + '|' + pkMkOf(p.brand) : '';
+      if (!x || (b && b !== x)) ok = false; if (!b) b = x;
+    });
+    if (ok && b) { if (kbx[b]) parent[find(k)] = find(kbx[b]); else kbx[b] = k; }
+  });
   var cl = {};
   keys.forEach(function (k) {
     var r = find(k);
@@ -3460,7 +3472,7 @@ function renderGroups() {
     html += '<div class="gcard' + (g.unknown ? ' unk' : '') + '" data-g="' + i + '">' +
       '<div class="gc-top"><input class="gp-name" data-key="' + esc(g.keys[0]) + '" maxlength="40" value="' + esc(g.name) + '" aria-label="Product name"><span class="gc-count"><b>' + g.pages.length + '</b> label' + (g.pages.length > 1 ? 's' : '') + '</span></div>' +
       '<div class="gc-body"><div class="gc-info"><div class="gc-brands">' + brandBadges(g) + '</div>' +
-      '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' + (g.multi ? '<div class="cv-multi sm">&#9888;&#65039; Pack 2+ in: ' + g.pages.filter(function (p) { return (p.meta.qty || 1) > 1; }).slice(0, 4).map(function (p) { return esc(p.meta.awb || p.meta.orderId || 'page ' + p.pageNum) + ' &times;' + p.meta.qty; }).join(', ') + (g.multi > 4 ? ' +' + (g.multi - 4) + ' more' : '') + '</div>' : '') +
+      '<div class="gc-meta">' + g.units + ' unit' + (g.units > 1 ? 's' : '') + vtxt + '</div>' + (g.multi ? '<div class="cv-multi sm">' + g.pages.filter(function (p) { return (p.meta.qty || 1) > 1; }).slice(0, 4).map(function (p) { return '&#9888;&#65039; Pack <b>' + p.meta.qty + ' products</b> in parcel ' + esc(p.meta.awb || p.meta.orderId || 'page ' + p.pageNum); }).join('<br>') + (g.multi > 4 ? '<br>+ ' + (g.multi - 4) + ' more parcel' + (g.multi - 4 > 1 ? 's' : '') + ' with more than 1 product' : '') + '</div>' : '') +
       '<div class="gc-file">' + esc(names[i]) + '</div></div>' +
       (g.box ? '<div class="gc-box' + (g.boxes.length > 1 ? ' multi' : '') + '" title="Socks box ' + g.boxes.join(' + ') + '"><small>BOX</small>' + g.boxes.map(pkPad).join('+') + '<i>' + g.pages.length + ' label' + (g.pages.length > 1 ? 's' : '') + '</i></div>' : '') + '</div>' +
       (vv.length > 1 ? '<details class="gc-var"><summary>Matched ' + vv.length + ' name versions</summary><ul>' + vv.map(function (v) { return '<li>' + esc(v.slice(0, 90)) + '</li>'; }).join('') + '</ul></details>'
@@ -5181,7 +5193,7 @@ function pkTasks() {
       if (l.box && L.mk) {
         var k = 'b' + l.box + '-' + L.mk;
         if (!boxes[k]) boxes[k] = { k: k, box: l.box, mk: L.mk, qty: 0, orders: 0, multi: 0, mids: [] };
-        boxes[k].qty += l.qty; boxes[k].orders++; if (l.qty > 1) { boxes[k].multi++; boxes[k].mids.push((L.awb || L.orderId) + ' \u00d7' + l.qty); }
+        boxes[k].qty += l.qty; boxes[k].orders++; if (l.qty > 1) { boxes[k].multi++; boxes[k].mids.push('Pack ' + l.qty + ' products in parcel ' + (L.awb || L.orderId)); }
       } else {
         var ik = 'i|' + normName(l.name) + '|' + l.size.toUpperCase();
         if (!items[ik]) { items[ik] = { k: ik, name: l.name, size: l.size, qty: 0, orders: 0, mks: {} }; order.push(ik); }
@@ -5399,7 +5411,7 @@ function pkShowBox(n, mk, speak, isNext) {
     var more = t.got > 0;
     rows += '<div class="pkb-row need">' + pkMkPill(m) + '<div class="pkb-q"><b>' + t.left + '</b><span>Pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) +
       '<i>' + (hi ? '\u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F' : 'for ' + t.orders + ' order' + (t.orders > 1 ? 's' : '')) + '</i></span></div>' +
-      (t.multi ? '<div class="cv-multi">&#9888;&#65039; ' + t.multi + ' parcel' + (t.multi > 1 ? 's need' : ' needs') + ' 2+: ' + esc(t.mids.slice(0, 3).join(', ')) + (t.multi > 3 ? ' +' + (t.multi - 3) + ' more' : '') + '</div>' : '') +
+      (t.multi ? '<div class="cv-multi">' + t.mids.slice(0, 3).map(function (m) { return '&#9888;&#65039; ' + esc(m); }).join('<br>') + (t.multi > 3 ? '<br>+ ' + (t.multi - 3) + ' more parcel' + (t.multi - 3 > 1 ? 's' : '') + ' with more than 1 product' : '') + '</div>' : '') +
       '<button type="button" class="btn pri big" data-pk="pick" data-k="' + t.k + '">&#10003; Picked</button></div>';
     sayEn.push('Box ' + n + ', ' + M.en + ': pick up ' + t.left + (more ? ' more ' : ' ') + pkProdWord(t.left) + '.');
     sayHi.push('\u092C\u0949\u0915\u094D\u0938 ' + n + ', ' + M.hi + ': \u0907\u0938\u092E\u0947\u0902 \u0938\u0947 ' + t.left + (more ? ' \u0914\u0930' : '') + ' \u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F \u0909\u0920\u093E\u0907\u090F\u0964');
