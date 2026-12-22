@@ -1452,12 +1452,13 @@ html,body{overflow-x:clip}
     <div id="pkDone" class="card pk-done" hidden data-reset-hidden>
       <h3>&#127881; All products are picked</h3>
       <p>Now stick the labels. Not sure which product a label is for? Scan the label above.</p>
+      <button id="pkRestart2" class="btn sm" type="button">&#128260; Pick again from the start</button>
     </div>
     <div class="au-actions pk-act">
       <button id="pkToAudit" class="btn pri big" type="button">&#9989; Labels stuck &mdash; go to Audit &amp; Scan</button>
     </div>
     <p class="hint pk-act-h">The same PDFs open in Audit &amp; Scan, so you do not upload them again.</p>
-    <div class="au-actions"><button id="pkNew" class="btn" type="button">&#128465;&#65039; Clear All / Reset Picking</button></div>
+    <div class="au-actions"><button id="pkRestart" class="btn" type="button">&#128260; Pick again from the start</button><button id="pkNew" class="btn" type="button">&#128465;&#65039; Clear All / Reset Picking</button></div>
   </div>
   <details class="card pk-stk">
     <summary>&#127991;&#65039; Box QR stickers &mdash; print and stick one Flipkart and one Meesho sticker on each box</summary>
@@ -1533,6 +1534,7 @@ html,body{overflow-x:clip}
       <div id="auList" class="au-list" data-dynamic></div>
       <div class="au-actions">
         <button id="auDone" class="btn pri big" type="button">&#9989; All Scans Done &mdash; Check Missing Labels</button>
+        <button id="auRestart" class="btn" type="button">&#128260; Scan again from the start</button>
         <button id="auClear" class="btn" type="button">Clear Resolved Alerts</button>
         <button id="auNewBtn" class="btn" type="button">Start New Dispatch Audit</button>
       </div>
@@ -1564,6 +1566,7 @@ html,body{overflow-x:clip}
       </div>
       <div class="au-actions">
         <button id="auDispatch" class="btn pri big" type="button">&#9989; Dispatch done &mdash; clear today&rsquo;s list</button>
+        <button id="auRestart2" class="btn" type="button">&#128260; Scan again from the start</button>
         <button id="auDCsv" class="btn" type="button">&#11015; Download Audit CSV</button>
         <button id="auNew2" class="btn" type="button">Start New Dispatch Audit</button>
       </div>
@@ -6416,6 +6419,38 @@ function syClose() { syCamStop(); sy.view = ''; $('#syModal').hidden = true; }
     if (!$('#syModal').hidden && !sy.view) syRender();
   }, 60000);
   syStart();
+})();
+
+
+/* ---------- scan / pick again from the start: same list, all marks removed ---------- */
+function auRestart() {
+  if (au.busy) { toast('Please wait for the current scan to finish.'); return; }
+  var n = au.orders.length, done = au.orders.filter(function (o) { return o.scanned; }).length;
+  if (!n) { toast('Nothing to scan again: there is no list in Audit & Scan.'); return; }
+  if (!window.confirm('Scan again from the start?\n\nThe same ' + n + ' labels stay. All ' + done + ' verified marks are removed and the count starts at 0/' + n + (syAuLinked() ? ' on every linked device' : '') + '.')) return;
+  if (done && window.confirm('Download the CSV of this audit first, to keep a record?\n\nOK = Download CSV\nCancel = Skip')) auExportCsv();
+  au.orders.forEach(function (o) { o.scanned = false; o.scannedAt = 0; o.via = ''; o.manual = false; o.n = 0; o.repeated = false; o.rectified = false; o.missingSticked = false; });
+  au.phase = 'scan'; au.filter = 'all'; au.parcelSeen = {}; au.lastParcelAt = 0;
+  if (au.camSeen) Object.keys(au.camSeen).forEach(function (k) { delete au.camSeen[k]; });
+  auTouch(); auSave(); auRender();
+  toast('\uD83D\uDD04 Audit started again: 0/' + n + '. Scan the first label.');
+  var a = $('#audit'); if (a && a.scrollIntoView) a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function pkRestart() {
+  if (pk.busy) { toast('Please wait for the current scan to finish.'); return; }
+  if (!pk.labels.length) { toast('Nothing to pick again: there is no picking list.'); return; }
+  if (!Object.keys(pk.picked).length && !pk.allDone) { toast('Nothing is picked yet. Scan BOX 01 or the first box to start.'); return; }
+  if (!window.confirm('Pick again from the start?\n\nThe same list stays. All picked marks are removed' + (syAuLinked() || (sy.link && sy.link.pkFrom && sy.link.pkFrom === sy.link.bid) ? ' on every linked device' : '') + '.')) return;
+  Object.keys(pk.picked).forEach(function (k) { pk.picked[k] = 0; });
+  pk.later = {}; pk.hist = []; pk.allDone = false; pk.lastUsed = Date.now();
+  pkSave();
+  Object.keys(pk.picked).forEach(function (k) { if (!pk.picked[k]) delete pk.picked[k]; });
+  pkSave(); pkBig('', ''); pkRender();
+  toast('\uD83D\uDD04 Picking started again. Scan the first box.');
+  var m = $('#pkMain'); if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+(function () {
+  [['#auRestart', auRestart], ['#auRestart2', auRestart], ['#pkRestart', pkRestart], ['#pkRestart2', pkRestart]].forEach(function (x) { var b = $(x[0]); if (b) b.addEventListener('click', x[1]); });
 })();
 
 setupModal();
