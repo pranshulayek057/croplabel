@@ -1247,6 +1247,16 @@ html,body{overflow-x:clip}
 @media (max-width:420px){.sy-two{grid-template-columns:1fr}}
 @media (max-width:420px){.top .sy-btn,.top .help-q{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;font-size:15px}.sy-btn::after{right:3px;top:3px}}
 .top .brand>div:not(.logo){min-width:0;overflow:hidden}.top .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.work-bar>span{font-size:15px;line-height:1.4}
+.work-bar .btn{min-height:44px;font-size:15px;padding:0 16px}
+.work-bar,#drop,#pkDrop,#auDrop,#auDoneCard,#auMissing{scroll-margin-top:80px}
+.wb-flash{animation:wbF 1.3s ease}
+@keyframes wbF{30%{box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 45%,transparent)}}
+#btnClear,#auClearAll,#auClearAll2,#pkNew{border:2px solid var(--errbd2);color:var(--errfg2);background:var(--errbg);font-weight:800}
+@media (prefers-reduced-motion:reduce){.wb-flash{animation:none}}
+@media (max-width:520px){.work-bar .btn{flex:1 1 100%}}
+.drop-for{display:table;margin:0 auto 10px;padding:7px 16px;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 3px 10px color-mix(in srgb,var(--pri) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -1296,7 +1306,7 @@ html,body{overflow-x:clip}
 <main class="layout" id="tool">
   <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></span><h2>Crop shipping labels</h2><p class="sec-sub">Drop your marketplace PDFs. Every label is found, cropped right to its border and made ready for your thermal or A4 printer.</p><div class="sec-act"><a class="btn sm" href="#audit">Dispatching today? Audit &amp; scan</a></div></div>
   <section>
-    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload PDF files">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload PDF files"><span class="drop-for" id="dropFor">&#11014;&#65039; Upload PDFs for Cropping</span>
       <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="75" cy="96" rx="58" ry="6"/><g transform="rotate(-12 48 56)"><rect class="pap" x="22" y="18" width="50" height="70" rx="5"/><rect class="mute" x="30" y="28" width="30" height="5" rx="2"/><rect class="mute" x="30" y="38" width="22" height="5" rx="2"/></g><g transform="rotate(10 104 56)"><rect class="pap" x="78" y="18" width="50" height="70" rx="5"/><rect class="mute" x="86" y="28" width="30" height="5" rx="2"/><rect class="mute" x="86" y="38" width="20" height="5" rx="2"/></g><g class="pap top"><rect class="pap" x="48" y="10" width="54" height="78" rx="5"/><rect class="ink" x="56" y="20" width="26" height="6" rx="2"/><rect class="mute" x="56" y="31" width="36" height="5" rx="2"/><path class="ink" d="M56 46h3v18h-3zM62 46h1.5v18h-1.5zM66 46h3v18h-3zM72 46h1.5v18h-1.5zM76 46h4v18h-4zM83 46h1.5v18h-1.5zM87 46h3v18h-3zM92.5 46h1.5v18h-1.5z"/><rect class="mute" x="56" y="70" width="38" height="4" rx="2"/><rect class="mute" x="56" y="78" width="26" height="4" rx="2"/></g><rect class="acc" x="42" y="4" width="66" height="90" rx="8"/><g transform="translate(108 4) rotate(35)"><circle class="ln" cx="6" cy="22" r="5"/><circle class="ln" cx="18" cy="22" r="5"/><path class="ln" d="M9 18L21 0M15 18L3 0"/></g></svg></div>
       <h2>Drop shipping-label PDFs here, or tap to browse</h2>
       <p>Mix Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra files in one batch &mdash; every page is detected separately.</p>
@@ -1308,6 +1318,7 @@ html,body{overflow-x:clip}
       <div class="bar"><i id="progBar"></i></div>
     </div>
 
+    <div id="cropBar" class="work-bar" hidden><span id="cropBarT"></span><button type="button" class="btn warnb" data-wb="#btnClear">&#128465;&#65039; Clear all</button></div>
     <section id="groupsPanel" class="card gp" hidden data-reset-hidden>
       <div class="gp-h">
         <div><h3>Split by product</h3><p>Labels with the same product name are grouped. Each product becomes its own PDF &mdash; no extra pages, no ZIP.</p></div>
@@ -1401,7 +1412,7 @@ html,body{overflow-x:clip}
 <section class="au pk" id="pick">
   <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><h2>Box picking</h2><p class="sec-sub">Upload today&rsquo;s label PDFs. Scan the QR sticker on a socks box and the app says how many products to pick from it. Shirts, kurtas and other items are then shown one by one by name and size.</p><div class="sec-act"><button id="pkClearHdr" class="btn warnb" type="button">&#128465;&#65039; Clear All / Reset Picking</button></div></div>
   <div class="card au-card">
-    <div id="pkDrop" class="drop" tabindex="0" role="button" aria-label="Upload today's label PDFs for box picking">
+    <div id="pkDrop" class="drop" tabindex="0" role="button" aria-label="Upload today's label PDFs for box picking"><span class="drop-for" id="pkDropFor">&#11014;&#65039; Upload PDFs for Box Picking</span>
       <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="75" cy="96" rx="58" ry="6"/><path class="pap" d="M30 40l45-18 45 18v44l-45 14-45-14z"/><path class="ln" d="M30 40l45 16 45-16M75 56v42"/><rect class="pap" x="86" y="62" width="22" height="22" rx="2"/><path class="ln" d="M90 66h6v6h-6zM100 76h4M90 80h4M100 66h4"/></svg></div>
       <h2>Drop today&rsquo;s label PDFs here, or tap to browse</h2>
       <p>Flipkart, Shopsy and Meesho labels are matched to your socks boxes. Every other item is listed by name and size.</p>
@@ -1410,6 +1421,7 @@ html,body{overflow-x:clip}
     <div id="pkProg" hidden data-reset-hidden style="padding-top:12px"><div id="pkProgT" style="font-weight:650">Reading...</div><div class="bar"><i id="pkProgBar"></i></div></div>
   </div>
   <div id="pkMain" hidden data-reset-hidden>
+    <div id="pkBar" class="work-bar" hidden><span id="pkBarT"></span><button type="button" class="btn warnb" data-wb="#pkClearHdr">&#128465;&#65039; Clear all</button></div>
     <p id="pkSum" class="pk-sum" data-dynamic></p>
     <p id="pkLearn" class="pk-learn" hidden data-reset-hidden data-dynamic></p>
     <div id="pkScan" class="card au-scan">
@@ -1475,7 +1487,7 @@ html,body{overflow-x:clip}
 <section class="au" id="audit">
   <div class="sec-h ctr"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg></span><h2>Dispatch audit &amp; scan</h2><p class="sec-sub">Upload the original, uncropped dispatch PDF, then verify every parcel with the live camera, a photo, a USB scanner, or by typing the order number (the last 6&ndash;7 digits are enough). Repeated labels are flagged instantly, any label that was never scanned becomes a ready-to-print cropped PDF, and any single label can be printed again with one tap.</p><div class="sec-act"><button id="auClearHdr" class="btn warnb" type="button">&#128465;&#65039; Clear All / Reset Audit</button></div></div>
   <div class="card au-card">
-    <div id="auDrop" class="drop" tabindex="0" role="button" aria-label="Upload the original dispatch PDF for audit">
+    <div id="auDrop" class="drop" tabindex="0" role="button" aria-label="Upload the original dispatch PDF for audit"><span class="drop-for" id="auDropFor">&#11014;&#65039; Upload the PDF for Audit &amp; Scan</span>
       <div class="big"><svg class="ill" viewBox="0 0 150 104" aria-hidden="true"><ellipse class="soft" cx="72" cy="96" rx="56" ry="6"/><path class="pap" d="M28 38l44-18 44 18v46l-44 14-44-14z"/><path class="ln" d="M28 38l44 16 44-16M72 54v44"/><rect class="pap" x="80" y="58" width="28" height="22" rx="3" transform="skewY(-18) translate(0 30)"/><path class="ink" d="M84 85.5h1.6v10h-1.6zM87 84.5h1v10h-1zM89.5 83.7h2.2v10h-2.2zM93 82.6h1v10h-1zM95.5 81.8h1.8v10h-1.8zM99 80.7h1v10h-1zM101.5 79.9h2v10h-2z" transform="translate(0 -8)"/><circle class="ln" cx="112" cy="30" r="15"/><path class="ln" d="M123 41l12 12" style="stroke-width:5"/><circle class="okf" cx="112" cy="30" r="9"/><path d="M107.5 30l3 3 6-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h2 id="auDropT">Drop the original, uncropped dispatch PDF(s) here, or tap to browse</h2>
       <p id="auDropP">Flipkart, Shopsy, Meesho/Valmo, Amazon, Myntra &mdash; several PDFs are merged into one audit. Invoice-only pages are skipped automatically.</p>
@@ -1484,6 +1496,7 @@ html,body{overflow-x:clip}
     <div id="auProg" hidden data-reset-hidden style="padding-top:12px"><div id="auProgT" style="font-weight:650">Reading...</div><div class="bar"><i id="auProgBar"></i></div></div>
   </div>
   <div id="auMain" hidden data-reset-hidden>
+    <div id="auBar" class="work-bar" hidden><span id="auBarT"></span><button type="button" class="btn warnb" data-wb="#auClearHdr">&#128465;&#65039; Clear all</button></div>
     <div id="auRestore" class="au-note warn" hidden data-reset-hidden data-dynamic></div>
     <div id="auTotals" class="au-tot" data-dynamic></div>
     <div id="auSkipNote" class="au-note" hidden data-reset-hidden data-dynamic></div>
@@ -1717,7 +1730,7 @@ html,body{overflow-x:clip}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.8';
+var APP_VERSION = '9.9';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1825,11 +1838,12 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#128279; <b>Link devices</b>: link your PC and phones once (tap &#128279; at the top). After that, labels cropped on the PC reach <b>Box Picking</b> and <b>Audit &amp; Scan</b> on the phones by themselves &mdash; no more sending PDFs on WhatsApp.',
-  '&#128274; The list is locked with a key that stays inside the link QR. Customer names, phone numbers and addresses are never sent.',
-  '&#9989; New <b>Dispatch done</b> button after the audit: it clears today&rsquo;s list on every linked device. A list from the PC is also removed 5 hours after it was sent.',
-  '&#128269; Audit list: the newest scans move to the top, duplicates first, and parcels not scanned yet stay below.',
-  '&#128228; Uploading PDFs by hand works as before.'
+  '&#128260; <b>Updates now install by themselves.</b> The app waits until you are not in the middle of a task, updates, and then shows what changed.',
+  '&#129517; Tapping <b>Crop</b>, <b>Box Picking</b> or <b>Audit &amp; Scan</b> takes you straight to its upload box, or to the work you are doing there.',
+  '&#128465;&#65039; Each section now shows what is loaded, with a clear <b>Clear all</b> button at the top.',
+  '&#128257; <b>Scan again from the start</b> (Audit) and <b>Pick again from the start</b> (Box Picking): the same list, and the count starts again from 0.',
+  '&#128230; In Crop, all labels of the same box now come in one PDF, even if an older label prints the product name a little differently.',
+  '&#9888;&#65039; Parcels with more than 1 product now say exactly how many: &ldquo;Pack 2 products in parcel &hellip;&rdquo;.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -1838,6 +1852,19 @@ function cvModal(title, html, btn, fn) {
 }
 function cvUpdatePrompt() {
   cvModal('&#127881; A new update is available', '<p>A newer version of the app is ready. Tap <b>Update now</b> to load it. Nothing you are working on is lost: picking lists and audits are saved.</p>', 'Update now', function () { location.reload(); });
+}
+var cvUpT = 0;
+/* never while files are being read, a camera is on, a form is open, or crop files are loaded (those are not kept after a reload) */
+function cvUpdSafe() {
+  var ae = document.activeElement;
+  return !state.busy && !au.busy && !pk.busy && !state.pages.length && !au.cam && !pk.cam && $('#modal').hidden && $('#instModal').hidden && $('#syModal').hidden &&
+    !(typeof sy === 'object' && sy && sy.sending) && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.value);
+}
+function cvAutoUpdate() {
+  clearTimeout(cvUpT);
+  if (!cvUpdSafe()) { cvUpT = setTimeout(cvAutoUpdate, 4000); return; }
+  toast('✨ Updating to the latest version…');
+  setTimeout(function () { if (cvUpdSafe()) location.reload(); else cvAutoUpdate(); }, 1200);
 }
 /* read at start-up, before this visit saves any setting: only people who used an older version see "What's new" */
 var CV_WN = (function () {
@@ -1869,12 +1896,13 @@ function registerSW() {
   if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   var hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (hadCtrl) cvUpdatePrompt();
+    if (hadCtrl) cvAutoUpdate();
     hadCtrl = true; offTries = 0; checkOfflineReady();
   });
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
-      setInterval(function () { reg.update().catch(function () { /* offline */ }); }, 3600000);
+      setInterval(function () { reg.update().catch(function () { /* offline */ }); }, 1800000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () { /* offline */ }); });
       return navigator.serviceWorker.ready;
     }).then(function () { checkOfflineReady(); }).catch(function (e) {
       console.warn('Service worker registration failed:', e);
@@ -2864,6 +2892,7 @@ function renderChips() {
   $('#chips').innerHTML = h;
 }
 function updateStats() {
+  wbSoon();
   var sel = state.pages.filter(function (p) { return p.include; });
   document.body.classList.toggle('has-files', state.pages.length > 0);
   if (!state.pages.length) { $('#stats').textContent = 'No labels loaded.'; }
@@ -4302,6 +4331,7 @@ function auCardHtml(o, missing) {
   return h + '</div>';
 }
 function auRender(flashId) {
+  wbSoon();
   var has = au.orders.length > 0, main = $('#auMain');
   main.hidden = !has;
   var dt = $('#auDropT'), dp = $('#auDropP');
@@ -5540,6 +5570,7 @@ function pkWipe(silent) {
 
 /* ---------- rendering ---------- */
 function pkRender() {
+  if (typeof wbSoon === 'function') wbSoon();
   var has = pk.labels.length > 0;
   $('#pkMain').hidden = !has;
   if (!has) return;
@@ -6451,6 +6482,51 @@ function pkRestart() {
 }
 (function () {
   [['#auRestart', auRestart], ['#auRestart2', auRestart], ['#pkRestart', pkRestart], ['#pkRestart2', pkRestart]].forEach(function (x) { var b = $(x[0]); if (b) b.addEventListener('click', x[1]); });
+})();
+
+
+/* ---------- work bars: what is loaded in each section, with a Clear all button you cannot miss ---------- */
+var wbT = 0;
+function wbSoon() { clearTimeout(wbT); wbT = setTimeout(wbUpdate, 0); }
+function wbPl(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function wbUpdate() {
+  var b = $('#cropBar'), n = state.pages.length;
+  if (b) { b.hidden = !n; if (n) { var f = {}; state.pages.forEach(function (p) { f[p.fileName] = 1; }); $('#cropBarT').innerHTML = '&#128196; <b>' + wbPl(n, 'label') + '</b> loaded from ' + wbPl(Object.keys(f).length, 'PDF'); } }
+  n = pk.labels.length; b = $('#pkBar');
+  if (b) { b.hidden = !n; if (n) { var c = { done: 0, total: 0 }; try { c = pkCounts(pkTasks()); } catch (e) { /* list still loading */ } $('#pkBarT').innerHTML = '&#128230; <b>' + wbPl(n, 'label') + '</b> in today&rsquo;s list &middot; ' + c.done + '/' + c.total + ' picked'; } }
+  var h = $('#pkClearHdr'); if (h) h.hidden = !n;
+  n = au.orders.length; b = $('#auBar');
+  if (b) { b.hidden = !n; if (n) $('#auBarT').innerHTML = '&#128269; <b>' + au.orders.filter(function (o) { return o.scanned; }).length + '/' + n + '</b> labels verified'; }
+  h = $('#auClearHdr'); if (h) h.hidden = !n;
+  var lab = [['#dropFor', state.pages.length, 'Upload PDFs for Cropping', 'Add more PDFs for Cropping'], ['#pkDropFor', pk.labels.length, 'Upload PDFs for Box Picking', 'Add more PDFs for Box Picking'], ['#auDropFor', au.orders.length, 'Upload the PDF for Audit & Scan', 'Add another PDF to this Audit & Scan']];
+  lab.forEach(function (x) { var e = $(x[0]); if (e) e.textContent = (x[1] ? '\u2795 ' + x[3] : '\u2B06\uFE0F ' + x[2]); });
+}
+/* section buttons: go straight to the upload box, or to the work already in progress */
+function navGo(sec) {
+  wbUpdate();
+  var t;
+  if (sec === 'tool') t = state.pages.length ? $('#cropBar') : $('#drop');
+  else if (sec === 'pick') t = pk.labels.length ? $('#pkBar') : $('#pkDrop');
+  else t = !au.orders.length ? $('#auDrop') : au.phase === 'done' ? $('#auDoneCard') : au.phase === 'missing' ? $('#auMissing') : $('#auBar');
+  if (!t || t.closest('[hidden]')) t = document.getElementById(sec);
+  if (!t) return;
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var cl = t.classList.contains('drop') ? 'nudge' : 'wb-flash';
+  if (cl === 'nudge') toast('\u2B06\uFE0F Upload your PDF here for ' + (sec === 'tool' ? 'Cropping' : sec === 'pick' ? 'Box Picking' : 'Audit & Scan') + '.');
+  t.classList.remove(cl); void t.offsetWidth; t.classList.add(cl);
+}
+(function () {
+  document.addEventListener('click', function (e) {
+    var w = e.target.closest && e.target.closest('[data-wb]');
+    if (w) { var tb = $(w.getAttribute('data-wb')); if (tb) tb.click(); return; }
+    var a = e.target.closest && e.target.closest('a[href="#tool"],a[href="#pick"],a[href="#audit"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    var sec = a.getAttribute('href').slice(1);
+    try { history.replaceState(null, '', '#' + sec); } catch (x) { /* ignore */ }
+    navGo(sec);
+  }, true);
+  wbUpdate();
 })();
 
 setupModal();

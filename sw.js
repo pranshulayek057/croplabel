@@ -1,7 +1,7 @@
 /* Clothing Vision Label Cropper - service worker
    VERSION is stamped automatically (hash of every cached file) by tools/stamp-version.py.
    Even if you forget to stamp, pages are revalidated in the background, so people get your latest files on the next open. */
-const VERSION = 'ab345eeae1';
+const VERSION = 'b2d878aa01';
 const CACHE = 'cvlc-' + VERSION;
 
 const CORE = [
