@@ -1,0 +1,41 @@
+CLOTHING VISION LABEL CROPPER - FOR THE OWNER
+=============================================
+
+1. UPLOAD A NEW VERSION
+   1. Extract the ZIP on your computer.
+   2. GitHub repo -> "Add file" -> "Upload files".
+   3. Open the extracted folder, press Ctrl+A and drag everything into the GitHub page.
+      Drag what is inside the folder, not the folder itself and not the ZIP.
+      The "screenshots" folder goes along with the files. It is only for the README page.
+   4. Click "Commit changes" and wait 2-5 minutes.
+   5. Users get the update by themselves and see what changed.
+
+2. CHECK AFTER UPLOAD (1 MINUTE)
+   - These must open (not 404): .../icon-192.png  .../sw.js  .../pdf.min.js  .../font-display.woff2
+   - If the app says "[Missing: xyz.js ...]", that file was not uploaded. Upload it next to index.html.
+
+3. SMALL TEXT EDITS (open index.html in Notepad or VS Code, press Ctrl+F)
+   Change only the text and keep the quotes and commas.
+
+   What to change                 Search for
+   -----------------------------  ---------------------
+   Rotating quotes at the top     var qs = [
+   Big title                      class="mega"
+   Paragraph under the title      class="lead"
+   Stat cards                     class="statrow"
+   Welcome text                   Welcome, seller
+   Festival greetings             var FEST_MSG
+   Diwali dates                   w(['2026-11-08'
+   "Audit complete" messages      var AU_DONE_MSGS
+   Spoken words                   function auSay
+
+   After any edit, so that every user gets it:
+   1. Open sw.js and find the line   const VERSION = '...';
+   2. Change the text inside the quotes to anything new, for example '2027-01-05a'.
+   3. Upload both index.html and sw.js.
+
+4. INSTALL ON AN ANDROID PHONE
+   1. Open the link in Chrome and wait for "Ready to work offline".
+   2. Tap Install App -> Install.
+   3. Icon not added? Settings > Apps > Chrome > Permissions > "Home screen shortcuts" -> Allow,
+      then install again.

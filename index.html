@@ -1730,7 +1730,7 @@ html,body{overflow-x:clip}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9';
+var APP_VERSION = '9.9.1';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1838,6 +1838,7 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
+  '&#128295; <b>Fixed:</b> labels that were already cropped can now be uploaded in Audit &amp; Scan and Box Picking. They are no longer cut a second time, and their QR code is read.',
   '&#128260; <b>Updates now install by themselves.</b> The app waits until you are not in the middle of a task, updates, and then shows what changed.',
   '&#129517; Tapping <b>Crop</b>, <b>Box Picking</b> or <b>Audit &amp; Scan</b> takes you straight to its upload box, or to the work you are doing there.',
   '&#128465;&#65039; Each section now shows what is loaded, with a clear <b>Clear all</b> button at the top.',
@@ -2799,7 +2800,12 @@ async function analyzePage(file, pageNum) {
   if (invoice && /amazon/.test(norm)) brand = 'amazon';
   var strat = brand === 'shopsy' ? 'flipkart' : brand;
   var fallback = false, boxes;
-  if (brand !== 'custom') {
+  /* small page = a label that was cropped before (by this app, or by another tool when no invoice text is left on it) */
+  if (brand !== 'custom' && W * H < 260000) {
+    if (file.cvMade == null) { try { file.cvMade = /Clothing Vision Label Cropper/.test(((await file.doc.getMetadata()).info || {}).Producer || ''); } catch (e) { file.cvMade = false; } }
+    if (file.cvMade || !/tax\s*invoice|original\s*for\s*recipient/.test(norm)) { var whole = customBox(stFull, w, h, W, H); boxes = { keep: whole, nokeep: whole }; }
+  }
+  if (!boxes && brand !== 'custom') {
     if (!crop) crop = computeCrop(strat, ctx);
     if (crop && (crop.keep.r - crop.keep.l) >= 80 && (crop.keep.b - crop.keep.t) >= 80) boxes = { keep: crop.keep, nokeep: crop.nokeep };
   }
