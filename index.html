@@ -1257,6 +1257,25 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.wb-flash{animation:none}}
 @media (max-width:520px){.work-bar .btn{flex:1 1 100%}}
 .drop-for{display:table;margin:0 auto 10px;padding:7px 16px;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 3px 10px color-mix(in srgb,var(--pri) 35%,transparent)}
+.cv-grab{display:none}
+.ap,.ibox{overscroll-behavior:contain}
+.legal-link,.linkbtn{min-height:36px}
+@media(max-width:760px){
+  #instModal,#syModal{align-items:flex-end;padding:0}
+  #instModal .ibox,#syModal .ibox{align-self:flex-end;margin:0;width:100%;max-width:none;border-radius:20px 20px 0 0;max-height:88vh;max-height:88dvh;padding:0 16px calc(18px + env(safe-area-inset-bottom));animation:cvUp .3s cubic-bezier(.2,.9,.3,1)}
+  .ap{padding-top:0!important;animation:cvUp .3s cubic-bezier(.2,.9,.3,1)}
+  .cv-grab{display:grid;place-items:center;height:28px;margin:0 -16px;position:sticky;top:0;z-index:3;background:inherit;touch-action:none;border-radius:20px 20px 0 0}
+  .cv-grab::after{content:"";width:40px;height:5px;border-radius:9px;background:var(--line)}
+  .ap-h,.ibox .mhead{touch-action:none}
+  @keyframes cvUp{from{transform:translateY(100%)}to{transform:none}}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  #apSheet,#instModal,#syModal{transition:display .22s allow-discrete,opacity .22s}
+  #apSheet[hidden],#instModal[hidden],#syModal[hidden]{pointer-events:none;opacity:0}
+  #apSheet>.ap,#instModal>.ibox,#syModal>.ibox{transition:transform .22s ease-in}
+  #apSheet[hidden]>.ap,#instModal[hidden]>.ibox,#syModal[hidden]>.ibox{transform:translateY(100%);animation:none}
+}
+@media(prefers-reduced-motion:reduce){#instModal .ibox,#syModal .ibox{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1730,7 +1749,7 @@ html,body{overflow-x:clip}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9.1';
+var APP_VERSION = '9.9.2';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1838,6 +1857,8 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
+  '&#128071; <b>Swipe down to close.</b> On phones, Look &amp; feel, Link devices and other windows now open as a sheet from the bottom, follow your finger and slide away smoothly.',
+  '&#9664;&#65039; The phone <b>Back</b> button now closes the open window first. Earlier it could close the whole app.',
   '&#128295; <b>Fixed:</b> labels that were already cropped can now be uploaded in Audit &amp; Scan and Box Picking. They are no longer cut a second time, and their QR code is read.',
   '&#128260; <b>Updates now install by themselves.</b> The app waits until you are not in the middle of a task, updates, and then shows what changed.',
   '&#129517; Tapping <b>Crop</b>, <b>Box Picking</b> or <b>Audit &amp; Scan</b> takes you straight to its upload box, or to the work you are doing there.',
@@ -6535,7 +6556,87 @@ function navGo(sec) {
   wbUpdate();
 })();
 
+/* ---------- bottom sheets on phones: swipe down to close; Back closes the open window first ---------- */
+/* Swipe a bottom sheet down (or a side menu left) to close it. It follows the finger, springs back if the swipe is short,
+   and never starts while the content is scrolled, while text is being selected, or from a slider or drawing area. */
+function swipeClose(panel, o) {
+  var g = null, left = !!o.left, ax = left ? 'X' : 'Y';
+  function move(d) { panel.style.transform = 'translate' + ax + '(' + (left ? -d : d) + 'px)'; }
+  function scrolled(n) { for (; n && n !== panel.parentNode; n = n.parentNode) if (n.scrollTop > 0) return true; return false; }
+  function size() { return (left ? panel.offsetWidth : panel.offsetHeight) || 1; }
+  panel.addEventListener('touchstart', function (e) {
+    if (g && g.on) { back(); return; }
+    g = null;
+    if (e.touches.length !== 1 || (o.on && !o.on())) return;
+    var n = e.target, t = e.touches[0], ed = /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName);
+    if ((ed && n === document.activeElement) || n.type === 'range' || (n.closest && n.closest('canvas,video,[data-noswipe]'))) return;
+    var head = !!(o.head && n.closest && n.closest(o.head));
+    if (!head && o.locked && o.locked()) return;
+    g = { x: t.clientX, y: t.clientY, n: n, head: head, on: false, s: 0, d: 0, v: 0, p: 0, t: e.timeStamp };
+  }, { passive: true });
+  panel.addEventListener('touchmove', function (e) {
+    if (!g) return;
+    if (e.touches.length !== 1) { if (g.on) back(); g = null; return; }
+    var t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, d = left ? -dx : dy, c = Math.abs(left ? dy : dx);
+    if (!g.on) {
+      if (Math.abs(d) < 3 && c < 3) return;
+      if (d <= 0 || c > d || !e.cancelable || (!left && !g.head && scrolled(g.n))) { g = null; return; }
+      g.on = true; g.s = d; panel.style.animation = 'none'; panel.style.transition = 'none'; panel.style.willChange = 'transform';
+    }
+    e.preventDefault();
+    var q = Math.max(0, d - g.s), dt = e.timeStamp - g.t;
+    if (dt > 0) g.v = 0.6 * (q - g.p) / dt + 0.4 * g.v;
+    g.p = g.d = q; g.t = e.timeStamp; move(q); if (o.fade) o.fade(Math.min(1, q / size()));
+  }, { passive: false });
+  function end(e) {
+    if (!g || !g.on) { g = null; return; }
+    var d = g.d, v = e.timeStamp - g.t > 90 ? 0 : g.v, h = size();
+    if (e.type === 'touchend' && v > -0.1 && (d > Math.min(h * 0.33, 170) || (v > 0.45 && d > 18))) {
+      g = null;
+      var ms = Math.round(Math.max(130, Math.min(260, (h - d) / Math.max(v, 1.6))));
+      var ae = document.activeElement; if (ae && panel.contains(ae) && ae.blur) ae.blur();
+      panel.style.transition = 'transform ' + ms + 'ms cubic-bezier(.3,.6,.4,1)'; panel.style.pointerEvents = 'none'; move(h + 24);
+      if (o.fade) o.fade(1, ms);
+      setTimeout(function () { o.close(); }, ms);
+    } else back();
+  }
+  function back() {
+    g = null; panel.style.transition = 'transform 240ms cubic-bezier(.2,.9,.3,1)'; move(0); if (o.fade) o.fade(0, 240);
+    setTimeout(function () { if (!g && panel.style.pointerEvents !== 'none') { panel.style.transition = panel.style.transform = panel.style.willChange = ''; } }, 260);
+  }
+  panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
+}
+function setupSheets() {
+  [['#apSheet', '.ap', '#apClose'], ['#instModal', '.ibox', '#instClose'], ['#syModal', '.ibox', '#syClose']].forEach(function (x) {
+    var bg = $(x[0]), p = bg && bg.querySelector(x[1]); if (!p) return;
+    var h = document.createElement('span'); h.className = 'cv-grab'; h.setAttribute('aria-hidden', 'true'); p.insertBefore(h, p.firstChild);
+    swipeClose(p, {
+      head: '.cv-grab,.ap-h,.mhead', on: function () { return getComputedStyle(h).display !== 'none'; },
+      close: function () {
+        bg.style.transition = 'none'; $(x[2]).click();
+        setTimeout(function () { p.removeAttribute('style'); bg.style.transition = bg.style.background = ''; }, 30);
+      },
+      fade: function (q, ms) { bg.style.transition = ms ? 'background ' + ms + 'ms' : 'none'; bg.style.background = 'rgba(15,23,42,' + (0.5 * (1 - q)).toFixed(3) + ')'; if (!q && ms) setTimeout(function () { bg.style.transition = bg.style.background = ''; }, ms + 20); }
+    });
+  });
+  /* Back button */
+  var ALL = [['#modal', '#mClose'], ['#auDup', ''], ['#syModal', '#syClose'], ['#instModal', '#instClose'], ['#apSheet', '#apClose']], guard = false, gh = '';
+  function openOnes() { return ALL.filter(function (a) { var m = $(a[0]); return m && !m.hidden; }); }
+  function arm() { if (!guard && openOnes().length) { guard = true; gh = location.hash; try { history.pushState({ cvSheet: 1 }, ''); } catch (e) { guard = false; } } }
+  try { guard = !!(history.state && history.state.cvSheet); gh = location.hash; } catch (e) { /* ignore */ }
+  var ob = new MutationObserver(arm);
+  ALL.forEach(function (a) { var m = $(a[0]); if (m) ob.observe(m, { attributes: true, attributeFilter: ['hidden'] }); });
+  window.addEventListener('popstate', function (e) {
+    if (!guard || location.hash !== gh) { guard = !!(e.state && e.state.cvSheet); gh = location.hash; return; }
+    guard = false; var o = openOnes();
+    if (!o.length) { history.back(); return; }
+    if (o[0][1]) $(o[0][1]).click(); /* the repeated-label warning stays until it is answered */
+    arm();
+  });
+}
+
 setupModal();
+setupSheets();
 setupGroups();
 setupAudit();
 syncOutUi();

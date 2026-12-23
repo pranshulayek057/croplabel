@@ -1,20 +1,20 @@
-# Clothing Vision Label Cropper & Dispatch Scanner
+# Clothing Vision Label Cropper & Dispatch Scanner v9.9.2
 
 **Crop marketplace shipping labels, pick the right products, and check every parcel before the courier takes it.** Made for Indian online sellers. Free, runs in the browser on a phone or computer, and works offline after the first visit.
 
 **Open the app:** https://pranshulayek057.github.io/croplabel/
 
 <p>
-  <img src="screenshots/1-crop-desktop.png" alt="Crop section on a computer: labels grouped by product, each with its own PDF" width="760">
+  <img src="./1-crop-desktop.png" alt="Crop section on a computer: labels grouped by product, each with its own PDF" width="760">
 </p>
 <p>
-  <img src="screenshots/2-box-picking.png" alt="Box Picking: box 01, pick up 3 products for 2 orders" width="220">
-  <img src="screenshots/3-audit-scan.png" alt="Audit and Scan: 4 of 14 parcels verified" width="220">
-  <img src="screenshots/4-audit-complete.png" alt="Audit complete: 14 of 14 parcels scanned" width="220">
+  <img src="./2-box-picking.png" alt="Box Picking: box 01, pick up 3 products for 2 orders" width="220">
+  <img src="./3-audit-scan.png" alt="Audit and Scan: 4 of 14 parcels verified" width="220">
+  <img src="./4-audit-complete.png" alt="Audit complete: 14 of 14 parcels scanned" width="220">
 </p>
 <p>
-  <img src="screenshots/5-link-devices.png" alt="Link devices: connect the PC and phones once" width="220">
-  <img src="screenshots/6-festival-dark.png" alt="Dark mode with the Diwali festival look" width="220">
+  <img src="./5-link-devices.png" alt="Link devices: connect the PC and phones once" width="220">
+  <img src="./6-festival-dark.png" alt="Dark mode with the Diwali festival look" width="220">
 </p>
 
 *The screenshots use made-up demo orders.*

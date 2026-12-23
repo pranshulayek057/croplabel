@@ -6,7 +6,7 @@ CLOTHING VISION LABEL CROPPER - FOR THE OWNER
    2. GitHub repo -> "Add file" -> "Upload files".
    3. Open the extracted folder, press Ctrl+A and drag everything into the GitHub page.
       Drag what is inside the folder, not the folder itself and not the ZIP.
-      The "screenshots" folder goes along with the files. It is only for the README page.
+      There are no folders inside. The six pictures 1-crop-desktop.png to 6-festival-dark.png are only for the README page.
    4. Click "Commit changes" and wait 2-5 minutes.
    5. Users get the update by themselves and see what changed.
 
