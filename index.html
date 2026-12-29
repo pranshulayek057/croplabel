@@ -1645,7 +1645,7 @@ html,body{overflow-x:clip}
   <b>Clothing Vision Label Cropper</b> &middot; Version <span id="appVer">9.3</span><br>
   Label PDFs stay on your device &middot; no accounts, no watermark.<br>
   <span style="opacity:.75">Built with pdf.js (Apache-2.0), pdf-lib (MIT) and ZXing (Apache-2.0). Independent tool &mdash; not affiliated with Flipkart, Shopsy, Meesho, Valmo, Amazon or Myntra.</span><br>
-  <button type="button" id="btnLegal" class="legal-link">&#9878;&#65039; Privacy, terms &amp; licences</button><br>
+  <button type="button" id="btnLegal" class="legal-link">&#9878;&#65039; Privacy, terms &amp; licences</button> <button type="button" id="btnUpd" class="legal-link">&#128260; Check for updates</button><br>
   <span class="foot-c">&copy; 2026 Pranshu Layek. All rights reserved.</span>
   <div class="thanks"><span class="ty-heart" aria-hidden="true">&#10084;&#65039;</span><span class="ty-txt">Special thanks to <b>Pranshu Layek</b> for making this possible</span></div>
 </footer>
@@ -1749,7 +1749,7 @@ html,body{overflow-x:clip}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9.2';
+var APP_VERSION = '9.9.3';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1857,15 +1857,9 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#128071; <b>Swipe down to close.</b> On phones, Look &amp; feel, Link devices and other windows now open as a sheet from the bottom, follow your finger and slide away smoothly.',
-  '&#9664;&#65039; The phone <b>Back</b> button now closes the open window first. Earlier it could close the whole app.',
-  '&#128295; <b>Fixed:</b> labels that were already cropped can now be uploaded in Audit &amp; Scan and Box Picking. They are no longer cut a second time, and their QR code is read.',
-  '&#128260; <b>Updates now install by themselves.</b> The app waits until you are not in the middle of a task, updates, and then shows what changed.',
-  '&#129517; Tapping <b>Crop</b>, <b>Box Picking</b> or <b>Audit &amp; Scan</b> takes you straight to its upload box, or to the work you are doing there.',
-  '&#128465;&#65039; Each section now shows what is loaded, with a clear <b>Clear all</b> button at the top.',
-  '&#128257; <b>Scan again from the start</b> (Audit) and <b>Pick again from the start</b> (Box Picking): the same list, and the count starts again from 0.',
-  '&#128230; In Crop, all labels of the same box now come in one PDF, even if an older label prints the product name a little differently.',
-  '&#9888;&#65039; Parcels with more than 1 product now say exactly how many: &ldquo;Pack 2 products in parcel &hellip;&rdquo;.'
+  '&#9889; <b>Always the newest version.</b> The app now opens the latest version directly. The older version no longer appears first.',
+  '&#128276; This message is shown only once for each update.',
+  '&#128260; New <b>Check for updates</b> button at the bottom of the page.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -1882,22 +1876,45 @@ function cvUpdSafe() {
   return !state.busy && !au.busy && !pk.busy && !state.pages.length && !au.cam && !pk.cam && $('#modal').hidden && $('#instModal').hidden && $('#syModal').hidden &&
     !(typeof sy === 'object' && sy && sy.sending) && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.value);
 }
+/* true when version a is newer than version b */
+function cvNewer(a, b) {
+  var x = String(a || 0).split('.'), y = String(b || 0).split('.');
+  for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d > 0; }
+  return false;
+}
+/* installs by itself, but never in the middle of a crop, a scan or an open window */
 function cvAutoUpdate() {
   clearTimeout(cvUpT);
   if (!cvUpdSafe()) { cvUpT = setTimeout(cvAutoUpdate, 4000); return; }
-  toast('✨ Updating to the latest version…');
+  toast('\u2728 Updating to the latest version\u2026');
   setTimeout(function () { if (cvUpdSafe()) location.reload(); else cvAutoUpdate(); }, 1200);
 }
-/* read at start-up, before this visit saves any setting: only people who used an older version see "What's new" */
+/* asks the website which version is live; an open page on an older version updates itself */
+function cvCheckUpdate(manual) {
+  return fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (h) {
+    var m = h.match(/var APP_VERSION = '([\d.]+)'/);
+    if (m && cvNewer(m[1], APP_VERSION)) { if (manual && !cvUpdSafe()) toast('Version ' + m[1] + ' is ready. It installs when your current work is finished or cleared.'); cvAutoUpdate(); }
+    else if (manual) toast('You are on the latest version (' + APP_VERSION + ').');
+  }).catch(function () { if (manual) toast('Could not check for updates. Please check your internet connection.'); });
+}
+(function () { var b = document.getElementById('btnUpd'); if (b) b.addEventListener('click', function () { cvCheckUpdate(true); }); })();
+/* What's new: once per update on each device. The highest version already shown is remembered under its own key,
+   so an older copy of the app that opens in between can never bring the message back. */
+var CV_SHOWN_KEY = 'cvlc.newsShown';
+function cvShown() { try { var a = localStorage.getItem(CV_SHOWN_KEY), b = localStorage.getItem(CV_SEEN_KEY); return a && b ? (cvNewer(a, b) ? a : b) : a || b; } catch (e) { return APP_VERSION; } }
+function cvMarkShown() { try { localStorage.setItem(CV_SHOWN_KEY, APP_VERSION); localStorage.setItem(CV_SEEN_KEY, APP_VERSION); } catch (e) { /* ignore */ } }
 var CV_WN = (function () {
   try {
-    var seen = localStorage.getItem(CV_SEEN_KEY), known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
-    localStorage.setItem(CV_SEEN_KEY, APP_VERSION);
-    return seen !== APP_VERSION && (seen || known);
-  } catch (e) { return false; }
+    var seen = cvShown(), known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
+    if (seen ? cvNewer(APP_VERSION, seen) : known) return true;
+    if (!seen) cvMarkShown(); /* a first-time visitor has no older version to compare with */
+  } catch (e) { /* ignore */ }
+  return false;
 })();
 function cvWhatsNew() {
   if (!CV_WN || !$('#instModal').hidden) return;
+  var sn = cvShown(); if (sn && !cvNewer(APP_VERSION, sn)) return; /* already shown in another tab */
+  CV_WN = false; cvMarkShown();
   cvModal('&#10024; What&rsquo;s new in version ' + APP_VERSION, '<ul class="wn-list">' + CV_WHATS_NEW.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>', 'Got it', null);
 }
 setTimeout(cvWhatsNew, 1200);
@@ -1918,12 +1935,12 @@ function registerSW() {
   if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   var hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (hadCtrl) cvAutoUpdate();
+    if (hadCtrl) cvCheckUpdate(false);
     hadCtrl = true; offTries = 0; checkOfflineReady();
   });
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
-      setInterval(function () { reg.update().catch(function () { /* offline */ }); }, 1800000);
+      setInterval(function () { reg.update().catch(function () { /* offline */ }); if (navigator.onLine) cvCheckUpdate(false); }, 1800000);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () { /* offline */ }); });
       return navigator.serviceWorker.ready;
     }).then(function () { checkOfflineReady(); }).catch(function (e) {

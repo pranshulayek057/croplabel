@@ -1,7 +1,7 @@
 /* Clothing Vision Label Cropper - service worker
    VERSION is stamped automatically (hash of every cached file) by tools/stamp-version.py.
    Even if you forget to stamp, pages are revalidated in the background, so people get your latest files on the next open. */
-const VERSION = 'fdcbf06035';
+const VERSION = '649918d9cd';
 const CACHE = 'cvlc-' + VERSION;
 
 const CORE = [
@@ -42,7 +42,21 @@ self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
-/* Answer from the cache at once; refresh the cached copy in the background (stale-while-revalidate). */
+/* The app page itself: the newest version from the internet first, so an older version is never shown.
+   The saved copy is used only when offline or when the connection takes longer than 5 seconds. */
+async function page(event) {
+  const cache = await caches.open(CACHE);
+  const net = fetch(new Request('index.html', { cache: 'no-cache' })).then(async (res) => {
+    if (res && res.ok && res.type === 'basic') { await cache.put('index.html', res.clone()); return res; }
+    return null;
+  }).catch(() => null);
+  event.waitUntil(net);
+  const first = await Promise.race([net, new Promise((ok) => setTimeout(() => ok(null), 5000))]);
+  return first || (await cache.match('index.html')) || (await net) ||
+    new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+/* Other files: answer from the cache at once; refresh the cached copy in the background (stale-while-revalidate). */
 async function respond(req, fallbackKey) {
   const cache = await caches.open(CACHE);
   const hit = (await cache.match(req, { ignoreSearch: true })) || (fallbackKey ? await cache.match(fallbackKey) : undefined);
@@ -66,11 +80,12 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+  if (req.cache === 'no-store') return; /* update checks always go to the internet */
   const scope = new URL(self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;
   if (req.mode === 'navigate') {
     const p = url.pathname;
-    if (p === scope || p === scope + 'index.html') event.respondWith(respond(req, 'index.html'));
+    if (p === scope || p === scope + 'index.html') event.respondWith(page(event));
     return;
   }
   event.respondWith(respond(req, null));
