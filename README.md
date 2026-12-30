@@ -1,4 +1,4 @@
-# Clothing Vision Label Cropper & Dispatch Scanner v9.9.3
+# Clothing Vision Label Cropper & Dispatch Scanner v9.9.4
 
 **Crop marketplace shipping labels, pick the right products, and check every parcel before the courier takes it.** Made for Indian online sellers. Free, runs in the browser on a phone or computer, and works offline after the first visit.
 

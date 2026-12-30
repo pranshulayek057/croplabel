@@ -1210,6 +1210,8 @@ html,body{overflow-x:clip}
 .top .help-q{width:40px;height:40px;padding:0;font-weight:800;font-size:17px}
 .wn-list{margin:6px 0 14px;padding-left:20px;line-height:1.55}
 .wn-list li{margin:4px 0}
+.wn-thx{margin:4px 0 12px;padding:10px 14px;border-radius:12px;text-align:center;font-weight:600;background:var(--tint);color:var(--tinttx)}
+.wn-thx b{color:var(--pri-tx);background:color-mix(in srgb,var(--pri) 14%,transparent);padding:1px 6px;border-radius:6px;white-space:nowrap}
 @media(max-width:560px){
   .pkb-row{justify-content:flex-start}
   .pkb-row .btn.big{width:100%}
@@ -1276,6 +1278,41 @@ html,body{overflow-x:clip}
   #apSheet[hidden]>.ap,#instModal[hidden]>.ibox,#syModal[hidden]>.ibox{transform:translateY(100%);animation:none}
 }
 @media(prefers-reduced-motion:reduce){#instModal .ibox,#syModal .ibox{animation:none!important}}
+/* 9.9.4 festival greeting: big banner on the home screen + full-screen wish */
+:root{--fgbg:#0E1A33;--fgac:#FFC24D}
+:root[data-fest=diwali]{--fgbg:#2A1405;--fgac:#FFC24D}
+:root[data-fest=holi]{--fgbg:#14213D;--fgac:#FFD60A}
+:root[data-fest=tiranga]{--fgbg:#0B1F3A;--fgac:#FF9933}
+:root[data-fest=christmas]{--fgbg:#0E2A1C;--fgac:#FFD166}
+:root[data-fest=sankranti]{--fgbg:#0B3B5C;--fgac:#FFC24D}
+:root[data-fest=rakhi]{--fgbg:#3A0D12;--fgac:#FFC24D}
+:root[data-fest=ganesh]{--fgbg:#3A1A00;--fgac:#FFB000}
+:root[data-fest=durga]{--fgbg:#3A0A0A;--fgac:#FFC24D}
+:root[data-fest=monsoon]{--fgbg:#10293F;--fgac:#7CC6FF}
+:root[data-fest=sale]{--fgbg:#1E2228;--fgac:#FF8A3D}
+:root[data-fest] .fest-msg{display:flex;flex-direction:column;align-items:center;gap:3px;width:fit-content;max-width:min(560px,100%);margin:0 auto 14px;padding:12px 24px 11px;border-radius:16px;border:0;border-bottom:4px solid var(--fgac);background:var(--fgbg);color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 8px 26px color-mix(in srgb,var(--fgbg) 35%,transparent)}
+.fest-msg .fm-t{position:relative;font-size:22px;font-weight:800;line-height:1.2;color:var(--fgac);letter-spacing:-.2px}
+.fest-msg .fm-s{position:relative;font-size:13.5px;font-weight:600;line-height:1.4;color:rgba(255,255,255,.86)}
+.fest-msg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%) no-repeat;background-size:50% 100%;background-position:-120% 0;animation:fmShine 2.4s ease-in-out .6s 2;pointer-events:none}
+@keyframes fmShine{to{background-position:220% 0}}
+@media(min-width:900px){.fest-msg .fm-t{font-size:26px}.fest-msg .fm-s{font-size:14.5px}}
+html[data-standalone][data-fest] .fest-bar{font-size:15px}
+.fg{position:fixed;inset:0;z-index:9999;background:var(--fgbg);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;opacity:1;transition:opacity .45s}
+.fg.out{opacity:0}
+.fg canvas{position:absolute;inset:0;width:100%;height:100%}
+.fg-in{position:relative;max-width:900px}
+.fg-top{font-size:clamp(22px,6vw,44px);font-weight:700;line-height:1.15}
+.fg-big{font-size:clamp(48px,17vw,150px);font-weight:800;line-height:1.02;color:var(--fgac);letter-spacing:-1px;animation:fgPop .9s cubic-bezier(.2,1.4,.4,1) both}
+.fg-big.word{font-size:clamp(38px,11vw,104px)}
+.fg-sub{font-size:clamp(15px,3.6vw,22px);font-weight:600;color:rgba(255,255,255,.88);margin-top:14px}
+.fg-by{font-size:clamp(13px,3vw,17px);color:rgba(255,255,255,.72);margin-top:18px}
+.fg-by b{color:var(--fgac)}
+.fg-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.fg-x:focus-visible{outline:3px solid var(--fgac);outline-offset:2px}
+.fg-bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--fgac);transform-origin:left;animation:fgBar 4s linear forwards}
+@keyframes fgPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fgBar{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.fest-msg::after,.fg-big{animation:none}.fg-bar{animation-duration:4s}}
 </style>
 </head>
 <body>
@@ -1749,7 +1786,7 @@ html,body{overflow-x:clip}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9.3';
+var APP_VERSION = '9.9.4';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1857,6 +1894,8 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
+  '&#127878; <b>Festival wishes on the full screen.</b> On festival days the app opens with a big greeting and fireworks, once a day on each device. Tap anywhere, or wait 4 seconds, to close it.',
+  '&#127881; The festival greeting at the top of the home screen is now bigger and easier to see.',
   '&#9889; <b>Always the newest version.</b> The app now opens the latest version directly. The older version no longer appears first.',
   '&#128276; This message is shown only once for each update.',
   '&#128260; New <b>Check for updates</b> button at the bottom of the page.'
@@ -1912,10 +1951,11 @@ var CV_WN = (function () {
   return false;
 })();
 function cvWhatsNew() {
+  if (window.cvFgOpen) { setTimeout(cvWhatsNew, 700); return; } /* after the festival wish closes */
   if (!CV_WN || !$('#instModal').hidden) return;
   var sn = cvShown(); if (sn && !cvNewer(APP_VERSION, sn)) return; /* already shown in another tab */
   CV_WN = false; cvMarkShown();
-  cvModal('&#10024; What&rsquo;s new in version ' + APP_VERSION, '<ul class="wn-list">' + CV_WHATS_NEW.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>', 'Got it', null);
+  cvModal('&#10024; What&rsquo;s new in version ' + APP_VERSION, '<ul class="wn-list">' + CV_WHATS_NEW.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p class="wn-thx">&#10084;&#65039; Thank you for using this app. Made with care by <b>Pranshu Layek</b> &#10084;&#65039;</p>', 'Got it', null);
 }
 setTimeout(cvWhatsNew, 1200);
 function cvLegal() {
@@ -1986,7 +2026,7 @@ syncInstallUi();
     if (a === 'classic') de.removeAttribute('data-accent'); else de.setAttribute('data-accent', a);
     var F = f === 'auto' ? festNow() : f === 'off' ? '' : (FEST_MSG[f] ? f : '');
     if (F) de.setAttribute('data-fest', F); else de.removeAttribute('data-fest');
-    var fm = $('#festMsg'); if (fm) fm.textContent = F ? FEST_MSG[F] || '' : '';
+    var fm = $('#festMsg'); if (fm) { if (window.cvFgFill) window.cvFgFill(fm, F); else fm.textContent = F ? FEST_MSG[F] || '' : ''; }
     var fb = $('#festBar'); if (fb) fb.textContent = F ? FEST_MSG[F] || '' : '';
     if (!sheet) return;
     [['#apMode', mode()], ['#apAccent', a], ['#apFest', f]].forEach(function (g) {
@@ -6651,6 +6691,98 @@ function setupSheets() {
     arm();
   });
 }
+
+/* 9.9.4 festival greeting: a big banner on the home screen, and a full-screen wish once a day on each device */
+(function () {
+  var D = {
+    newyear: ['Happy New Year', '', 'Here is to a year of record orders.', ['#FF9933', '#FFFFFF', '#3FB950', '#FFC24D']],
+    diwali: ['', 'Shubh Deepavali', 'Wishing you bright sales and smooth dispatch.', ['#FFC24D', '#FF9933', '#FFE9A8', '#FF6A00']],
+    holi: ['', 'Happy Holi', 'Rang barse, orders barse.', ['#FF9933', '#FFD60A', '#3FB950', '#4CC9F0', '#E63946']],
+    tiranga: ['', 'Jai Hind', 'Proudly made for Indian sellers.', ['#FF9933', '#FFFFFF', '#138808']],
+    christmas: ['', 'Merry Christmas', 'Thank you for every order this year.', ['#FFFFFF', '#E63946', '#FFD166', '#3FB950']],
+    sankranti: ['', 'Happy Makar Sankranti', 'Happy Lohri and Pongal too. May your sales fly high.', ['#FF9933', '#FFC24D', '#4CC9F0', '#FFFFFF']],
+    rakhi: ['', 'Happy Raksha Bandhan', 'Wishing your family love, joy and success.', ['#FFC24D', '#FF9933', '#FFFFFF', '#E63946']],
+    ganesh: ['', 'Ganpati Bappa Morya', 'Shubh Ganesh Chaturthi.', ['#FF9933', '#FFC24D', '#E63946', '#FFFFFF']],
+    durga: ['', 'Shubho Sharodiya', 'Happy Durga Puja, Navratri and Dussehra.', ['#E63946', '#FFC24D', '#FF9933', '#FFFFFF']],
+    monsoon: ['', 'Monsoon dispatch', 'Pack every parcel water-safe.', null],
+    sale: ['', 'Sale season is live', 'Crop fast, scan every parcel, ship on time.', null]
+  };
+  function info(F) {
+    var d = D[F]; if (!d) return null;
+    var n = new Date(), md = (n.getMonth() + 1) * 100 + n.getDate(), t = d[0], b = d[1];
+    if (F === 'newyear') b = String(n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear());
+    if (F === 'tiranga') b = md >= 120 && md <= 131 ? 'Happy Republic Day' : md >= 810 && md <= 820 ? 'Happy Independence Day' : 'Jai Hind';
+    return { top: t, big: b, sub: d[2], col: d[3] };
+  }
+  function cur() {
+    var f; try { f = localStorage.getItem('cvlc.fest') || 'auto'; } catch (e) { f = 'auto'; }
+    var F = f === 'auto' ? (window.cvFestNow ? window.cvFestNow() : '') : f === 'off' ? '' : f;
+    return D[F] ? F : '';
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+  /* home-screen banner: big title + one line */
+  window.cvFgFill = function (fm, F) {
+    fm.textContent = ''; var i = info(F); if (!i) return;
+    fm.appendChild(el('span', 'fm-t', i.top ? i.top + ' ' + i.big : i.big));
+    fm.appendChild(el('span', 'fm-s', i.sub));
+  };
+  function today() { var n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); }
+  function shownKey(F) { return F + '|' + today(); }
+  function wasShown(F) { try { return localStorage.getItem('cvlc.fgShown') === shownKey(F); } catch (e) { return true; } }
+  function show(F) {
+    var i = info(F); if (!i || !i.col || document.querySelector('.fg')) return;
+    try { localStorage.setItem('cvlc.fgShown', shownKey(F)); } catch (e) { /* ignore */ }
+    var de = document.documentElement; if (de.getAttribute('data-fest') !== F) de.setAttribute('data-fest', F);
+    window.cvFgOpen = true;
+    var prev = document.activeElement, o = el('div', 'fg'), cv = el('canvas'), box = el('div', 'fg-in'), x = el('button', 'fg-x', 'Close');
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', (i.top ? i.top + ' ' : '') + i.big + '. ' + i.sub);
+    cv.setAttribute('aria-hidden', 'true'); x.type = 'button';
+    if (i.top) box.appendChild(el('div', 'fg-top', i.top));
+    box.appendChild(el('div', 'fg-big' + (i.top ? '' : ' word'), i.big));
+    box.appendChild(el('div', 'fg-sub', i.sub));
+    var by = el('div', 'fg-by', 'Shubhkamnayein, '); by.appendChild(el('b', '', 'Pranshu Layek')); box.appendChild(by);
+    var bar = el('div', 'fg-bar'); bar.setAttribute('aria-hidden', 'true');
+    o.appendChild(cv); o.appendChild(box); o.appendChild(x); o.appendChild(bar);
+    document.body.appendChild(o); x.focus({ preventScroll: true });
+    var run = true, r = Math.min(window.devicePixelRatio || 1, 2), W = cv.width = innerWidth * r, H = cv.height = innerHeight * r, c = cv.getContext('2d'), ps = [], t = 0;
+    var bg = getComputedStyle(o).backgroundColor;
+    function burst() {
+      var cx = W * (0.12 + Math.random() * 0.76), cy = H * (0.1 + Math.random() * 0.35), col = i.col[Math.floor(Math.random() * i.col.length)], n = 54;
+      for (var k = 0; k < n; k++) { var a = k / n * 6.2832, s = (2 + Math.random() * 4) * r; ps.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, c: col }); }
+    }
+    function dot(p) { c.globalAlpha = Math.max(p.l, 0); c.fillStyle = p.c; c.fillRect(p.x, p.y, 3 * r, 3 * r); }
+    var still = document.documentElement.hasAttribute('data-reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (still) { for (var b = 0; b < 4; b++) burst(); ps.forEach(function (p) { p.x += p.vx * 16; p.y += p.vy * 16; p.l = 0.9; dot(p); }); c.globalAlpha = 1; }
+    else (function fr() {
+      if (!run) return;
+      c.globalAlpha = 1; c.fillStyle = bg; c.globalAlpha = 0.28; c.fillRect(0, 0, W, H);
+      if (t % 24 === 0) burst(); t++;
+      ps = ps.filter(function (p) { return p.l > 0; });
+      ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.05 * r; p.vx *= 0.99; p.l -= 0.012; dot(p); });
+      requestAnimationFrame(fr);
+    })();
+    function close() {
+      if (!run) return; run = false; clearTimeout(tm); document.removeEventListener('keydown', key, true);
+      o.classList.add('out'); setTimeout(function () { o.remove(); window.cvFgOpen = false; }, 460);
+      if (prev && prev.focus && document.contains(prev)) try { prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } }
+    var tm = setTimeout(close, 4000);
+    o.addEventListener('click', close); document.addEventListener('keydown', key, true);
+  }
+  function safe() { try { return typeof cvUpdSafe !== 'function' || cvUpdSafe(); } catch (e) { return false; } }
+  function check(first) {
+    if (document.visibilityState === 'hidden') return;
+    var F = cur(); if (!F || !D[F][3] || wasShown(F)) return;
+    if (!first) { if (!safe()) return; var fm = document.getElementById('festMsg'); if (fm) window.cvFgFill(fm, F); }
+    show(F);
+  }
+  var fm = document.getElementById('festMsg'), F0 = document.documentElement.getAttribute('data-fest');
+  if (fm && F0) window.cvFgFill(fm, F0);
+  setTimeout(function () { check(true); }, 300);
+  setInterval(function () { check(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { check(false); });
+})();
 
 setupModal();
 setupSheets();
