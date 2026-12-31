@@ -226,8 +226,8 @@ button{cursor:pointer}
 .dlg .rb{justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:12px;font-weight:700;z-index:70;box-shadow:var(--sh);max-width:calc(100% - 32px)}
 .wn ul{text-align:left;padding-left:20px;margin:0 0 12px}.wn li{margin:6px 0}
-.wn .thx{background:var(--accSoft);color:var(--accInk);border-radius:12px;padding:10px 12px;font-weight:600;text-align:center;margin:0 0 14px}
-.wn .thx b{background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px}
+.wn .thx{background:var(--accSoft);color:var(--accInk);border-radius:12px;padding:8px 12px;font-weight:600;font-size:12.5px;line-height:1.5;text-align:center;margin:4px 0 14px}
+.wn .thx b{background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px;font-size:13px}
 .tabs{display:none}
 .mtop{display:none}
 @media (max-width:900px){
@@ -274,11 +274,11 @@ button{cursor:pointer}
 </div>
 <script>
 /* CV Admin: control center for Label Cropper. (c) Pranshu Layek. All rights reserved. */
-const VER = '1.0.0';
+const VER = '1.1.0';
 const CFG = {"apiKey":"AIzaSyDENrjcJw-ndnfqeDxwb-HCXDa_jvRG3p8","authDomain":"cv-label-admin.firebaseapp.com","projectId":"cv-label-admin","storageBucket":"cv-label-admin.firebasestorage.app","messagingSenderId":"846315656811","appId":"1:846315656811:web:d49094424cde26f201832e"};
 const FB = 'https://www.gstatic.com/firebasejs/11.0.2/';
 const DAY = 864e5;
-const WHATS_NEW = ['&#128272; <b>CV Admin</b> is here: approve every new phone and PC, and see who works when.', '&#128197; Plans with weekly, monthly, yearly, day-wise, custom or lifetime validity.', '&#128202; Reports with hours worked, labels, boxes and parcels, as PDF or Excel.', '&#128276; Notifications, 5 themes, and the same live data on phone and PC.'];
+const WHATS_NEW = ['&#128242; <b>Phone par install karein.</b> CV Admin ab phone par alag app ki tarah install hota hai, apne icon ke saath.', '&#128260; Naya version apne aap aata hai. Settings me <b>Check for updates</b> button bhi hai.', '&#128272; <b>CV Admin</b> is here: approve every new phone and PC, and see who works when.', '&#128197; Plans with weekly, monthly, yearly, day-wise, custom or lifetime validity.', '&#128202; Reports with hours worked, labels, boxes and parcels, as PDF or Excel.', '&#128276; Notifications, 5 themes, and the same live data on phone and PC.'];
 const IC = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', inbox: 'M4 4h16v12h-5l-2 3h-2l-2-3H4zM4 13h5l1 2h4l1-2h5', devices: 'M3 5h13v10H3zM7 19h5M19 8h2v11h-4V8z', plan: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', msg: 'M4 5h16v11H9l-5 4z', set: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', check: 'M5 12l4 4 10-10', dl: 'M12 4v11M7 10l5 5 5-5M5 20h14', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', srch: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5', lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3', x: 'M6 6l12 12M18 6L6 18', back: 'M15 6l-6 6 6 6' };
 const THEMES = [['saffron', 'Saffron', '#14171C', '#E05A0B'], ['royal', 'Royal Blue', '#0E1B3D', '#2F5BEA'], ['emerald', 'Emerald', '#0B2620', '#0B8457'], ['light', 'Clean Light', '#FFFFFF', '#1F2937'], ['dark', 'Dark', '#0A0C0F', '#FF7A2F']];
 const VIEWS = [['home', 'Overview', 'home'], ['req', 'Requests', 'inbox'], ['dev', 'Devices', 'devices'], ['plans', 'Plans', 'plan'], ['rep', 'Reports', 'chart'], ['msg', 'Sandesh', 'msg'], ['set', 'Settings', 'set']];
@@ -459,7 +459,7 @@ function start() {
   let today = day();
   let un = sub(S.fs.query(C('sess'), S.fs.where('d', '==', today)), (s) => { S.sess = s.docs.map((d) => d.data()); render(); });
   setInterval(() => { if (day() !== today) { today = day(); un(); un = sub(S.fs.query(C('sess'), S.fs.where('d', '==', today)), (s) => { S.sess = s.docs.map((d) => d.data()); render(); }); } render(); }, 60000);
-  setTimeout(whatsNew, 800);
+  setTimeout(() => { whatsNew(); setTimeout(installAsk, 600); }, 800);
 }
 function checkNew() {
   const n = pending().length;
@@ -635,6 +635,7 @@ function vSet() {
     '<section class="card"><div class="ch"><h2>Admin suraksha</h2></div><div class="setr"><span class="st"><b>PIN badlein</b><span>Purana PIN daalkar naya banayein.</span></span><button class="b" type="button" data-a="chpin">Badlein</button></div><div class="setr"><span class="st"><b>Naya recovery code</b><span>Purana code band ho jayega.</span></span><button class="b" type="button" data-a="newrec">Banayein</button></div>' +
     '<div class="setr"><span class="st"><b>Admin devices</b><span>' + ads.map(([id, a]) => esc(devName(id) !== 'Unknown device' ? devName(id) : a.name) + (id === S.uid ? ' (ye device)' : '')).join(', ') + '</span></span></div><div class="setr"><span class="st"><b>Is device se admin hatayein</b><span>Phir is device par PIN se dobara admin banna hoga.</span></span><button class="b no" type="button" data-a="leave">Hatayein</button></div></section>' +
     '<section class="card"><div class="ch"><h2>Theme</h2></div><div class="chips">' + THEMES.map((t) => '<button class="chip" type="button" data-th="' + t[0] + '" aria-pressed="' + (ls.get('th', 'saffron') === t[0]) + '"><span class="swc" style="display:inline-block;vertical-align:middle;margin-right:6px;background:linear-gradient(135deg,' + t[2] + ' 50%,' + t[3] + ' 50%)"></span>' + t[1] + '</button>').join('') + '</div></section>' +
+    '<section class="card"><div class="setr"><span class="st"><b>App install</b><span>' + (installed() ? 'Is device par install ho chuka hai &#10003;' : 'Phone ya PC par CV Admin ko alag app ki tarah install karein.') + '</span></span>' + (installed() ? '<span class="pill p-ok">Installed</span>' : '<button class="b pri" type="button" data-a="inst">Install karein</button>') + '</div></section>' +
     '<section class="card"><div class="setr"><span class="st"><b>CV Admin v' + VER + '</b><span>Naya version apne aap aa jata hai.</span></span><button class="b" type="button" data-a="upd">&#128260; Check for updates</button></div><p style="margin:8px 0 0;color:var(--mut);font-size:12.5px">&copy; 2026 Pranshu Layek. All rights reserved.</p></section>';
 }
 
@@ -761,6 +762,7 @@ async function onClick(e) {
   if (a === 'chpin') { L.pin = ''; L.reset = false; L.after = 'chpin'; lockScreen('pin', { admin: true }); perr(''); const p = document.querySelector('.lockbox p'); if (p) p.textContent = 'Pehle apna abhi ka PIN daalein'; return; }
   if (a === 'newrec') { if (!(await ask('Naya recovery code banayein?', 'Purana code kaam karna band kar dega.', 'Banayein'))) return; const c = recCode(); if (await upd('config/admin', { rec: await recHash(c), at: Date.now() })) await ask('Naya recovery code', c + '\n\nIse kaagaz par likh lein. Ye dobara nahi dikhega.', 'Maine likh liya'); return; }
   if (a === 'leave') { if (await ask('Is device se admin hatayein?', 'Is device par dobara admin banne ke liye PIN lagega.', 'Hatayein', true)) { try { await S.fs.deleteDoc(D('admins/' + S.uid)); } catch (err) { /* ignore */ } ls.set('un', 0); ls.set('ph', ''); location.reload(); } return; }
+  if (a === 'inst') { doInstall(); return; }
   if (a === 'upd') { const n = await checkUpdate(true); if (!n) toast('Aap sabse naye version par hain (v' + VER + ').'); return; }
 }
 function onInput(e) {
@@ -775,6 +777,29 @@ function onInput(e) {
   if (S.drawer && S.drawer.k === 'plan') { const f = S.drawer.f; if (t.id === 'pfs') f.start = t.value; if (t.id === 'pfd') f.days = t.value; if (t.id === 'pfe') f.end = t.value; if (/^pf/.test(t.id)) { const kv = $('#shade .kv b'); if (kv) kv.textContent = f.plan === 'lifetime' ? 'Kabhi nahi (Lifetime)' : dt(planEnd(f)); } }
 }
 
+/* ---------- install on phone ---------- */
+let instEv = null;
+const isMob = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900);
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+function installed() { if (standalone()) ls.set('inst', 1); return !!ls.get('inst', 0); }
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instEv = e; if (S.started) { installAsk(); render(); } });
+window.addEventListener('appinstalled', () => { ls.set('inst', 1); instEv = null; const d = $('#instDlg'); if (d) d.remove(); toast('CV Admin install ho gaya.'); render(); });
+async function doInstall() {
+  if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; if (r && r.outcome === 'accepted') ls.set('inst', 1); const d = $('#instDlg'); if (d) d.remove(); render(); return; }
+  ask('Install kaise karein', isIOS() ? 'Safari me neeche Share button dabayein, phir "Add to Home Screen" chunein.' : 'Chrome me upar ⋮ menu dabayein, phir "Install app" ya "Add to Home screen" chunein.', 'Theek hai');
+}
+/* shown on phones only, once a day, until the app is installed */
+function installAsk() {
+  if (!isMob() || installed() || $('#instDlg') || document.querySelector('.dlg')) return;
+  if (!instEv && !isIOS()) return;
+  if (ls.get('instAsk', '') === day()) return; ls.set('instAsk', day());
+  const d = document.createElement('div'); d.id = 'instDlg'; d.className = 'dlg wn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = '<div><div class="brand" style="justify-content:flex-start;margin-bottom:10px"><span class="logo">CV</span>CV Admin</div><h3>Phone par install karein</h3><p>Home screen par CV Admin ka apna icon banega. Ek tap me khulega, bina browser ke.' + (instEv ? '' : '\n\nSafari me neeche Share button dabayein, phir "Add to Home Screen" chunein.') + '</p><div class="rb"><button class="b" type="button" data-i="0">Baad me</button>' + (instEv ? '<button class="b pri" type="button" data-i="1">Install karein</button>' : '<button class="b pri" type="button" data-i="0">Theek hai</button>') + '</div></div>';
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; if (b.dataset.i === '1') doInstall(); else d.remove(); });
+  document.body.appendChild(d);
+}
+
 /* ---------- updates and what's new ---------- */
 function newer(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 async function checkUpdate(manual) {
@@ -785,7 +810,7 @@ function whatsNew() {
   const seen = ls.get('seen', ''); if (seen && !newer(VER, seen)) return; ls.set('seen', VER);
   const d = document.createElement('div'); d.className = 'dlg wn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
   d.innerHTML = '<div><h3>&#127881; Naya kya hai: v' + VER + '</h3><ul>' + WHATS_NEW.map((x) => '<li>' + x + '</li>').join('') + '</ul><p class="thx">&#10084;&#65039; Thank you for using this app. Made with care by <b>Pranshu Layek</b> &#10084;&#65039;</p><div class="rb"><button class="b pri" type="button">Theek hai</button></div></div>';
-  d.querySelector('button').addEventListener('click', () => d.remove()); document.body.appendChild(d); d.querySelector('button').focus();
+  d.querySelector('button').addEventListener('click', () => { d.remove(); setTimeout(installAsk, 400); }); document.body.appendChild(d); d.querySelector('button').focus();
 }
 
 document.addEventListener('click', onClick);
