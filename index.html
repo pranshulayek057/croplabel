@@ -1313,6 +1313,46 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 @keyframes fgPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fgBar{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.fest-msg::after,.fg-big{animation:none}.fg-bar{animation-duration:4s}}
+/* 9.10.0 device approval gate, plan notice, admin message, all labels combined */
+.adm-gate{position:fixed;inset:0;z-index:58;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+.adm-gate.soft{background:rgba(15,23,42,.55);align-items:center}
+.adm-box{width:100%;max-width:440px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 18px 50px rgba(15,23,42,.14);margin:auto 0}
+.adm-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-weight:800;font-size:17px}
+.adm-logo img{width:36px;height:36px;border-radius:10px}
+.adm-box h2{margin:0 0 4px;font-size:23px;line-height:1.2}
+.adm-box p{margin:0 0 14px;color:var(--mute);line-height:1.5}
+.adm-f{display:block;font-weight:700;font-size:13px;color:var(--mute);margin-bottom:12px}
+.adm-f input{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-weight:600;font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg)}
+.adm-f input:focus{outline:3px solid color-mix(in srgb,var(--pri) 35%,transparent);border-color:var(--pri)}
+.adm-err{color:#B42318;font-weight:700;font-size:13px;min-height:18px;margin:-4px 0 8px}
+.adm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0 16px}
+.adm-seg button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
+.adm-seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-tx)}
+.adm-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--pri);color:var(--pri-tx);font-weight:800;font-size:17px;font-family:inherit;cursor:pointer}
+.adm-btn.out{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:16px}
+.adm-btn:disabled{opacity:.6;cursor:default}
+.adm-or{text-align:center;color:var(--mute);margin:10px 0;font-size:13px}
+.adm-note{font-size:12.5px;color:var(--mute);line-height:1.5;margin-top:14px}
+.adm-ic{width:76px;height:76px;border-radius:38px;display:flex;align-items:center;justify-content:center;font-size:34px;margin:6px auto 14px}
+.adm-ic.wait{background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.adm-ic.bad{background:#FDECEA}
+.adm-c{text-align:center}
+.adm-me{background:var(--bg);border-radius:12px;padding:10px 14px;margin:0 0 14px;text-align:left;font-size:14px}
+.adm-me b{display:block}
+.adm-x{float:right;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 6px;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+.adm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 auto 12px;max-width:1200px;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.4}
+.adm-bar.warn{background:#FFF3D6;color:#6B4400}
+.adm-bar.info{background:var(--tint);color:var(--tinttx)}
+.adm-bar button{margin-left:auto;min-height:38px;border:0;border-radius:10px;padding:0 14px;font-weight:800;font-size:14px;font-family:inherit;background:var(--pri);color:var(--pri-tx);cursor:pointer}
+.adm-msg .adm-box{border-top:5px solid var(--pri)}
+.adm-msg .adm-txt{white-space:pre-wrap;font-size:17px;line-height:1.55;margin:4px 0 18px;color:var(--ink)}
+.gp-allc{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;border:3px solid var(--pri);border-radius:16px;padding:14px 16px;margin:4px 0 14px;background:color-mix(in srgb,var(--pri) 7%,var(--card))}
+.gp-allc .ac-ic{flex:none;width:54px;height:54px;border-radius:12px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:12.5px;line-height:1.1;font-style:normal}
+.gp-allc .ac-t{flex:1 1 220px;min-width:0}
+.gp-allc .ac-t b{display:block;font-size:17px}
+.gp-allc .ac-t span{color:var(--mute);font-size:13.5px}
+.gp-allc .ac-tag{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.3px;background:var(--ink);color:var(--card);border-radius:6px;padding:3px 8px}
+.gp-allc .ac-b{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -1383,6 +1423,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
           <button id="gpAll" class="btn" type="button">&#11015; Download all</button>
         </div>
       </div>
+      <div id="gpAllC" class="gp-allc"><span class="ac-ic" aria-hidden="true">ALL<br>PDF</span><span class="ac-t"><b>Saare labels ek saath</b><span id="gpAllN" data-dynamic>Sab labels, ek hi PDF me. Product-wise alag nahi.</span><br><span class="ac-tag">ALL COMBINED</span></span><span class="ac-b"><button type="button" class="btn sm pri" data-allc="dl">&#11015; Download</button><button type="button" class="btn sm" data-allc="open">Open</button><button type="button" class="btn sm" data-allc="print">&#128424;&#65039; Print</button></span></div>
       <div id="gpCheck" class="gp-check" data-dynamic></div>
       <div id="gpMsg" class="gp-msg" hidden data-dynamic></div>
       <div id="gpSuggest" data-dynamic></div>
@@ -1786,7 +1827,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9.5';
+var APP_VERSION = '9.10.0';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1894,11 +1935,10 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#127878; <b>Festival wishes on the full screen.</b> On festival days the app opens with a big greeting and fireworks, once a day on each device. Tap anywhere, or wait 4 seconds, to close it.',
-  '&#127881; The festival greeting at the top of the home screen is now bigger and easier to see.',
-  '&#9889; <b>Always the newest version.</b> The app now opens the latest version directly. The older version no longer appears first.',
-  '&#128276; This message is shown only once for each update.',
-  '&#128260; New <b>Check for updates</b> button at the bottom of the page.'
+  '&#128206; <b>All labels combined.</b> In Crop, a new highlighted button gives every cropped label in one PDF, with Download, Open and Print.',
+  '&#128274; <b>Device approval.</b> When the owner turns it on, a new phone or PC asks for approval once: your name, business, and PC or Mobile.',
+  '&#128279; A phone can also ask for approval by scanning the PC&rsquo;s link QR.',
+  '&#128197; Your plan end date is shown 3 days before it ends.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -1944,8 +1984,7 @@ function cvShown() { try { var a = localStorage.getItem(CV_SHOWN_KEY), b = local
 function cvMarkShown() { try { localStorage.setItem(CV_SHOWN_KEY, APP_VERSION); localStorage.setItem(CV_SEEN_KEY, APP_VERSION); } catch (e) { /* ignore */ } }
 var CV_WN = (function () {
   try {
-    var seen = cvShown(); if (seen === '9.9.4') { cvMarkShown(); return false; } /* 9.9.5 only changes the wording of the festival wish */
-    var known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
+    var seen = cvShown(), known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
     if (seen ? cvNewer(APP_VERSION, seen) : known) return true;
     if (!seen) cvMarkShown(); /* a first-time visitor has no older version to compare with */
   } catch (e) { /* ignore */ }
@@ -3050,7 +3089,7 @@ async function addFiles(list) {
   state.busy = false;
   renderChips(); applyFilter(); updateStats();
   if (total) toast(done + ' page(s) scanned and classified.');
-  if (done) sySend(false);
+  if (done) { sySend(false); admCount('l', done); }
   if (total && window.matchMedia('(max-width:760px)').matches) { var g = $('#grid'); if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
@@ -3599,6 +3638,7 @@ function renderGroups() {
   $('#gpList').innerHTML = html;
   var sum = r.groups.map(function (g) { return g.pages.length; });
   var tot = sum.reduce(function (a, b) { return a + b; }, 0);
+  var an = $('#gpAllN'); if (an) an.textContent = tot + ' label' + (tot === 1 ? '' : 's') + ', ek hi PDF me. Product-wise alag nahi.';
   $('#gpCheck').innerHTML = '<b>' + r.groups.length + ' product' + (r.groups.length > 1 ? 's' : '') + '</b> &middot; ' + sum.join(' + ') + ' = <b>' + tot + '</b> labels' + (tot === r.total ? ' &#10003;' : ' &#9888;');
   $('#gpSuggest').innerHTML = r.suggestions.map(function (s, k) {
     return '<div class="gsug">Look like the same product? <b>' + esc(s.a.name) + '</b> &amp; <b>' + esc(s.b.name) + '</b> <button type="button" class="btn sm" data-act="gmerge" data-k="' + k + '">Merge</button></div>';
@@ -4198,7 +4238,7 @@ async function auScanValues(vals, src, deferred) {
   auUnknown(miss[0].raw);
 }
 function auVerify(o, manual, meta) {
-  o.scanned = true; o.scannedAt = Date.now(); o.n = (o.n || 0) + 1; o.manual = !!manual;
+  o.scanned = true; o.scannedAt = Date.now(); o.n = (o.n || 0) + 1; o.manual = !!manual; admCount('p', 1);
   var via = manual ? 'Marked manually' : auViaLabel(meta);
   o.via = via;
   auTouch(); auCheckComplete(); auSave(); auRender(o.id);
@@ -5591,7 +5631,7 @@ function pkShowLabel(raw, src) {
 function pkPick(k) {
   var T = pkTasks(), t = T.boxes.concat(T.items).filter(function (x) { return x.k === k; })[0];
   if (!t) return;
-  pk.picked[k] = t.qty; delete pk.later[k]; pk.hist.push(k);
+  pk.picked[k] = t.qty; delete pk.later[k]; pk.hist.push(k); admCount('b', 1);
   pkBeep('ok'); pkSave();
   var before = pk.allDone; pkRender();
   if (/^b/.test(k)) {
@@ -6339,16 +6379,16 @@ function syNewLink(role, dev) {
   sy.link = { v: 1, room: syB64(syRand(16)), key: syB64(syRand(32)), dev: dev || syB64(syRand(9)), role: role, at: Date.now(), bid: '' };
   sy.link.name = syDevName(role); sySaveLink();
 }
-function syCode() { return sy.link ? SY_V + '.' + sy.link.room + '.' + sy.link.key : ''; }
+function syCode() { return sy.link ? SY_V + '.' + sy.link.room + '.' + sy.link.key + (sy.link.role === 'pc' ? admQrPart() : '') : ''; }
 function syParse(raw) {
-  var m = String(raw || '').trim().match(/^CVLINK1\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/);
-  return m ? { room: m[1], key: m[2] } : null;
+  var m = String(raw || '').trim().match(/^CVLINK1\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})(?:\.([A-Za-z0-9]{6,64})\.([A-Za-z0-9_-]{1,120}))?$/);
+  return m ? { room: m[1], key: m[2], uid: m[3] || '', biz: m[4] || '' } : null;
 }
 async function syMakePc() { syStop(); syNewLink('pc'); sy.view = ''; await syStart(); syRender(); if (state.pages.length) sySend(false); }
 async function syJoin(raw) {
   var c = syParse(raw);
   if (!c) { toast('This is not a link QR from the PC. Open \uD83D\uDD17 Link devices on the PC to show it.', 'err'); return false; }
-  if (sy.link && sy.link.room === c.room) { toast('This device is already linked to that PC.'); syCamStop(); sy.view = ''; syRender(); return true; }
+  if (sy.link && sy.link.room === c.room) { toast('This device is already linked to that PC.'); syCamStop(); sy.view = ''; syRender(); admLinked(c); return true; }
   if (sy.link && !window.confirm('This device is already linked. Link it to this PC instead?')) return false;
   syCamStop(); syStop();
   var dev = sy.link ? sy.link.dev : '';
@@ -6357,7 +6397,7 @@ async function syJoin(raw) {
   sy.view = ''; syRender();
   await syStart();
   toast('\uD83D\uDD17 Linked to the PC. Lists cropped on the PC will now arrive here by themselves.');
-  syRender();
+  syRender(); admLinked(c);
   return true;
 }
 function syJoinAsk(raw) {
@@ -6782,6 +6822,275 @@ function setupSheets() {
   setTimeout(function () { check(true); }, 300);
   setInterval(function () { check(false); }, 60000);
   document.addEventListener('visibilitychange', function () { check(false); });
+})();
+
+/* 9.10.0 CV Admin: device approval, plans, work activity, admin messages.
+   Nothing here runs until CV_ADM_CFG holds the Firebase settings of the admin project. */
+var CV_ADM_CFG = {"apiKey":"AIzaSyDENrjcJw-ndnfqeDxwb-HCXDa_jvRG3p8","authDomain":"cv-label-admin.firebaseapp.com","projectId":"cv-label-admin","storageBucket":"cv-label-admin.firebasestorage.app","messagingSenderId":"846315656811","appId":"1:846315656811:web:d49094424cde26f201832e"};
+var ADM_KEY = 'cvlc.adm', ADM_GRACE = 3 * 864e5;
+var adm = { uid: '', fs: null, db: null, admin: false, pub: {}, dev: undefined, biz: null, v: '', soft: false, sess: null, cnt: { l: 0, b: 0, p: 0 }, unsub: [], ready: false };
+function admOn() { return !!(CV_ADM_CFG && CV_ADM_CFG.projectId); }
+function admCache() { try { return JSON.parse(localStorage.getItem(ADM_KEY) || 'null'); } catch (e) { return null; } }
+function admSaveCache(c) { try { localStorage.setItem(ADM_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
+function admSlug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'business'; }
+function admOs() { var u = navigator.userAgent || ''; return /iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : ''; }
+function admIsMobile() { return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || (window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900); }
+function admBrowser() { var u = navigator.userAgent || ''; return /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : ''; }
+function admDay(t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function admDate(t) { return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function admD(p) { return adm.fs.doc(adm.db, p); }
+
+async function admConnect() {
+  if (!admOn() || adm.ready || adm.busy) return;
+  if (!navigator.onLine) return;
+  adm.busy = true;
+  try {
+    var m = await Promise.all([import(SY_FB + 'firebase-app.js'), import(SY_FB + 'firebase-auth.js'), import(SY_FB + 'firebase-firestore.js')]);
+    var A = m[0], app;
+    try { app = A.getApp('cvadm'); } catch (e) { app = A.initializeApp(CV_ADM_CFG, 'cvadm'); }
+    adm.fs = m[2]; adm.db = adm.fs.getFirestore(app);
+    var auth = m[1].getAuth(app), cred = await m[1].signInAnonymously(auth);
+    adm.uid = cred.user.uid;
+    try { adm.admin = (await adm.fs.getDoc(admD('admins/' + adm.uid))).exists(); } catch (e) { adm.admin = false; }
+    adm.ready = true;
+    var seen = 0, done = function (k) { seen |= k; if (seen === 3) admEval(); };
+    adm.unsub.push(adm.fs.onSnapshot(admD('config/public'), function (s) { adm.pub = s.exists() ? s.data() : {}; if (seen === 3) admEval(); else done(1); admMsgCheck(); }, function () { adm.pub = {}; done(1); }));
+    adm.unsub.push(adm.fs.onSnapshot(admD('devices/' + adm.uid), function (s) {
+      var had = adm.dev && adm.dev.bizId;
+      adm.dev = s.exists() ? s.data() : null;
+      if (adm.dev && adm.dev.bizId !== had) admWatchBiz();
+      if (seen === 3) admEval(); else done(2);
+      if (adm.dev && !adm.sess && document.visibilityState === 'visible') admSessStart();
+    }, function () { done(2); }));
+  } catch (e) { console.warn('admin connect', e); }
+  adm.busy = false;
+}
+function admWatchBiz() {
+  if (adm.bizUn) { try { adm.bizUn(); } catch (e) { /* ignore */ } adm.bizUn = null; }
+  adm.biz = null;
+  if (!adm.dev || !adm.dev.bizId || adm.dev.status !== 'approved') return;
+  adm.bizUn = adm.fs.onSnapshot(admD('biz/' + adm.dev.bizId), function (s) { adm.biz = s.exists() ? s.data() : null; admEval(); }, function () { /* not readable yet */ });
+}
+
+/* what this device may do now: '' = use the app */
+function admVerdict() {
+  if (adm.admin) return '';
+  var lock = !!adm.pub.lock, d = adm.dev;
+  if (!d) return lock ? 'form' : 'soft-form';
+  if (d.status === 'revoked') return 'revoked';
+  if (d.status === 'rejected') return 'rejected';
+  if (d.status !== 'approved') return lock ? 'wait' : '';
+  var end = adm.biz && adm.biz.end;
+  if (lock && end && Date.now() > end) return 'expired';
+  return '';
+}
+function admEval() {
+  if (!adm.ready) return;
+  if (adm.dev && adm.dev.status === 'approved' && !adm.bizUn && adm.dev.bizId) admWatchBiz();
+  var v = admVerdict(), end = adm.biz && adm.biz.end || 0;
+  admSaveCache({ v: v, ok: Date.now(), admin: adm.admin, lock: !!adm.pub.lock, end: end, name: adm.dev ? adm.dev.name : '' });
+  admShow(v);
+  admBar(v, end);
+}
+/* before the internet answers, or when there is none */
+function admFromCache() {
+  var c = admCache();
+  if (!c || c.admin) return;
+  var v = c.v || '';
+  if (v === 'soft-form') v = '';
+  if (!v && c.lock) {
+    if (Date.now() - (c.ok || 0) > ADM_GRACE) v = 'offline';
+    else if (c.end && Date.now() > c.end) v = 'expired';
+  }
+  if (v === 'form' && !navigator.onLine) v = 'offline';
+  admShow(v);
+  admBar(v, c.end || 0);
+}
+
+function admGateEl() {
+  var g = document.getElementById('admGate');
+  if (!g) { g = document.createElement('div'); g.id = 'admGate'; g.className = 'adm-gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); document.body.appendChild(g); }
+  return g;
+}
+function admHide() { var g = document.getElementById('admGate'); if (g) g.remove(); adm.v = ''; adm.soft = false; }
+var ADM_LOGO = '<div class="adm-logo"><img src="logo.svg" alt="">Label Cropper</div>';
+function admShow(v, soft) {
+  if (!v || v === 'soft-form') { if (!adm.soft) admHide(); return; }
+  if (adm.v === v && !soft && document.getElementById('admGate')) return;
+  adm.v = v; adm.soft = !!soft;
+  var g = admGateEl(), d = adm.dev || {}, h = '';
+  g.className = 'adm-gate' + (soft ? ' soft' : '');
+  g.setAttribute('aria-label', 'Device approval');
+  if (v === 'form') {
+    var mob = d.type ? d.type === 'mobile' : admIsMobile();
+    h = (soft ? '<button class="adm-x" type="button" data-adm="close" aria-label="Close">&times;</button>' : '') + ADM_LOGO +
+      '<h2>Approval chahiye</h2><p>Ye device abhi approved nahi hai. Neeche bharkar admin ko request bhejein.</p>' +
+      '<label class="adm-f">Aapka naam<input id="admName" maxlength="60" autocomplete="name" value="' + esc(d.name || '') + '"></label>' +
+      '<label class="adm-f">Business / seller ka naam<input id="admBiz" maxlength="60" autocomplete="organization" value="' + esc(d.biz || '') + '"></label>' +
+      '<div class="adm-f" id="admTypeL">Aap kya use kar rahe hain?</div><div class="adm-seg" role="group" aria-labelledby="admTypeL"><button type="button" data-adm="type" data-t="pc" aria-pressed="' + !mob + '">PC</button><button type="button" data-adm="type" data-t="mobile" aria-pressed="' + mob + '">Mobile</button></div>' +
+      '<div class="adm-err" id="admErr" aria-live="polite"></div>' +
+      '<button class="adm-btn" type="button" data-adm="send">Request bhejein</button>' +
+      '<div class="adm-or">ya</div><button class="adm-btn out" type="button" data-adm="qr">&#128279; PC se jodein (QR scan)</button>' +
+      '<div class="adm-note">App kab kholi aur kab band ki, ye admin ko dikhta hai. Customer ki koi jaankari nahi bheji jaati.</div>';
+  } else if (v === 'wait') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#9203;</div><h2>Request bhej di</h2><p>Admin ke approve karte hi app apne aap khul jayegi. Is screen ko band karne ki zaroorat nahi.</p></div>' +
+      '<div class="adm-me"><b>' + esc(d.name || '') + '</b>' + esc([d.biz, d.type === 'mobile' ? 'Mobile' : 'PC'].filter(Boolean).join(', ')) + '</div>';
+  } else if (v === 'rejected') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#10060;</div><h2>Request approve nahi hui</h2><p>Admin ne ye request reject kar di. Galti se hua ho to dobara request bhejein.</p></div><button class="adm-btn" type="button" data-adm="again">Dobara request bhejein</button>';
+  } else if (v === 'revoked') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128274;</div><h2>Access band hai</h2><p>Is device par app abhi band hai. Admin se sampark karein.</p></div>';
+  } else if (v === 'expired') {
+    var end = (adm.biz && adm.biz.end) || ((admCache() || {}).end);
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128197;</div><h2>Plan khatam ho gaya</h2><p>' + (end ? 'Aapka plan ' + esc(admDate(end)) + ' ko khatam ho gaya. ' : '') + 'App dobara chalu karne ke liye admin se sampark karein.</p></div>';
+  } else if (v === 'offline') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#128246;</div><h2>Internet se jodein</h2><p>Approval check karne ke liye ek baar internet chalu karein. Uske baad app bina internet ke bhi chalti rahegi.</p></div><button class="adm-btn" type="button" data-adm="retry">Phir se check karein</button>';
+  }
+  g.innerHTML = '<div class="adm-box">' + h + '</div>';
+  var f = g.querySelector('input,button'); if (f && !soft) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 50);
+}
+function admBar(v, end) {
+  var b = document.getElementById('admBar'), h = '', cls = '';
+  var left = end ? Math.ceil((end - Date.now()) / 864e5) : 99;
+  if (v === 'soft-form') { h = 'Apna naam aur business bharein, taaki admin is device ko pehchan sake.<button type="button" data-adm="open">Bharein</button>'; cls = 'info'; }
+  else if (!v && end && left <= 3 && left >= 0) { h = '&#9888;&#65039; Aapka plan ' + (left <= 0 ? 'aaj' : left + ' din me') + ' khatam hoga (' + esc(admDate(end)) + '). Admin se sampark karein.'; cls = 'warn'; }
+  if (!h) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'admBar'; var m = document.querySelector('main') || document.body; m.insertBefore(b, m.firstChild); }
+  b.className = 'adm-bar ' + cls; b.setAttribute('role', 'status'); b.innerHTML = h;
+}
+
+async function admSend(extra) {
+  var n = (document.getElementById('admName') || {}).value, bz = (document.getElementById('admBiz') || {}).value;
+  var tb = document.querySelector('#admGate [data-adm=type][aria-pressed=true]'), t = tb ? tb.getAttribute('data-t') : (admIsMobile() ? 'mobile' : 'pc');
+  extra = extra || {};
+  n = String(n || extra.name || '').trim(); bz = String(bz || extra.biz || '').trim();
+  var err = document.getElementById('admErr');
+  if (!extra.via) {
+    if (!n) { if (err) err.textContent = 'Apna naam likhein.'; var i1 = document.getElementById('admName'); if (i1) i1.focus(); return; }
+    if (!bz) { if (err) err.textContent = 'Business ya seller ka naam likhein.'; var i2 = document.getElementById('admBiz'); if (i2) i2.focus(); return; }
+  }
+  if (!adm.ready) { await admConnect(); if (!adm.ready) { if (err) err.textContent = 'Internet nahi mila. Internet chalu karke phir dabayein.'; return; } }
+  var btn = document.querySelector('#admGate [data-adm=send]'); if (btn) { btn.disabled = true; btn.textContent = 'Bhej rahe hain...'; }
+  var d = { name: n || ((admOs() || 'Mobile') + ' phone'), biz: bz, bizId: extra.bizId || admSlug(bz), type: extra.via ? 'mobile' : t, os: admOs(), ua: admBrowser(), status: 'pending', at: Date.now(), via: extra.via || '', last: Date.now() };
+  try {
+    if (extra.via && adm.pub.qrAuto) {
+      try { await adm.fs.setDoc(admD('devices/' + adm.uid), Object.assign({}, d, { status: 'approved' })); return; } catch (e) { /* the PC is not approved: ask the admin */ }
+    }
+    await adm.fs.setDoc(admD('devices/' + adm.uid), d);
+    if (adm.soft) { admHide(); toast('Request admin ko bhej di.'); }
+  } catch (e) {
+    console.warn(e);
+    if (err) err.textContent = 'Request nahi gayi. Internet check karke phir dabayein.';
+    if (btn) { btn.disabled = false; btn.textContent = 'Request bhejein'; }
+  }
+}
+async function admAgain() {
+  try { await adm.fs.setDoc(admD('devices/' + adm.uid), { status: 'pending', at: Date.now() }, { merge: true }); } catch (e) { toast('Request nahi gayi. Internet check karein.', 'err'); }
+}
+/* the phone scanned the PC's link QR, which also carries the PC's approval id and business */
+function admLinked(c) {
+  if (!admOn() || !c || !c.uid) return;
+  if (adm.dev && adm.dev.status === 'approved') return;
+  var biz = '';
+  try { biz = c.biz ? new TextDecoder().decode(syUnB64(c.biz)) : ''; } catch (e) { biz = ''; }
+  var n = (document.getElementById('admName') || {}).value || (adm.dev && adm.dev.name) || '';
+  admSend({ via: c.uid, biz: biz, bizId: admSlug(biz), name: n });
+}
+/* extra part of the PC's link QR: this PC's approval id and business name */
+function admQrPart() {
+  if (!admOn() || !adm.uid || !adm.dev || adm.dev.status !== 'approved' || !adm.dev.biz) return '';
+  return '.' + adm.uid + '.' + syB64(new TextEncoder().encode(adm.dev.biz.slice(0, 60)));
+}
+
+/* work sessions: when the app is open, and how much work was done */
+function admSessStart() {
+  if (!adm.ready || !adm.dev) return;
+  var now = Date.now();
+  adm.sess = { id: adm.uid + '_' + now, uid: adm.uid, d: admDay(now), s: now, e: now, l: 0, b: 0, p: 0 };
+  admSessPush();
+  adm.fs.setDoc(admD('devices/' + adm.uid), { last: now }, { merge: true }).catch(function () { /* ignore */ });
+}
+function admSessPush() {
+  var s = adm.sess; if (!s || !adm.ready) return;
+  adm.fs.setDoc(admD('sess/' + s.id), { uid: s.uid, d: s.d, s: s.s, e: s.e, l: s.l, b: s.b, p: s.p }).catch(function () { /* next beat tries again */ });
+}
+function admBeat() {
+  if (!adm.sess || document.visibilityState !== 'visible') return;
+  var now = Date.now();
+  if (admDay(now) !== adm.sess.d || now - adm.sess.e > 6 * 60000) { admSessPush(); admSessStart(); return; }
+  adm.sess.e = now; admSessPush();
+}
+function admCount(k, n) { if (!admOn() || !adm.sess || !n) return; adm.sess[k] = (adm.sess[k] || 0) + n; }
+
+/* messages from the admin: each shown once on each device */
+function admMsgCheck() {
+  var P = adm.pub || {};
+  if (!P.msgOn || !Array.isArray(P.msgs) || document.getElementById('admMsg')) return;
+  var seen = {}; try { seen = JSON.parse(localStorage.getItem('cvlc.admSeen') || '{}'); } catch (e) { seen = {}; }
+  var since = (adm.dev && adm.dev.at) ? adm.dev.at - 864e5 : 0;
+  var m = P.msgs.filter(function (x) { return x && x.id && !seen[x.id] && (x.to === 'all' || x.to === adm.uid) && (x.at || 0) > since; }).sort(function (a, b) { return a.at - b.at; })[0];
+  if (!m) return;
+  var g = document.createElement('div'); g.id = 'admMsg'; g.className = 'adm-gate soft adm-msg'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Admin ka sandesh');
+  g.innerHTML = '<div class="adm-box">' + ADM_LOGO + '<h2>Admin ka sandesh</h2><div class="adm-txt"></div><button class="adm-btn" type="button">Theek hai</button></div>';
+  g.querySelector('.adm-txt').textContent = String(m.t || '').slice(0, 600);
+  g.querySelector('button').addEventListener('click', function () {
+    seen[m.id] = 1; try { localStorage.setItem('cvlc.admSeen', JSON.stringify(seen)); } catch (e) { /* ignore */ }
+    g.remove(); setTimeout(admMsgCheck, 300);
+  });
+  document.body.appendChild(g); g.querySelector('button').focus({ preventScroll: true });
+}
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-adm]'); if (!b) return;
+  var a = b.getAttribute('data-adm');
+  if (a === 'type') { document.querySelectorAll('#admGate [data-adm=type]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
+  else if (a === 'send') admSend();
+  else if (a === 'again') admAgain();
+  else if (a === 'retry') { admConnect().then(function () { if (adm.ready) admEval(); else toast('Abhi bhi internet nahi mila.', 'err'); }); }
+  else if (a === 'open') admShow('form', true);
+  else if (a === 'close') admHide();
+  else if (a === 'qr') { if (typeof syOpen === 'function') syOpen('scan'); }
+});
+if (admOn()) {
+  admFromCache();
+  setTimeout(admConnect, 400);
+  window.addEventListener('online', function () { admConnect(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!adm.ready) return;
+    if (document.visibilityState === 'visible') { if (!adm.sess || Date.now() - adm.sess.e > 6 * 60000) admSessStart(); else admBeat(); admEval(); }
+    else if (adm.sess) { adm.sess.e = Date.now(); admSessPush(); }
+  });
+  setInterval(admBeat, 120000);
+  setInterval(function () { if (adm.ready) admEval(); }, 600000);
+}
+
+/* 9.10.0 all labels combined: one PDF with every cropped label, not split by product */
+function allcPages() { var o = []; (state.groups || []).forEach(function (g) { o = o.concat(g.pages); }); return o; }
+function allcName() { return 'All labels ' + admDay() + ' (' + allcPages().length + ').pdf'; }
+async function allcBlob(one) { var r = await buildPdf(allcPages(), { noSummary: true, title: 'All labels', onePerPage: !!one }); return new Blob([r.bytes], { type: 'application/pdf' }); }
+async function allcDownload() {
+  if (!allcPages().length) return;
+  await withGroupLock(async function () { var nm = allcName(); await downloadBlob(await allcBlob(false), nm, false); gpMsg('Downloaded <b>' + esc(nm) + '</b>: all ' + allcPages().length + ' labels in one PDF.'); });
+}
+async function allcOpen(print) {
+  if (!allcPages().length) return;
+  if (state.gbusy) { toast('One moment - still working.'); return; }
+  var w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (w) { try { w.document.write('<title>Preparing PDF...</title><p style="font:16px sans-serif;padding:24px">Preparing all labels...</p>'); } catch (e) { /* ignore */ } }
+  await withGroupLock(async function () {
+    var nm = allcName(), blob = await allcBlob(!!print);
+    if (w) {
+      try {
+        if (print) { await printPage(w, blob, nm, 'All labels'); gpMsg('Print window opened for <b>all ' + allcPages().length + ' labels</b>.'); return; }
+        w.location.href = URL.createObjectURL(blob); gpMsg('Opened <b>' + esc(nm) + '</b> in a new tab.'); return;
+      } catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
+    }
+    await downloadBlob(blob, nm, false);
+    gpMsg('Pop-ups are blocked, so <b>' + esc(nm) + '</b> was downloaded instead.');
+  });
+}
+(function () {
+  var b = document.getElementById('gpAllC'); if (!b) return;
+  b.addEventListener('click', function (e) { var t = e.target.closest('[data-allc]'); if (!t) return; var a = t.getAttribute('data-allc'); if (a === 'dl') allcDownload(); else allcOpen(a === 'print'); });
 })();
 
 setupModal();
