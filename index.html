@@ -1423,7 +1423,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
           <button id="gpAll" class="btn" type="button">&#11015; Download all</button>
         </div>
       </div>
-      <div id="gpAllC" class="gp-allc"><span class="ac-ic" aria-hidden="true">ALL<br>PDF</span><span class="ac-t"><b>Saare labels ek saath</b><span id="gpAllN" data-dynamic>Sab labels, ek hi PDF me. Product-wise alag nahi.</span><br><span class="ac-tag">ALL COMBINED</span></span><span class="ac-b"><button type="button" class="btn sm pri" data-allc="dl">&#11015; Download</button><button type="button" class="btn sm" data-allc="open">Open</button><button type="button" class="btn sm" data-allc="print">&#128424;&#65039; Print</button></span></div>
+      <div id="gpAllC" class="gp-allc"><span class="ac-ic" aria-hidden="true">ALL<br>PDF</span><span class="ac-t"><b>All labels combined</b><span id="gpAllN" data-dynamic>Every label in one PDF, not split by product.</span><br><span class="ac-tag">ALL COMBINED</span></span><span class="ac-b"><button type="button" class="btn sm pri" data-allc="dl">&#11015; Download</button><button type="button" class="btn sm" data-allc="open">Open</button><button type="button" class="btn sm" data-allc="print">&#128424;&#65039; Print</button></span></div>
       <div id="gpCheck" class="gp-check" data-dynamic></div>
       <div id="gpMsg" class="gp-msg" hidden data-dynamic></div>
       <div id="gpSuggest" data-dynamic></div>
@@ -1827,7 +1827,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.10.0';
+var APP_VERSION = '9.10.1';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1935,10 +1935,10 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#128206; <b>All labels combined.</b> In Crop, a new highlighted button gives every cropped label in one PDF, with Download, Open and Print.',
-  '&#128274; <b>Device approval.</b> When the owner turns it on, a new phone or PC asks for approval once: your name, business, and PC or Mobile.',
-  '&#128279; A phone can also ask for approval by scanning the PC&rsquo;s link QR.',
-  '&#128197; Your plan end date is shown 3 days before it ends.'
+  '&#128274; <b>Device approval is on.</b> A new phone or PC works only after the admin approves it. Fill in your name and business once and send the request.',
+  '&#128279; A phone can also join by scanning the link QR of an approved PC.',
+  '&#128206; <b>All labels combined.</b> In Crop, one PDF with every cropped label, with Download, Open and Print.',
+  '&#128197; You see a reminder 3 days before your plan ends.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -3638,7 +3638,7 @@ function renderGroups() {
   $('#gpList').innerHTML = html;
   var sum = r.groups.map(function (g) { return g.pages.length; });
   var tot = sum.reduce(function (a, b) { return a + b; }, 0);
-  var an = $('#gpAllN'); if (an) an.textContent = tot + ' label' + (tot === 1 ? '' : 's') + ', ek hi PDF me. Product-wise alag nahi.';
+  var an = $('#gpAllN'); if (an) an.textContent = tot + ' label' + (tot === 1 ? '' : 's') + ' in one PDF, not split by product.';
   $('#gpCheck').innerHTML = '<b>' + r.groups.length + ' product' + (r.groups.length > 1 ? 's' : '') + '</b> &middot; ' + sum.join(' + ') + ' = <b>' + tot + '</b> labels' + (tot === r.total ? ' &#10003;' : ' &#9888;');
   $('#gpSuggest').innerHTML = r.suggestions.map(function (s, k) {
     return '<div class="gsug">Look like the same product? <b>' + esc(s.a.name) + '</b> &amp; <b>' + esc(s.b.name) + '</b> <button type="button" class="btn sm" data-act="gmerge" data-k="' + k + '">Merge</button></div>';
@@ -6862,7 +6862,7 @@ async function admConnect() {
       if (seen === 3) admEval(); else done(2);
       if (adm.dev && !adm.sess && document.visibilityState === 'visible') admSessStart();
     }, function () { done(2); }));
-  } catch (e) { console.warn('admin connect', e); }
+  } catch (e) { console.warn('admin connect', e); if (adm.v === 'check') admShow('offline'); }
   adm.busy = false;
 }
 function admWatchBiz() {
@@ -6875,7 +6875,7 @@ function admWatchBiz() {
 /* what this device may do now: '' = use the app */
 function admVerdict() {
   if (adm.admin) return '';
-  var lock = !!adm.pub.lock, d = adm.dev;
+  var lock = adm.pub.lock !== false, d = adm.dev;
   if (!d) return lock ? 'form' : 'soft-form';
   if (d.status === 'revoked') return 'revoked';
   if (d.status === 'rejected') return 'rejected';
@@ -6888,14 +6888,16 @@ function admEval() {
   if (!adm.ready) return;
   if (adm.dev && adm.dev.status === 'approved' && !adm.bizUn && adm.dev.bizId) admWatchBiz();
   var v = admVerdict(), end = adm.biz && adm.biz.end || 0;
-  admSaveCache({ v: v, ok: Date.now(), admin: adm.admin, lock: !!adm.pub.lock, end: end, name: adm.dev ? adm.dev.name : '' });
+  admSaveCache({ v: v, ok: Date.now(), admin: adm.admin, lock: adm.pub.lock !== false, end: end, name: adm.dev ? adm.dev.name : '' });
   admShow(v);
   admBar(v, end);
+  admMsgCheck();
 }
 /* before the internet answers, or when there is none */
 function admFromCache() {
   var c = admCache();
-  if (!c || c.admin) return;
+  if (!c) { admShow(navigator.onLine ? 'check' : 'offline'); return; }
+  if (c.admin) return;
   var v = c.v || '';
   if (v === 'soft-form') v = '';
   if (!v && c.lock) {
@@ -6924,26 +6926,29 @@ function admShow(v, soft) {
   if (v === 'form') {
     var mob = d.type ? d.type === 'mobile' : admIsMobile();
     h = (soft ? '<button class="adm-x" type="button" data-adm="close" aria-label="Close">&times;</button>' : '') + ADM_LOGO +
-      '<h2>Approval chahiye</h2><p>Ye device abhi approved nahi hai. Neeche bharkar admin ko request bhejein.</p>' +
-      '<label class="adm-f">Aapka naam<input id="admName" maxlength="60" autocomplete="name" value="' + esc(d.name || '') + '"></label>' +
-      '<label class="adm-f">Business / seller ka naam<input id="admBiz" maxlength="60" autocomplete="organization" value="' + esc(d.biz || '') + '"></label>' +
-      '<div class="adm-f" id="admTypeL">Aap kya use kar rahe hain?</div><div class="adm-seg" role="group" aria-labelledby="admTypeL"><button type="button" data-adm="type" data-t="pc" aria-pressed="' + !mob + '">PC</button><button type="button" data-adm="type" data-t="mobile" aria-pressed="' + mob + '">Mobile</button></div>' +
+      '<h2>Approval needed</h2><p>This device is not approved yet. Fill in the details below to send a request to the admin.</p>' +
+      '<label class="adm-f">Your name<input id="admName" maxlength="60" autocomplete="name" value="' + esc(d.name || '') + '"></label>' +
+      '<label class="adm-f">Business or seller name<input id="admBiz" maxlength="60" autocomplete="organization" value="' + esc(d.biz || '') + '"></label>' +
+      '<div class="adm-f" id="admTypeL">Which device is this?</div><div class="adm-seg" role="group" aria-labelledby="admTypeL"><button type="button" data-adm="type" data-t="pc" aria-pressed="' + !mob + '">PC</button><button type="button" data-adm="type" data-t="mobile" aria-pressed="' + mob + '">Mobile</button></div>' +
       '<div class="adm-err" id="admErr" aria-live="polite"></div>' +
-      '<button class="adm-btn" type="button" data-adm="send">Request bhejein</button>' +
-      '<div class="adm-or">ya</div><button class="adm-btn out" type="button" data-adm="qr">&#128279; PC se jodein (QR scan)</button>' +
-      '<div class="adm-note">App kab kholi aur kab band ki, ye admin ko dikhta hai. Customer ki koi jaankari nahi bheji jaati.</div>';
+      '<button class="adm-btn" type="button" data-adm="send">Send request</button>' +
+      '<div class="adm-or">or</div><button class="adm-btn out" type="button" data-adm="qr">&#128279; Link to PC (scan QR)</button>' +
+      '<div class="adm-note">The admin can see when the app is opened and closed. No customer details are sent.</div>';
   } else if (v === 'wait') {
-    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#9203;</div><h2>Request bhej di</h2><p>Admin ke approve karte hi app apne aap khul jayegi. Is screen ko band karne ki zaroorat nahi.</p></div>' +
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#9203;</div><h2>Request sent</h2><p>The app opens by itself as soon as the admin approves it. You do not need to close this screen.</p></div>' +
       '<div class="adm-me"><b>' + esc(d.name || '') + '</b>' + esc([d.biz, d.type === 'mobile' ? 'Mobile' : 'PC'].filter(Boolean).join(', ')) + '</div>';
   } else if (v === 'rejected') {
-    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#10060;</div><h2>Request approve nahi hui</h2><p>Admin ne ye request reject kar di. Galti se hua ho to dobara request bhejein.</p></div><button class="adm-btn" type="button" data-adm="again">Dobara request bhejein</button>';
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#10060;</div><h2>Request not approved</h2><p>The admin rejected this request. If this was a mistake, send the request again.</p></div><button class="adm-btn" type="button" data-adm="again">Send request again</button>';
   } else if (v === 'revoked') {
-    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128274;</div><h2>Access band hai</h2><p>Is device par app abhi band hai. Admin se sampark karein.</p></div>';
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128274;</div><h2>Access stopped</h2><p>The app is stopped on this device. Please contact the admin.</p></div>';
   } else if (v === 'expired') {
     var end = (adm.biz && adm.biz.end) || ((admCache() || {}).end);
-    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128197;</div><h2>Plan khatam ho gaya</h2><p>' + (end ? 'Aapka plan ' + esc(admDate(end)) + ' ko khatam ho gaya. ' : '') + 'App dobara chalu karne ke liye admin se sampark karein.</p></div>';
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128197;</div><h2>Plan ended</h2><p>' + (end ? 'Your plan ended on ' + esc(admDate(end)) + '. ' : '') + 'Please contact the admin to start the app again.</p></div>';
   } else if (v === 'offline') {
-    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#128246;</div><h2>Internet se jodein</h2><p>Approval check karne ke liye ek baar internet chalu karein. Uske baad app bina internet ke bhi chalti rahegi.</p></div><button class="adm-btn" type="button" data-adm="retry">Phir se check karein</button>';
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#128246;</div><h2>Connect to the internet</h2><p>Turn on the internet once to check approval. After that the app also works without internet.</p></div><button class="adm-btn" type="button" data-adm="retry">Check again</button>';
+  } else if (v === 'check') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#128272;</div><h2>Checking approval</h2><p>One moment...</p></div>';
+    setTimeout(function () { if (adm.v === 'check' && !adm.ready) admShow('offline'); }, 12000);
   }
   g.innerHTML = '<div class="adm-box">' + h + '</div>';
   var f = g.querySelector('input,button'); if (f && !soft) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 50);
@@ -6951,8 +6956,8 @@ function admShow(v, soft) {
 function admBar(v, end) {
   var b = document.getElementById('admBar'), h = '', cls = '';
   var left = end ? Math.ceil((end - Date.now()) / 864e5) : 99;
-  if (v === 'soft-form') { h = 'Apna naam aur business bharein, taaki admin is device ko pehchan sake.<button type="button" data-adm="open">Bharein</button>'; cls = 'info'; }
-  else if (!v && end && left <= 3 && left >= 0) { h = '&#9888;&#65039; Aapka plan ' + (left <= 0 ? 'aaj' : left + ' din me') + ' khatam hoga (' + esc(admDate(end)) + '). Admin se sampark karein.'; cls = 'warn'; }
+  if (v === 'soft-form') { h = 'Enter your name and business so the admin can recognise this device.<button type="button" data-adm="open">Fill in</button>'; cls = 'info'; }
+  else if (!v && end && left <= 3 && left >= 0) { h = '&#9888;&#65039; Your plan ends ' + (left <= 0 ? 'today' : 'in ' + left + (left === 1 ? ' day' : ' days')) + ' (' + esc(admDate(end)) + '). Please contact the admin.'; cls = 'warn'; }
   if (!h) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'admBar'; var hd = document.querySelector('body > header') || document.querySelector('header'); if (hd) hd.insertAdjacentElement('afterend', b); else document.body.insertBefore(b, document.body.firstChild); }
   b.className = 'adm-bar ' + cls; b.setAttribute('role', 'status'); b.innerHTML = h;
@@ -6965,26 +6970,26 @@ async function admSend(extra) {
   n = String(n || extra.name || '').trim(); bz = String(bz || extra.biz || '').trim();
   var err = document.getElementById('admErr');
   if (!extra.via) {
-    if (!n) { if (err) err.textContent = 'Apna naam likhein.'; var i1 = document.getElementById('admName'); if (i1) i1.focus(); return; }
-    if (!bz) { if (err) err.textContent = 'Business ya seller ka naam likhein.'; var i2 = document.getElementById('admBiz'); if (i2) i2.focus(); return; }
+    if (!n) { if (err) err.textContent = 'Enter your name.'; var i1 = document.getElementById('admName'); if (i1) i1.focus(); return; }
+    if (!bz) { if (err) err.textContent = 'Enter the business or seller name.'; var i2 = document.getElementById('admBiz'); if (i2) i2.focus(); return; }
   }
-  if (!adm.ready) { await admConnect(); if (!adm.ready) { if (err) err.textContent = 'Internet nahi mila. Internet chalu karke phir dabayein.'; return; } }
-  var btn = document.querySelector('#admGate [data-adm=send]'); if (btn) { btn.disabled = true; btn.textContent = 'Bhej rahe hain...'; }
+  if (!adm.ready) { await admConnect(); if (!adm.ready) { if (err) err.textContent = 'No internet. Turn on the internet and tap again.'; return; } }
+  var btn = document.querySelector('#admGate [data-adm=send]'); if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
   var d = { name: n || ((admOs() || 'Mobile') + ' phone'), biz: bz, bizId: extra.bizId || admSlug(bz), type: extra.via ? 'mobile' : t, os: admOs(), ua: admBrowser(), status: 'pending', at: Date.now(), via: extra.via || '', last: Date.now() };
   try {
     if (extra.via && adm.pub.qrAuto) {
       try { await adm.fs.setDoc(admD('devices/' + adm.uid), Object.assign({}, d, { status: 'approved' })); return; } catch (e) { /* the PC is not approved: ask the admin */ }
     }
     await adm.fs.setDoc(admD('devices/' + adm.uid), d);
-    if (adm.soft) { admHide(); toast('Request admin ko bhej di.'); }
+    if (adm.soft) { admHide(); toast('Request sent to the admin.'); }
   } catch (e) {
     console.warn(e);
-    if (err) err.textContent = 'Request nahi gayi. Internet check karke phir dabayein.';
-    if (btn) { btn.disabled = false; btn.textContent = 'Request bhejein'; }
+    if (err) err.textContent = 'The request was not sent. Check your internet and tap again.';
+    if (btn) { btn.disabled = false; btn.textContent = 'Send request'; }
   }
 }
 async function admAgain() {
-  try { await adm.fs.setDoc(admD('devices/' + adm.uid), { status: 'pending', at: Date.now() }, { merge: true }); } catch (e) { toast('Request nahi gayi. Internet check karein.', 'err'); }
+  try { await adm.fs.setDoc(admD('devices/' + adm.uid), { status: 'pending', at: Date.now() }, { merge: true }); } catch (e) { toast('The request was not sent. Check your internet.', 'err'); }
 }
 /* the phone scanned the PC's link QR, which also carries the PC's approval id and business */
 function admLinked(c) {
@@ -7025,12 +7030,13 @@ function admCount(k, n) { if (!admOn() || !adm.sess || !n) return; adm.sess[k] =
 function admMsgCheck() {
   var P = adm.pub || {};
   if (!P.msgOn || !Array.isArray(P.msgs) || document.getElementById('admMsg')) return;
+  var gt = document.getElementById('admGate'); if (gt && !adm.soft) return;
   var seen = {}; try { seen = JSON.parse(localStorage.getItem('cvlc.admSeen') || '{}'); } catch (e) { seen = {}; }
   var since = (adm.dev && adm.dev.at) ? adm.dev.at - 864e5 : 0;
   var m = P.msgs.filter(function (x) { return x && x.id && !seen[x.id] && (x.to === 'all' || x.to === adm.uid) && (x.at || 0) > since; }).sort(function (a, b) { return a.at - b.at; })[0];
   if (!m) return;
-  var g = document.createElement('div'); g.id = 'admMsg'; g.className = 'adm-gate soft adm-msg'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Admin ka sandesh');
-  g.innerHTML = '<div class="adm-box">' + ADM_LOGO + '<h2>Admin ka sandesh</h2><div class="adm-txt"></div><button class="adm-btn" type="button">Theek hai</button></div>';
+  var g = document.createElement('div'); g.id = 'admMsg'; g.className = 'adm-gate soft adm-msg'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Message from the admin');
+  g.innerHTML = '<div class="adm-box">' + ADM_LOGO + '<h2>Message from the admin</h2><div class="adm-txt"></div><button class="adm-btn" type="button">OK</button></div>';
   g.querySelector('.adm-txt').textContent = String(m.t || '').slice(0, 600);
   g.querySelector('button').addEventListener('click', function () {
     seen[m.id] = 1; try { localStorage.setItem('cvlc.admSeen', JSON.stringify(seen)); } catch (e) { /* ignore */ }
@@ -7045,7 +7051,7 @@ document.addEventListener('click', function (e) {
   if (a === 'type') { document.querySelectorAll('#admGate [data-adm=type]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
   else if (a === 'send') admSend();
   else if (a === 'again') admAgain();
-  else if (a === 'retry') { admConnect().then(function () { if (adm.ready) admEval(); else toast('Abhi bhi internet nahi mila.', 'err'); }); }
+  else if (a === 'retry') { admConnect().then(function () { if (adm.ready) admEval(); else toast('Still no internet.', 'err'); }); }
   else if (a === 'open') admShow('form', true);
   else if (a === 'close') admHide();
   else if (a === 'qr') { if (typeof syOpen === 'function') syOpen('scan'); }
