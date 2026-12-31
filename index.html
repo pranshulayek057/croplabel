@@ -1992,7 +1992,7 @@ var CV_WN = (function () {
 })();
 function cvWhatsNew() {
   if (window.cvFgOpen) { setTimeout(cvWhatsNew, 700); return; } /* after the festival wish closes */
-  if (document.getElementById('admGate')) { setTimeout(cvWhatsNew, 1500); return; } /* only on the home screen, after approval */
+  if (window.admBlocked && window.admBlocked()) { setTimeout(cvWhatsNew, 1500); return; } /* only on the home screen, after approval */
   if (!CV_WN || !$('#instModal').hidden) return;
   var sn = cvShown(); if (sn && !cvNewer(APP_VERSION, sn)) return; /* already shown in another tab */
   CV_WN = false; cvMarkShown();
@@ -6815,6 +6815,7 @@ function setupSheets() {
   function check(first) {
     if (document.visibilityState === 'hidden') return;
     var F = cur(); if (!F || !D[F][3] || wasShown(F)) return;
+    if (typeof window.admBlocked !== 'function' || window.admBlocked()) { setTimeout(function () { check(first); }, 1500); return; } /* only on the home screen, after approval */
     if (!first) { if (!safe()) return; var fm = document.getElementById('festMsg'); if (fm) window.cvFgFill(fm, F); }
     show(F);
   }
@@ -7027,6 +7028,8 @@ function admBeat() {
 }
 function admCount(k, n) { if (!admOn() || !adm.sess || !n) return; adm.sess[k] = (adm.sess[k] || 0) + n; }
 
+/* true while the approval screen is up or approval is still being checked */
+window.admBlocked = function () { if (!admOn()) return false; var g = document.getElementById('admGate'); if (g && !adm.soft) return true; return !adm.ready && !admCache(); };
 /* messages from the admin: each shown once on each device */
 function admMsgCheck() {
   var P = adm.pub || {};
