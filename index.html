@@ -1827,7 +1827,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.10.3';
+var APP_VERSION = '9.10.4';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1935,10 +1935,9 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#9208;&#65039; If the admin puts your plan on hold or cancels it, the app shows a clear message. When the plan resumes, your remaining days are kept.',
-  '&#128424;&#65039; <b>Print follows your page setting.</b> With A4 and 4 labels per sheet, Open &amp; print and Print now put 4 labels on each A4 page.',
-  '&#127991;&#65039; <b>4 &times; 6 thermal is now exactly 100 &times; 150 mm</b> (3.94 &times; 5.91 in), the real size of 4 &times; 6 thermal rolls, so nothing is cut at the edges.',
-  '&#128274; Device approval stays on: a new phone or PC works only after the admin approves it.'
+  '&#128273; <b>Clear privacy notice.</b> The approval form and Privacy, terms &amp; licences now say exactly what is shared with the admin, why, and for how long.',
+  '&#127991;&#65039; 4 &times; 6 thermal is exactly 100 &times; 150 mm (3.94 &times; 5.91 in), the real size of 4 &times; 6 thermal rolls.',
+  '&#128424;&#65039; Print follows your page setting: with A4 and 4 labels per sheet, each A4 page gets 4 labels.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -2003,10 +2002,10 @@ function cvLegal() {
   cvModal('&#9878;&#65039; Privacy, terms &amp; licences',
     '<div class="legal">' +
     '<h4>Your data stays on this device</h4><p>Label PDFs are read only inside this browser and are never uploaded. There are no accounts. If you use <b>Link devices</b>, the day&rsquo;s list (order no., AWB, SKU, product, size and quantity &mdash; never customer names, phone numbers or addresses) is sent through Google Firebase, locked with a key that stays inside the link QR, so the cloud cannot read it. It is removed after <b>Dispatch done</b> or 5 hours after it was sent. The app keeps your settings, today&rsquo;s picking list and an unfinished audit in this browser&rsquo;s storage so they survive a reload. Remove them with the <b>Clear All</b> buttons or by clearing this site&rsquo;s data.</p>' +
-    '<h4>Customer details on labels</h4><p>Shipping labels carry your customers&rsquo; names, phone numbers and addresses. Keep printed and downloaded labels safe, share them only with your courier, and delete files you no longer need.</p>' +
+    '<h4>Device approval</h4><p>To keep the app for approved users only, a device that asks for access shares with the admin (Pranshu Layek): the name and business typed on it, PC or phone, the system and browser name, when the app is opened and closed, and how many labels, boxes and parcels are done. This is used only to approve devices, manage plans and show work reports. It is stored in the admin&rsquo;s Google Firebase project and only the admin can see it. Work records are deleted after about 35 days; device details stay until the admin removes the device. Label contents and customer details are never sent. To have your details removed, contact the admin.</p><h4>Customer details on labels</h4><p>Shipping labels carry your customers&rsquo; names, phone numbers and addresses. Keep printed and downloaded labels safe, share them only with your courier, and delete files you no longer need.</p>' +
     '<h4>No warranty</h4><p>This app is provided &ldquo;as is&rdquo;, without any warranty. Always check the label, the product and the quantity before dispatch. The makers of this app are not responsible for losses from wrong, missing or late shipments.</p>' +
     '<h4>Trademarks</h4><p>Flipkart, Shopsy, Meesho, Valmo, Amazon and Myntra are trademarks of their owners. This is an independent tool, not affiliated with, endorsed or sponsored by any of them. Their names are used only to say which labels the app can read.</p>' +
-    '<h4>Open-source licences</h4><ul><li>pdf.js &mdash; Mozilla Foundation, Apache License 2.0</li><li>pdf-lib &mdash; Andrew Dillon, MIT License</li><li>ZXing for JavaScript &mdash; ZXing authors, Apache License 2.0</li><li>Firebase JavaScript SDK (used only for Link devices) &mdash; Google LLC, Apache License 2.0</li><li>Fonts: Bricolage Grotesque, Instrument Sans, IBM Plex Mono &mdash; SIL Open Font License 1.1</li></ul>' +
+    '<h4>Open-source licences</h4><ul><li>pdf.js &mdash; Mozilla Foundation, Apache License 2.0</li><li>pdf-lib &mdash; Andrew Dillon, MIT License</li><li>ZXing for JavaScript &mdash; ZXing authors, Apache License 2.0</li><li>Firebase JavaScript SDK (used for Link devices and device approval) &mdash; Google LLC, Apache License 2.0</li><li>Fonts: Bricolage Grotesque, Instrument Sans, IBM Plex Mono &mdash; SIL Open Font License 1.1</li></ul>' +
     '<p><a href="THIRD-PARTY-LICENSES.txt" target="_blank" rel="noopener">Read the full licence texts</a></p>' +
     '<p class="legal-c">&copy; ' + new Date().getFullYear() + ' Pranshu Layek. All rights reserved.<br>Clothing Vision Label Cropper &amp; Dispatch Scanner v' + APP_VERSION + '. See LICENSE.txt.</p></div>', 'Close', null);
 }
@@ -6945,7 +6944,7 @@ function admShow(v, soft) {
       '<div class="adm-err" id="admErr" aria-live="polite"></div>' +
       '<button class="adm-btn" type="button" data-adm="send">Send request</button>' +
       '<div class="adm-or">or</div><button class="adm-btn out" type="button" data-adm="qr">&#128279; Link to PC (scan QR)</button>' +
-      '<div class="adm-note">The admin can see when the app is opened and closed. No customer details are sent.</div>';
+      '<div class="adm-note">Sending a request shares your name, business, device type (PC or phone, system and browser) and app usage times with the admin, to approve and manage access. Work records are deleted after about 35 days. No customer details are sent. <a href="#" data-adm="legal">Privacy details</a></div>';
   } else if (v === 'wait') {
     h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#9203;</div><h2>Request sent</h2><p>The app opens by itself as soon as the admin approves it. You do not need to close this screen.</p></div>' +
       '<div class="adm-me"><b>' + esc(d.name || '') + '</b>' + esc([d.biz, d.type === 'mobile' ? 'Mobile' : 'PC'].filter(Boolean).join(', ')) + '</div>';
@@ -7071,6 +7070,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'again') admAgain();
   else if (a === 'retry') { admConnect().then(function () { if (adm.ready) admEval(); else toast('Still no internet.', 'err'); }); }
   else if (a === 'open') admShow('form', true);
+  else if (a === 'legal') { e.preventDefault(); if (typeof cvLegal === 'function') cvLegal(); }
   else if (a === 'close') admHide();
   else if (a === 'qr') { if (typeof syOpen === 'function') syOpen('scan'); }
 });

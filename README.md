@@ -1,4 +1,4 @@
-# Clothing Vision Label Cropper & Dispatch Scanner v9.10.3
+# Clothing Vision Label Cropper & Dispatch Scanner v9.10.4
 
 **Crop marketplace shipping labels, pick the right products, and check every parcel before the courier takes it.** Made for Indian online sellers. Free, runs in the browser on a phone or computer, and works offline after the first visit.
 
@@ -67,7 +67,7 @@
 - **Link devices** sends only the day's list: order number, AWB, SKU, product, size, colour, courier and quantity. Customer names, phone numbers and addresses are not sent.
 - That list is encrypted on the PC. The key is only inside the link QR, so the cloud service cannot read the list.
 - The list is deleted when you tap **Dispatch done**. If you do not, a linked device deletes it once 5 hours have passed.
-- **Device approval** saves only what is needed to approve a device and show work reports: the name and business typed on the device, PC or Mobile, the system and browser name, when the app was opened and closed, and how many labels, boxes and parcels were done. No label contents and no customer details.
+- **Device approval** saves only what is needed to approve a device and show work reports: the name and business typed on the device, PC or Mobile, the system and browser name, when the app was opened and closed, and how many labels, boxes and parcels were done. No label contents and no customer details. It is stored in the admin's Google Firebase project, only the admin can see it, and work records are deleted after about 35 days. Users can ask the admin to remove their details.
 
 ## Install
 
