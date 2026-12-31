@@ -1340,7 +1340,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 .adm-me{background:var(--bg);border-radius:12px;padding:10px 14px;margin:0 0 14px;text-align:left;font-size:14px}
 .adm-me b{display:block}
 .adm-x{float:right;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 6px;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
-.adm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 auto 12px;max-width:1200px;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.4}
+.adm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px auto;width:calc(100% - 24px);max-width:1200px;box-sizing:border-box;position:relative;z-index:5;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.4}
 .adm-bar.warn{background:#FFF3D6;color:#6B4400}
 .adm-bar.info{background:var(--tint);color:var(--tinttx)}
 .adm-bar button{margin-left:auto;min-height:38px;border:0;border-radius:10px;padding:0 14px;font-weight:800;font-size:14px;font-family:inherit;background:var(--pri);color:var(--pri-tx);cursor:pointer}
@@ -6954,7 +6954,7 @@ function admBar(v, end) {
   if (v === 'soft-form') { h = 'Apna naam aur business bharein, taaki admin is device ko pehchan sake.<button type="button" data-adm="open">Bharein</button>'; cls = 'info'; }
   else if (!v && end && left <= 3 && left >= 0) { h = '&#9888;&#65039; Aapka plan ' + (left <= 0 ? 'aaj' : left + ' din me') + ' khatam hoga (' + esc(admDate(end)) + '). Admin se sampark karein.'; cls = 'warn'; }
   if (!h) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'admBar'; var m = document.querySelector('main') || document.body; m.insertBefore(b, m.firstChild); }
+  if (!b) { b = document.createElement('div'); b.id = 'admBar'; var hd = document.querySelector('body > header') || document.querySelector('header'); if (hd) hd.insertAdjacentElement('afterend', b); else document.body.insertBefore(b, document.body.firstChild); }
   b.className = 'adm-bar ' + cls; b.setAttribute('role', 'status'); b.innerHTML = h;
 }
 
