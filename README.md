@@ -53,9 +53,9 @@
 - Link the PC and phones once with a QR code. After that, labels cropped on the PC reach Box Picking and Audit & Scan on the phones by themselves.
 - Picked and verified marks stay in step on all linked devices.
 
-### Device approval (CV Admin)
+### Device approval (Pranshu Layek Admin)
 - When the owner turns **Lock** on, a new phone or PC asks for approval once: name, business, and PC or Mobile. A phone can also ask by scanning the PC's link QR.
-- The owner approves, rejects, revokes or removes devices in **CV Admin** (`/croplabel/admin.html`), a separate app for phone and PC with the same live data on both.
+- The owner approves, rejects, revokes or removes devices in **Pranshu Layek Admin** (https://pranshulayek057.github.io/admin/), a separate app for phone and PC with the same live data on both.
 - Plans (weekly, monthly, yearly, day-wise, custom date or lifetime), work reports, notifications and optional messages.
 
 ### Looks
@@ -79,7 +79,7 @@
 
 - [HOW-TO-UPLOAD.txt](HOW-TO-UPLOAD.txt): how to upload a new version, and small text edits.
 - [FIREBASE-LINK-SETUP.txt](FIREBASE-LINK-SETUP.txt): one-time cloud setup for Link devices.
-- CV Admin: open https://pranshulayek057.github.io/croplabel/admin.html and set the admin PIN once.
+- Pranshu Layek Admin: open https://pranshulayek057.github.io/admin/ and set the admin PIN once.
 
 ## Licence
 
