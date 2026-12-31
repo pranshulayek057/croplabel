@@ -1992,6 +1992,7 @@ var CV_WN = (function () {
 })();
 function cvWhatsNew() {
   if (window.cvFgOpen) { setTimeout(cvWhatsNew, 700); return; } /* after the festival wish closes */
+  if (document.getElementById('admGate')) { setTimeout(cvWhatsNew, 1500); return; } /* only on the home screen, after approval */
   if (!CV_WN || !$('#instModal').hidden) return;
   var sn = cvShown(); if (sn && !cvNewer(APP_VERSION, sn)) return; /* already shown in another tab */
   CV_WN = false; cvMarkShown();
