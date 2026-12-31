@@ -1786,7 +1786,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.9.4';
+var APP_VERSION = '9.9.5';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1944,7 +1944,8 @@ function cvShown() { try { var a = localStorage.getItem(CV_SHOWN_KEY), b = local
 function cvMarkShown() { try { localStorage.setItem(CV_SHOWN_KEY, APP_VERSION); localStorage.setItem(CV_SEEN_KEY, APP_VERSION); } catch (e) { /* ignore */ } }
 var CV_WN = (function () {
   try {
-    var seen = cvShown(), known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
+    var seen = cvShown(); if (seen === '9.9.4') { cvMarkShown(); return false; } /* 9.9.5 only changes the wording of the festival wish */
+    var known = !!(localStorage.getItem('cvlc.settings.v1') || localStorage.getItem('cvlc.theme') || localStorage.getItem('cvlc.installed') || localStorage.getItem('cvlc.voice') || localStorage.getItem('cvlc.accent'));
     if (seen ? cvNewer(APP_VERSION, seen) : known) return true;
     if (!seen) cvMarkShown(); /* a first-time visitor has no older version to compare with */
   } catch (e) { /* ignore */ }
@@ -6740,7 +6741,6 @@ function setupSheets() {
     if (i.top) box.appendChild(el('div', 'fg-top', i.top));
     box.appendChild(el('div', 'fg-big' + (i.top ? '' : ' word'), i.big));
     box.appendChild(el('div', 'fg-sub', i.sub));
-    var by = el('div', 'fg-by', 'Shubhkamnayein, '); by.appendChild(el('b', '', 'Pranshu Layek')); box.appendChild(by);
     var bar = el('div', 'fg-bar'); bar.setAttribute('aria-hidden', 'true');
     o.appendChild(cv); o.appendChild(box); o.appendChild(x); o.appendChild(bar);
     document.body.appendChild(o); x.focus({ preventScroll: true });
