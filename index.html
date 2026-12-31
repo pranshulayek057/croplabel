@@ -1446,8 +1446,9 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
       <h3>Output format</h3>
       <label class="f">Page size
         <select id="outSize">
-          <option value="t46">4&quot; &times; 6&quot; Thermal (288 &times; 432 pt)</option>
-          <option value="t35">3&quot; &times; 5&quot; Thermal (216 &times; 360 pt)</option>
+          <option value="t46">4 &times; 6 in Thermal (101.6 &times; 152.4 mm)</option>
+          <option value="t100">100 &times; 150 mm Thermal</option>
+          <option value="t35">3 &times; 5 in Thermal (76.2 &times; 127 mm)</option>
           <option value="exact">Exact cropped size (auto-fit)</option>
           <option value="a4">A4 sheet &mdash; multi-label grid</option>
         </select>
@@ -1827,7 +1828,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.10.1';
+var APP_VERSION = '9.10.2';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1935,10 +1936,9 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
-  '&#128274; <b>Device approval is on.</b> A new phone or PC works only after the admin approves it. Fill in your name and business once and send the request.',
-  '&#128279; A phone can also join by scanning the link QR of an approved PC.',
-  '&#128206; <b>All labels combined.</b> In Crop, one PDF with every cropped label, with Download, Open and Print.',
-  '&#128197; You see a reminder 3 days before your plan ends.'
+  '&#128424;&#65039; <b>Print follows your page setting.</b> With A4 and 4 labels per sheet, Open &amp; print and Print now put 4 labels on each A4 page.',
+  '&#127991;&#65039; <b>New thermal size: 100 &times; 150 mm.</b> Pick it if your thermal rolls are 100 &times; 150 mm, so nothing is cut at the edges.',
+  '&#128274; Device approval stays on: a new phone or PC works only after the admin approves it.'
 ];
 function cvModal(title, html, btn, fn) {
   $('#instTitle').innerHTML = title; $('#instBody').innerHTML = html + (btn ? '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button id="cvModalBtn" class="btn pri big" type="button">' + btn + '</button></div>' : '');
@@ -3345,8 +3345,8 @@ async function buildPdf(sel, opts) {
   var autoRot = $('#autoRotate').checked;
   var orient = $('#orientPage').checked;
   var cut = $('#cutLines').checked;
-  // direct print (and single-label PDFs) always put ONE label on each page; downloads keep the chosen grid
-  var layout = opts.onePerPage ? LAYOUTS['1'] : (LAYOUTS[$('#gridLayout').value] || LAYOUTS['4']);
+  // printing and downloads both follow the chosen output format (A4 grid, or one label per thermal page)
+  var layout = LAYOUTS[$('#gridLayout').value] || LAYOUTS['4'];
   var sumMode = opts.noSummary ? 'none' : $('#summaryMode').value;
 
   // embed vector regions grouped per source file (one copier per file => shared resources are not duplicated)
@@ -3391,13 +3391,14 @@ async function buildPdf(sel, opts) {
     sel.forEach(function (p) {
       var emb = embMap[p.id], pw, ph, o;
       if (mode === 't46') { pw = 288; ph = 432; o = { pad: pad, up: true, autoRot: autoRot }; }
+      else if (mode === 't100') { pw = 283.46; ph = 425.2; o = { pad: pad, up: true, autoRot: autoRot }; }
       else if (mode === 't35') { pw = 216; ph = 360; o = { pad: pad, up: true, autoRot: autoRot }; }
       else {
         var swap = (p.rot % 180) !== 0;
         pw = (swap ? emb.height : emb.width) + 2 * pad; ph = (swap ? emb.width : emb.height) + 2 * pad;
         o = { pad: pad, up: false, autoRot: false, fixed: 1 };
       }
-      if (orient && (mode === 't46' || mode === 't35')) {
+      if (orient && (mode === 't46' || mode === 't100' || mode === 't35')) {
         var sw = (p.rot % 180) !== 0, ldw = sw ? emb.height : emb.width, ldh = sw ? emb.width : emb.height;
         if (ldw > ldh * 1.05 && pw < ph) { var tmp = pw; pw = ph; ph = tmp; }
       }
@@ -3684,13 +3685,18 @@ async function openGroup(i) {
     if (w) {
       try {
         await printPage(w, blob, nm, g.name);
-        gpMsg('Print window opened for <b>' + esc(nm) + '</b> (one label per page). Choose your printer and press Print. Closed it by mistake? Press <b>Print again</b> in that tab.');
+        gpMsg('Print window opened for <b>' + esc(nm) + '</b>. ' + cvPrintLayout() + ' Choose your printer and press Print. Closed it by mistake? Press <b>Print again</b> in that tab.');
         return;
       } catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
     }
     await downloadBlob(blob, nm, false);
     gpMsg((w ? 'The print page could not be made here' : 'Pop-ups are blocked') + ', so <b>' + esc(nm) + '</b> was downloaded instead. Open it and press Print.');
   });
+}
+function cvPrintLayout() {
+  if ($('#outSize').value !== 'a4') return 'One label is on each page.';
+  var n = { '1': 1, '2v': 2, '2h': 2, '4': 4 }[$('#gridLayout').value] || 4;
+  return n === 1 ? 'One label is on each A4 page.' : 'Up to ' + n + ' labels are on each A4 page.';
 }
 async function printPage(w, blob, nm, title) {
   var bytes = new Uint8Array(await blob.arrayBuffer());
@@ -3708,8 +3714,8 @@ async function printPage(w, blob, nm, title) {
     '@media screen{.pg{height:auto;aspect-ratio:' + W + '/' + H + '}}' +
     '@media print{.bar,.tip{display:none}html,body{background:#fff}.pg{margin:0;box-shadow:none;max-width:none;width:' + W + 'pt;height:' + H + 'pt;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}}' +
     '.tip{background:#fef3c7;color:#78350f;font:14px/1.5 system-ui,sans-serif;padding:10px 16px;border-bottom:1px solid #fcd34d}.tip b{color:#451a03}' +
-    '</style></head><body><div class="bar"><b>' + esc(title) + '</b><span id="st">Preparing ' + doc.numPages + ' label(s)...</span><button id="pb" type="button" disabled>Print</button></div>' +
-    '<div class="tip">The <b>print window opens by itself</b> with a preview. Choose your <b>printer</b>, then check: <b>Paper size = ' + inW + '&times;' + inH + ' in</b> (' + mm + '), <b>Pages per sheet = 1</b>, <b>Margins = None</b>, <b>Scale = Default</b> (on a PC these are under <b>More settings</b>). One label is on each page. Closed the print window by mistake? Press <b>Print again</b>.</div>' +
+    '</style></head><body><div class="bar"><b>' + esc(title) + '</b><span id="st">Preparing ' + doc.numPages + ' page(s)...</span><button id="pb" type="button" disabled>Print</button></div>' +
+    '<div class="tip">The <b>print window opens by itself</b> with a preview. Choose your <b>printer</b>, then check: <b>Paper size = ' + inW + '&times;' + inH + ' in</b> (' + mm + '), <b>Pages per sheet = 1</b>, <b>Margins = None</b>, <b>Scale = Default</b> (on a PC these are under <b>More settings</b>). ' + cvPrintLayout() + ' Closed the print window by mistake? Press <b>Print again</b>.</div>' +
     '<div id="pages"></div></body></html>');
   d.close();
   var host = d.getElementById('pages'), st = d.getElementById('st'), imgs = [];
@@ -3720,7 +3726,7 @@ async function printPage(w, blob, nm, title) {
     cv.width = Math.ceil(vv.width); cv.height = Math.ceil(vv.height);
     var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
     await pgx.render({ canvasContext: cx, viewport: vv, intent: 'print' }).promise;
-    var img = d.createElement('img'); img.className = 'pg'; img.alt = 'Label ' + n; img.src = cv.toDataURL('image/png');
+    var img = d.createElement('img'); img.className = 'pg'; img.alt = 'Page ' + n; img.src = cv.toDataURL('image/png');
     host.appendChild(img); imgs.push(img);
     cv.width = cv.height = 0;
     st.textContent = 'Preparing ' + n + ' of ' + doc.numPages + '...';
@@ -3734,11 +3740,11 @@ async function printPage(w, blob, nm, title) {
   var pb = d.getElementById('pb');
   pb.disabled = false; pb.textContent = 'Print again';
   pb.addEventListener('click', function () { try { w.focus(); w.print(); } catch (e) { /* ignore */ } });
-  st.textContent = doc.numPages + ' label(s) ready — print window opened.';
+  st.textContent = doc.numPages + ' page(s) ready — print window opened.';
   d.documentElement.setAttribute('data-ready', '1');
   await sleep(250);
   try { w.focus(); w.print(); d.documentElement.setAttribute('data-printed', '1'); }
-  catch (e) { st.textContent = doc.numPages + ' label(s) ready. Press Print again (or Ctrl+P).'; }
+  catch (e) { st.textContent = doc.numPages + ' page(s) ready. Press Print again (or Ctrl+P).'; }
 }
 async function downloadAllGroups() {
   var gs = state.groups.slice(); if (!gs.length) return;
@@ -4616,7 +4622,7 @@ async function auPrintMissing() {
     var r = await buildPdf(sel, { noSummary: true, title: 'Missing labels', files: au.files, cache: au.cache, onePerPage: true });
     var blob = new Blob([r.bytes], { type: 'application/pdf' }), nm = 'Missing Labels ' + shortDate() + '.pdf';
     if (w) {
-      try { await printPage(w, blob, nm, 'Missing labels'); auMsg('Print window opened for <b>' + sel.length + ' missing label' + (sel.length > 1 ? 's' : '') + '</b> (one label per page). Choose your printer and press Print.'); return; }
+      try { await printPage(w, blob, nm, 'Missing labels'); auMsg('Print window opened for <b>' + sel.length + ' missing label' + (sel.length > 1 ? 's' : '') + '</b>. ' + cvPrintLayout() + ' Choose your printer and press Print.'); return; }
       catch (e) { console.error(e); try { w.close(); } catch (e2) { /* ignore */ } }
     }
     await downloadBlob(blob, nm, false);
