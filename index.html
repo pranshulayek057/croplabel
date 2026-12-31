@@ -1446,8 +1446,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
       <h3>Output format</h3>
       <label class="f">Page size
         <select id="outSize">
-          <option value="t46">4 &times; 6 in Thermal (101.6 &times; 152.4 mm)</option>
-          <option value="t100">100 &times; 150 mm Thermal</option>
+          <option value="t46">4 &times; 6 Thermal (100 &times; 150 mm)</option>
           <option value="t35">3 &times; 5 in Thermal (76.2 &times; 127 mm)</option>
           <option value="exact">Exact cropped size (auto-fit)</option>
           <option value="a4">A4 sheet &mdash; multi-label grid</option>
@@ -1828,7 +1827,7 @@ html[data-standalone][data-fest] .fest-bar{font-size:15px}
 
 /* ---------- bootstrap & constants ---------- */
 var $ = function (s) { return document.querySelector(s); };
-var APP_VERSION = '9.10.2';
+var APP_VERSION = '9.10.3';
 var APP_URL = 'https://pranshulayek057.github.io/croplabel/';
 var ORIGINAL_TITLE = document.title;
 var PDFJS_VER = '3.11.174';
@@ -1936,8 +1935,9 @@ function checkOfflineReady() {
 }
 var CV_SEEN_KEY = 'cvlc.seenVersion';
 var CV_WHATS_NEW = [
+  '&#9208;&#65039; If the admin puts your plan on hold or cancels it, the app shows a clear message. When the plan resumes, your remaining days are kept.',
   '&#128424;&#65039; <b>Print follows your page setting.</b> With A4 and 4 labels per sheet, Open &amp; print and Print now put 4 labels on each A4 page.',
-  '&#127991;&#65039; <b>New thermal size: 100 &times; 150 mm.</b> Pick it if your thermal rolls are 100 &times; 150 mm, so nothing is cut at the edges.',
+  '&#127991;&#65039; <b>4 &times; 6 thermal is now exactly 100 &times; 150 mm</b> (3.94 &times; 5.91 in), the real size of 4 &times; 6 thermal rolls, so nothing is cut at the edges.',
   '&#128274; Device approval stays on: a new phone or PC works only after the admin approves it.'
 ];
 function cvModal(title, html, btn, fn) {
@@ -3390,8 +3390,7 @@ async function buildPdf(sel, opts) {
   } else {
     sel.forEach(function (p) {
       var emb = embMap[p.id], pw, ph, o;
-      if (mode === 't46') { pw = 288; ph = 432; o = { pad: pad, up: true, autoRot: autoRot }; }
-      else if (mode === 't100') { pw = 283.46; ph = 425.2; o = { pad: pad, up: true, autoRot: autoRot }; }
+      if (mode === 't46' || mode === 't100') { pw = 283.46; ph = 425.2; o = { pad: pad, up: true, autoRot: autoRot }; } /* 4 x 6 thermal rolls are 100 x 150 mm */
       else if (mode === 't35') { pw = 216; ph = 360; o = { pad: pad, up: true, autoRot: autoRot }; }
       else {
         var swap = (p.rot % 180) !== 0;
@@ -6888,6 +6887,9 @@ function admVerdict() {
   if (d.status === 'revoked') return 'revoked';
   if (d.status === 'rejected') return 'rejected';
   if (d.status !== 'approved') return lock ? 'wait' : '';
+  var st = adm.biz && adm.biz.state;
+  if (st === 'hold') return 'hold';
+  if (st === 'cancel') return 'cancelled';
   var end = adm.biz && adm.biz.end;
   if (lock && end && Date.now() > end) return 'expired';
   return '';
@@ -6896,7 +6898,7 @@ function admEval() {
   if (!adm.ready) return;
   if (adm.dev && adm.dev.status === 'approved' && !adm.bizUn && adm.dev.bizId) admWatchBiz();
   var v = admVerdict(), end = adm.biz && adm.biz.end || 0;
-  admSaveCache({ v: v, ok: Date.now(), admin: adm.admin, lock: adm.pub.lock !== false, end: end, name: adm.dev ? adm.dev.name : '' });
+  admSaveCache({ v: v, ok: Date.now(), admin: adm.admin, lock: adm.pub.lock !== false, end: end, st: (adm.biz && adm.biz.state) || '', name: adm.dev ? adm.dev.name : '' });
   admShow(v);
   admBar(v, end);
   admMsgCheck();
@@ -6908,6 +6910,8 @@ function admFromCache() {
   if (c.admin) return;
   var v = c.v || '';
   if (v === 'soft-form') v = '';
+  if (!v && c.st === 'hold') v = 'hold';
+  if (!v && c.st === 'cancel') v = 'cancelled';
   if (!v && c.lock) {
     if (Date.now() - (c.ok || 0) > ADM_GRACE) v = 'offline';
     else if (c.end && Date.now() > c.end) v = 'expired';
@@ -6949,6 +6953,10 @@ function admShow(v, soft) {
     h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#10060;</div><h2>Request not approved</h2><p>The admin rejected this request. If this was a mistake, send the request again.</p></div><button class="adm-btn" type="button" data-adm="again">Send request again</button>';
   } else if (v === 'revoked') {
     h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128274;</div><h2>Access stopped</h2><p>The app is stopped on this device. Please contact the admin.</p></div>';
+  } else if (v === 'hold') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic wait">&#9208;&#65039;</div><h2>Plan on hold</h2><p>Your plan is paused for now. Your remaining days are kept. Please contact the admin to resume it.</p></div>';
+  } else if (v === 'cancelled') {
+    h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128683;</div><h2>Plan cancelled</h2><p>Your plan has been cancelled. Please contact the admin to start a new plan.</p></div>';
   } else if (v === 'expired') {
     var end = (adm.biz && adm.biz.end) || ((admCache() || {}).end);
     h = ADM_LOGO + '<div class="adm-c"><div class="adm-ic bad">&#128197;</div><h2>Plan ended</h2><p>' + (end ? 'Your plan ended on ' + esc(admDate(end)) + '. ' : '') + 'Please contact the admin to start the app again.</p></div>';
